@@ -98,15 +98,14 @@ def featured_room_ids(room_ids_in_order, limit: int = pricing.FEATURED_SLOTS) ->
     if not settings.BOOSTS_ENABLED:
         return []
 
-    ids = list(room_ids_in_order)
-    if not ids:
-        return []
-
+    # `room_ids_in_order` may be a queryset: it's used as a subquery
+    # rather than pulled into Python, so this stays one small query no
+    # matter how many rooms match the search.
     # A landlord whose verification is withdrawn stops being Featured at
     # once, even mid-way through a boost they already paid for.
     boosted = set(
         Boost.objects.active()
-        .filter(room_id__in=ids, landlord__profile__is_verified_landlord=True)
+        .filter(room_id__in=room_ids_in_order, landlord__profile__is_verified_landlord=True)
         .values_list("room_id", flat=True)
     )
     candidates = sorted(boosted)

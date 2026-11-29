@@ -1,5 +1,6 @@
+import hashlib
 import logging
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 from django.conf import settings
 from django.contrib import messages
@@ -7,7 +8,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
-from django.db import DatabaseError, IntegrityError, transaction
+from django.db import IntegrityError, transaction
 from django.db.models import (
     Avg,
     Case,
@@ -37,8 +38,9 @@ from utils.email import send_template_email
 from trust.models import FraudReport
 from trust.scam_detection import auto_flag_if_scammy
 
+from ..analytics import record_room_view
 from ..forms import RoomForm
-from ..models import Favorite, Room, RoomImage, RoomStat
+from ..models import Favorite, Room, RoomImage
 from ..search import apply_search, best_correction, parse_query, suggestions
 from ..seo import ld_json
 from ..utils import clear_room_list_cache
@@ -63,190 +65,149 @@ def _favorited_ids_for(request, room_ids):
     )
 
 
-def room_list(request):
+# ---------------------------------------------------------------------
+# Browse / search (the most-hit page on the site)
+# ---------------------------------------------------------------------
+ROOM_LIST_PAGE_SIZE = 8
+ROOM_LIST_CACHE_SECONDS = 60
+# How many matching room ids one cached result keeps: 125 pages of 8.
+# The old cache kept EVERY matching id and the fast path rebuilt them as
+# a CASE WHEN with one branch per id - with 100k rooms that is a
+# multi-hundred-KB SQL statement on every page view. Pages past this
+# are computed live (in practice only scrapers go that deep).
+ROOM_LIST_MAX_CACHED_IDS = 1000
 
-    # ================= CACHE CHECK =================
-    cache_key = f"room_list:{request.user.id if request.user.is_authenticated else 'anon'}:{request.get_full_path()}"
+# Everything a room card (listings/_room_cards.html) reads. is_available
+# and deposit_amount were missing from the old .only() list, so every
+# card lazily loaded each of them with its own query (16 extra queries
+# per page of 8).
+ROOM_CARD_FIELDS = (
+    "id", "title", "price", "deposit_amount", "location", "latitude", "longitude",
+    "score", "hits", "created_at", "owner_id", "is_available",
+    "available_units", "total_units", "availability_status", "available_from",
+)
 
-    # ================= REQUEST PARAMS =================
-    q = (request.GET.get("q") or "").strip()
-    location = (request.GET.get("location") or "").strip()
-    room_type = (request.GET.get("type") or "").strip()
-    sort = (request.GET.get("sort") or "").strip()
+ROOM_LIST_FILTER_PARAMS = ("q", "location", "type", "sort", "min_price", "max_price", "exact")
 
-    min_price = (request.GET.get("min_price") or "").strip()
-    max_price = (request.GET.get("max_price") or "").strip()
-    # "Search instead for <exactly what I typed>" - no spelling fixes.
-    exact = request.GET.get("exact") == "1"
 
-    # ================= SANITIZE INPUT =================
-    # whitelist sort values and room types to avoid unexpected filters
-    valid_sorts = {"", "new", "newest", "oldest", "price_low", "price_high"}
-    if sort not in valid_sorts:
-        sort = ""
+class _RoomIdPage:
+    """Sequence of room ids for Paginator: the cached ids, falling back
+    to a live query for slices past the cached cap."""
 
-    valid_room_types = [t[0] for t in Room.ROOM_TYPES]
-    if room_type and room_type not in valid_room_types:
-        room_type = ""
+    def __init__(self, ids, total, live_ids_qs=None):
+        self.ids = ids
+        self.total = total
+        self.live_ids_qs = live_ids_qs
 
-    # ================= AJAX (early) =================
-    is_ajax = (
-        request.GET.get("ajax") == "1"
-        or request.headers.get("X-Requested-With") == "XMLHttpRequest"
-    )
+    def count(self):
+        return self.total
 
-    # If we have a cached payload for this exact request, return it immediately for AJAX
-    cached_payload = cache.get(cache_key)
-    if is_ajax and cached_payload:
-        return JsonResponse(cached_payload)
+    def __len__(self):
+        return self.total
 
-    # ================= FULL-PAGE CACHE (non-AJAX) =================
-    # This is the page every first-time visitor, every social media
-    # click, and every single Google crawl actually hits - previously
-    # NEVER cached, unlike the AJAX filter-refresh path above. We only
-    # cache the matching room IDs (not rendered HTML - the navbar has
-    # a CSRF-protected logout form, so caching full HTML would risk
-    # serving one session's stale CSRF token to a different session).
-    # Reconstructing a real queryset from cached IDs means Paginator
-    # keeps working exactly as before, no special-casing needed.
-    full_page_cache_key = f"room_list_ids:{cache_key}"
-    cached_ids_payload = None if is_ajax else cache.get(full_page_cache_key)
+    def __getitem__(self, item):
+        if isinstance(item, slice) and self.live_ids_qs is not None and (item.stop or 0) > len(self.ids):
+            return list(self.live_ids_qs[item])
+        return self.ids[item]
 
-    if cached_ids_payload is not None:
-        cached_ids = cached_ids_payload["ids"]
-        suggested_location = cached_ids_payload["suggested_location"]
-        searched_location = cached_ids_payload["searched_location"]
-        search_info = cached_ids_payload.get("search_info")
-        popular_areas = cached_ids_payload.get("popular_areas", [])
 
-        preserved_order = Case(
-            *[When(pk=pk, then=pos) for pos, pk in enumerate(cached_ids)],
-            default=len(cached_ids),
+def room_list_cache_version():
+    """Bumped by listings.utils.clear_room_list_cache() whenever a room
+    changes; every room-list cache key includes it."""
+    version = cache.get("room_list_version")
+    if version is None:
+        version = 1
+        cache.add("room_list_version", version, None)
+    return version
+
+
+def room_list_cache_keys(request):
+    """(ids_key, ajax_key) for this request. Built only from the filter
+    params the view understands - the full URL used to be the key, so any
+    junk parameter (?x=123) forced a fresh uncached search and a scraper
+    could bust the cache at will; and each signed-in user had their own
+    copy of the same results."""
+    params = [(name, (request.GET.get(name) or "").strip()) for name in ROOM_LIST_FILTER_PARAMS]
+    digest = hashlib.sha1(urlencode(params).encode("utf-8")).hexdigest()
+    base = f"v{room_list_cache_version()}:{digest}"
+    viewer = request.user.id if request.user.is_authenticated else "anon"
+    page = (request.GET.get("page") or "1").strip()[:6]
+    return f"room_list_ids:{base}", f"room_list:{viewer}:{base}:p{page}"
+
+
+def _room_cards(ids):
+    """The rooms for one page of cards, in `ids` order, with everything
+    the card template needs loaded up front (owner profile, images,
+    rating) - 3 queries in total, regardless of page size."""
+    if not ids:
+        return []
+    rooms = (
+        Room.objects.filter(id__in=ids)
+        .select_related("owner__profile")
+        .only(*ROOM_CARD_FIELDS)
+        .prefetch_related(
+            Prefetch("images", queryset=RoomImage.objects.only("id", "image", "room_id"))
         )
-        rooms = (
-            Room.objects.filter(id__in=cached_ids)
-            .select_related("owner__profile")
-            .only(
-                "id", "title", "price", "location", "latitude", "longitude",
-                "score", "hits", "created_at", "owner_id",
-                "available_units", "total_units", "availability_status",
-                "available_from",
-            )
-            .prefetch_related(
-                Prefetch(
-                    "images",
-                    queryset=RoomImage.objects.only("id", "image", "room_id")
-                )
+        # avg_rating_value / reviews_count (not the avg_rating/review_count
+        # properties, which each run a query per card).
+        .annotate(avg_rating_value=Avg("reviews__rating"), reviews_count=Count("reviews"))
+    )
+    by_id = {room.id: room for room in rooms}
+    return [by_id[i] for i in ids if i in by_id]
+
+
+def _popular_room_ids():
+    use_materialized = getattr(settings, "USE_MATERIALIZED_SCORE", True)
+    cache_key_popular = f"popular_ids_v1:{'mat' if use_materialized else 'calc'}:{POPULAR_SCORE_THRESHOLD}"
+    popular_ids = cache.get(cache_key_popular)
+    if popular_ids is not None:
+        return popular_ids
+
+    if use_materialized:
+        popular_ids = list(
+            Room.objects.filter(is_available=True, score__gte=POPULAR_SCORE_THRESHOLD)
+            .order_by("-score", "-hits", "-created_at")
+            .values_list("id", flat=True)[:20]
+        )
+    else:
+        # fallback to computed score when materialized score is disabled
+        annotated = (
+            Room.objects.filter(is_available=True)
+            .annotate(
+                views_count=Count("roomstat", filter=Q(roomstat__stat_type="view"), distinct=True),
+                contacts_count=Count("roomstat", filter=Q(roomstat__stat_type__startswith="contact"), distinct=True),
+                favorites_count=Count("favorited_by", distinct=True),
+                reviews_count=Count("reviews", distinct=True),
             )
             .annotate(
-                avg_rating_value=Avg("reviews__rating"),
-                reviews_count=Count("reviews"),
-            )
-            .order_by(preserved_order)
-        )
-
-        page_number = request.GET.get("page") or 1
-        paginator = Paginator(rooms, 8)
-        page_obj = paginator.get_page(page_number)
-
-        # Featured rooms were pinned when the ids were cached; recompute
-        # which of the leading ones are still boosted, for the badge.
-        featured_ids = cached_ids_payload.get("featured_ids", [])
-
-        map_rooms = list(
-            page_obj.object_list.values("id", "title", "price", "latitude", "longitude")
-        )
-
-        favorited_ids = _favorited_ids_for(
-            request, page_obj.object_list.values_list("id", flat=True)
-        )
-
-        cache_key_popular = f"popular_ids_v1:{'mat' if getattr(settings, 'USE_MATERIALIZED_SCORE', True) else 'calc'}:{POPULAR_SCORE_THRESHOLD}"
-        popular_ids = cache.get(cache_key_popular)
-        if popular_ids is None:
-            popular_ids = list(
-                Room.objects.filter(is_available=True, score__gte=POPULAR_SCORE_THRESHOLD)
-                .order_by("-score", "-hits", "-created_at")
-                .values_list("id", flat=True)[:20]
-            )
-            cache.set(cache_key_popular, popular_ids, 300)
-
-        sort_selected = {
-            "best": sort == "",
-            "new": sort == "new",
-            "price_low": sort == "price_low",
-            "price_high": sort == "price_high",
-        }
-        show_location_suggestion = (
-            bool(suggested_location)
-            and bool(searched_location)
-            and suggested_location.strip().lower() != searched_location.strip().lower()
-        )
-
-        return render(
-            request,
-            "listings/room_list.html",
-            {
-                "map_rooms": map_rooms,
-                "rooms": page_obj.object_list,
-                "page_obj": page_obj,
-                "paginator": paginator,
-                "values": {
-                    "q": q, "location": location, "type": room_type,
-                    "sort": sort, "min_price": min_price, "max_price": max_price,
-                },
-                "sort_selected": sort_selected,
-                "suggested_location": suggested_location,
-                "searched_location": searched_location,
-                "show_location_suggestion": show_location_suggestion,
-                "popular_ids": popular_ids,
-                "featured_ids": featured_ids,
-                "favorited_ids": favorited_ids,
-                "search_info": search_info,
-                "popular_areas": popular_areas,
-            },
-        )
-    # ================= END FULL-PAGE CACHE fast path =================
-
-    # ================= BASE QUERY =================
-    # Limit loaded fields in list view to reduce memory/serialization overhead.
-    rooms_qs = (
-        Room.objects.filter(is_available=True)
-        .select_related("owner__profile")
-        .only(
-            "id",
-            "title",
-            "price",
-            "location",
-            "latitude",
-            "longitude",
-            "score",
-            "hits",
-            "created_at",
-            "owner_id",
-            "available_units",
-            "total_units",
-            "availability_status",
-            "available_from",
-        )
-        .prefetch_related(
-            Prefetch(
-                "images",
-                queryset=RoomImage.objects.only(
-                    "id",
-                    "image",
-                    "room_id"
+                score=ExpressionWrapper(
+                    F("hits") * 3
+                    + F("views_count") * 1
+                    + F("contacts_count") * 8
+                    + F("favorites_count") * 2
+                    + F("reviews_count") * 2,
+                    output_field=IntegerField(),
                 )
             )
+            .filter(score__gte=POPULAR_SCORE_THRESHOLD)
+            .order_by("-score", "-hits", "-created_at")
         )
-        # annotate average rating to avoid per-object aggregates in templates
-        # use a different name than the `avg_rating` property to avoid
-        # AttributeError when Django tries to set the annotated value.
-        .annotate(
-            avg_rating_value=Avg("reviews__rating"),
-            reviews_count=Count("reviews"),
-        )
-    )
+        popular_ids = list(annotated.values_list("id", flat=True)[:20])
+
+    cache.set(cache_key_popular, popular_ids, 300)
+    return popular_ids
+
+
+def _search_room_ids(request, *, q, location, room_type, sort, min_price, max_price, exact):
+    """Runs the search. Returns (payload, ordered_ids_qs): `payload` is
+    what gets cached (the first ROOM_LIST_MAX_CACHED_IDS matching ids in
+    display order, the total and the "did you mean" bits); the queryset
+    serves pages past the cached ids."""
+    # Lean base: only ids are selected here. The old base query carried
+    # the reviews Avg/Count GROUP BY and the image prefetch through every
+    # search step, count() and id list - for all matching rooms, not
+    # just the 8 on screen. Cards are built from the page's ids instead.
+    rooms_qs = Room.objects.filter(is_available=True)
 
     suggested_location = ""
     searched_location = location
@@ -360,11 +321,6 @@ def room_list(request):
         except ValueError:
             pass
 
-    # Optionally use materialized score for fast ordering; falls back to DB-side
-    # aggregation when `USE_MATERIALIZED_SCORE` is False.
-    USE_MATERIALIZED_SCORE = getattr(settings, "USE_MATERIALIZED_SCORE", True)
-
-
     # ================= SORTING =================
     featured_ids = []
 
@@ -376,43 +332,46 @@ def room_list(request):
 
     # accept both 'new' and 'newest' from templates
     if sort in {"new", "newest"}:
-        rooms = rooms_qs.order_by("is_full", "-created_at")
-
+        ordered = rooms_qs.order_by("is_full", "-created_at", "-id")
     elif sort == "oldest":
-        rooms = rooms_qs.order_by("is_full", "created_at")
-
+        ordered = rooms_qs.order_by("is_full", "created_at", "id")
     elif sort == "price_low":
-        rooms = rooms_qs.order_by("is_full", "price", "-created_at")
-
+        ordered = rooms_qs.order_by("is_full", "price", "-created_at", "-id")
     elif sort == "price_high":
-        rooms = rooms_qs.order_by("is_full", "-price", "-created_at")
-
+        ordered = rooms_qs.order_by("is_full", "-price", "-created_at", "-id")
     elif rank_by_matches:
         # No room had every searched word: most words matched first.
-        rooms = rooms_qs.order_by("-match_count", "is_full", "-score", "-created_at")
-
+        ordered = rooms_qs.order_by("-match_count", "is_full", "-score", "-created_at", "-id")
     else:
         # Default 'best match' -- order by composite score then newest,
         # with up to FEATURED_SLOTS boosted rooms pinned on top. Boosts
         # never touch Room.score, so the organic ranking stays honest.
-        rooms = rooms_qs.order_by("is_full", "-score", "-created_at")
-        featured_ids = featured_room_ids(rooms.values_list("id", flat=True))
+        ordered = rooms_qs.order_by("is_full", "-score", "-created_at", "-id")
+        featured_ids = featured_room_ids(rooms_qs.values("id"))
         if featured_ids:
-            rooms = rooms_qs.order_by(
+            ordered = rooms_qs.order_by(
                 Case(When(id__in=featured_ids, then=0), default=1, output_field=IntegerField()),
                 "is_full",
                 "-score",
                 "-created_at",
+                "-id",
             )
 
-    # ================= PAGINATION =================
-    page_number = request.GET.get("page") or 1
-    paginator = Paginator(rooms, 8)
-    page_obj = paginator.get_page(page_number)
+    # "-id" is the final tie-breaker everywhere: without a unique last
+    # sort key, rooms with equal score/date could swap places between
+    # pages ("Browse more" showing a room twice or skipping one).
+    ordered_ids = ordered.values_list("id", flat=True)
+    ids = list(ordered_ids[: ROOM_LIST_MAX_CACHED_IDS + 1])
+    truncated = len(ids) > ROOM_LIST_MAX_CACHED_IDS
+    if truncated:
+        ids = ids[:ROOM_LIST_MAX_CACHED_IDS]
+        total = ordered_ids.count()
+    else:
+        total = len(ids)
 
     # Nothing found: point at areas that do have rooms right now.
     popular_areas = []
-    if not paginator.count:
+    if not total:
         popular_areas = list(
             Room.objects.filter(is_available=True)
             .exclude(suburb="")
@@ -421,75 +380,100 @@ def room_list(request):
             .order_by("-rooms", "suburb")[:6]
         )
 
-    # ================= MAP DATA =================
-    map_rooms = list(
-        page_obj.object_list.values(
-            "id",
-            "title",
-            "price",
-            "latitude",
-            "longitude",
+    payload = {
+        "ids": ids,
+        "total": total,
+        "truncated": truncated,
+        "featured_ids": featured_ids,
+        "suggested_location": suggested_location,
+        "searched_location": searched_location,
+        "search_info": search_info,
+        "popular_areas": popular_areas,
+    }
+    return payload, ordered_ids
+
+
+def _requested_page_start(raw_page):
+    try:
+        return max(int(raw_page) - 1, 0) * ROOM_LIST_PAGE_SIZE
+    except (TypeError, ValueError):
+        return 0
+
+
+def room_list(request):
+    # ================= REQUEST PARAMS =================
+    q = (request.GET.get("q") or "").strip()
+    location = (request.GET.get("location") or "").strip()
+    room_type = (request.GET.get("type") or "").strip()
+    sort = (request.GET.get("sort") or "").strip()
+
+    min_price = (request.GET.get("min_price") or "").strip()
+    max_price = (request.GET.get("max_price") or "").strip()
+    # "Search instead for <exactly what I typed>" - no spelling fixes.
+    exact = request.GET.get("exact") == "1"
+
+    # ================= SANITIZE INPUT =================
+    # whitelist sort values and room types to avoid unexpected filters
+    valid_sorts = {"", "new", "newest", "oldest", "price_low", "price_high"}
+    if sort not in valid_sorts:
+        sort = ""
+
+    valid_room_types = [t[0] for t in Room.ROOM_TYPES]
+    if room_type and room_type not in valid_room_types:
+        room_type = ""
+
+    is_ajax = (
+        request.GET.get("ajax") == "1"
+        or request.headers.get("X-Requested-With") == "XMLHttpRequest"
+    )
+
+    ids_key, ajax_key = room_list_cache_keys(request)
+
+    # "Browse more" (AJAX) responses are cached whole for a minute. They
+    # carry the viewer's saved-room hearts, so they're per user - every
+    # anonymous visitor shares one copy.
+    if is_ajax:
+        cached_payload = cache.get(ajax_key)
+        if cached_payload:
+            return JsonResponse(cached_payload)
+
+    # ================= MATCHING ROOM IDS (cached) =================
+    # Only ids are cached, never rendered HTML: the navbar carries a
+    # session-bound CSRF logout form, so caching full HTML would risk
+    # serving one session's token to another.
+    page_number = request.GET.get("page") or 1
+    payload = cache.get(ids_key)
+    live_ids_qs = None
+    needs_live_page = (
+        payload is not None
+        and payload.get("truncated")
+        and _requested_page_start(page_number) + ROOM_LIST_PAGE_SIZE > len(payload["ids"])
+    )
+    if payload is None or needs_live_page:
+        payload, live_ids_qs = _search_room_ids(
+            request, q=q, location=location, room_type=room_type, sort=sort,
+            min_price=min_price, max_price=max_price, exact=exact,
         )
-    )
+        cache.set(ids_key, payload, ROOM_LIST_CACHE_SECONDS)
 
-    favorited_ids = _favorited_ids_for(
-        request, page_obj.object_list.values_list("id", flat=True)
-    )
+    paginator = Paginator(_RoomIdPage(payload["ids"], payload["total"], live_ids_qs), ROOM_LIST_PAGE_SIZE)
+    page_obj = paginator.get_page(page_number)
+    page_ids = list(page_obj.object_list)
+    rooms = _room_cards(page_ids)
+    page_obj.object_list = rooms
 
-    # cache popular ids to avoid running the aggregate query on every request
-    cache_key_popular = f"popular_ids_v1:{'mat' if USE_MATERIALIZED_SCORE else 'calc'}:{POPULAR_SCORE_THRESHOLD}"
-    popular_ids = cache.get(cache_key_popular)
-
-    if popular_ids is None:
-        if USE_MATERIALIZED_SCORE:
-            popular_ids = list(
-                Room.objects.filter(is_available=True, score__gte=POPULAR_SCORE_THRESHOLD)
-                .order_by("-score", "-hits", "-created_at")
-                .values_list("id", flat=True)[:20]
-            )
-        else:
-            # fallback to computed score when materialized score is disabled
-            annotated = (
-                Room.objects.filter(is_available=True)
-                .annotate(
-                    views_count=Count(
-                        "roomstat",
-                        filter=Q(roomstat__stat_type="view"),
-                        distinct=False,
-                    ),
-                    contacts_count=Count(
-                        "roomstat",
-                        filter=Q(roomstat__stat_type__startswith="contact"),
-                        distinct=False,
-                    ),
-                    favorites_count=Count("favorited_by", distinct=True),
-                    reviews_count=Count("reviews", distinct=True),
-                )
-                .annotate(
-                    score=ExpressionWrapper(
-                        F("hits") * 3
-                        + F("views_count") * 1
-                        + F("contacts_count") * 8
-                        + F("favorites_count") * 2
-                        + F("reviews_count") * 2,
-                        output_field=IntegerField(),
-                    )
-                )
-                .filter(score__gte=POPULAR_SCORE_THRESHOLD)
-                .order_by("-score", "-hits", "-created_at")
-            )
-
-            popular_ids = list(annotated.values_list("id", flat=True)[:20])
-
-        cache.set(cache_key_popular, popular_ids, 300)
+    featured_ids = payload["featured_ids"]
+    suggested_location = payload["suggested_location"]
+    searched_location = payload["searched_location"]
+    favorited_ids = _favorited_ids_for(request, page_ids)
+    popular_ids = _popular_room_ids()
 
     # ================= AJAX RESPONSE =================
     if is_ajax:
-
         html = render_to_string(
             "listings/_room_cards.html",
             {
-                "rooms": page_obj.object_list,
+                "rooms": rooms,
                 "popular_ids": popular_ids,
                 "featured_ids": featured_ids,
                 "favorited_ids": favorited_ids,
@@ -497,7 +481,7 @@ def room_list(request):
             request=request,
         )
 
-        payload = {
+        ajax_payload = {
             "html": html,
             "page": page_obj.number,
             "num_pages": paginator.num_pages,
@@ -508,13 +492,15 @@ def room_list(request):
             "suggested_location": suggested_location,
             "searched_location": searched_location,
         }
+        cache.set(ajax_key, ajax_payload, ROOM_LIST_CACHE_SECONDS)
+        return JsonResponse(ajax_payload)
 
-        # Cache the JSON payload for a short time
-        cache.set(cache_key, payload, 60)
+    # ================= FULL PAGE =================
+    map_rooms = [
+        {"id": r.id, "title": r.title, "price": r.price, "latitude": r.latitude, "longitude": r.longitude}
+        for r in rooms
+    ]
 
-        return JsonResponse(payload)
-
-    # ================= SORT UI =================
     sort_selected = {
         "best": sort == "",
         "new": sort == "new",
@@ -529,31 +515,12 @@ def room_list(request):
         != searched_location.strip().lower()
     )
 
-    # Populate the full-page cache for next time - store the matching
-    # room IDs (not rendered HTML, see the fast-path comment above for
-    # why). Short TTL since new listings/price changes should show up
-    # reasonably quickly.
-    if not is_ajax:
-        cache.set(
-            full_page_cache_key,
-            {
-                "ids": list(paginator.object_list.values_list("id", flat=True)),
-                "featured_ids": featured_ids,
-                "suggested_location": suggested_location,
-                "searched_location": searched_location,
-                "search_info": search_info,
-                "popular_areas": popular_areas,
-            },
-            60,
-        )
-
-    # ================= FINAL =================
-    response = render(
+    return render(
         request,
         "listings/room_list.html",
         {
             "map_rooms": map_rooms,
-            "rooms": page_obj.object_list,
+            "rooms": rooms,
             "page_obj": page_obj,
             "paginator": paginator,
             "values": {
@@ -571,12 +538,10 @@ def room_list(request):
             "popular_ids": popular_ids,
             "featured_ids": featured_ids,
             "favorited_ids": favorited_ids,
-            "search_info": search_info,
-            "popular_areas": popular_areas,
+            "search_info": payload["search_info"],
+            "popular_areas": payload["popular_areas"],
         },
     )
-
-    return response
 
 
 def room_search_suggest(request):
@@ -607,59 +572,10 @@ def room_detail(request, pk):
         is_available=True
     )
 
-    # lightweight analytics write
-    # Create view stat asynchronously so the detail page responds quickly.
-    def _spawn_stat_thread(rid, uid):
-        import threading
-
-        def _async_stat():
-            try:
-                RoomStat.objects.create(
-                    room_id=rid,
-                    user_id=uid,
-                    stat_type="view",
-                )
-            except DatabaseError:
-                logger.exception("Failed to write RoomStat in background")
-
-        threading.Thread(target=_async_stat, daemon=True).start()
-
-    try:
-        stat_uid = request.user.id if request.user.is_authenticated else None
-
-        if settings.CELERY_BROKER_URL:
-            # If Celery is configured prefer using a task (fast path). We import
-            # lazily to avoid hard dependency during tests.
-            try:
-                from listings.tasks import create_room_view_stat_task
-
-                create_room_view_stat_task.delay(room.id, stat_uid)
-            except (ImportError, ConnectionError, TimeoutError, OSError):
-                # Fallback to background thread if Celery import fails.
-                # Deferred with on_commit: the thread's own DB connection
-                # can't see this request's writes (like the room itself)
-                # until they're actually committed - starting it eagerly
-                # inside an open transaction (e.g. TestCase's per-test
-                # atomic block) races the commit and can deadlock/"database
-                # is locked" against the still-open one. on_commit() runs
-                # immediately when there's no open transaction (the normal
-                # request case), so this stays just as async in production.
-                transaction.on_commit(lambda: _spawn_stat_thread(room.id, stat_uid))
-        else:
-            # No Celery broker configured — do a lightweight background thread
-            transaction.on_commit(lambda: _spawn_stat_thread(room.id, stat_uid))
-    except (ConnectionError, DatabaseError, RuntimeError, TimeoutError, OSError) as e:
-        logger.warning("Failed to schedule background RoomStat write: %s", str(e))
-
-    # increment denormalized hit counter (fast, uses F() to avoid race)
-    try:
-        Room.objects.filter(pk=room.id).update(hits=F("hits") + 1)
-    except DatabaseError as e:
-        logger.warning(
-            "Failed to increment hits for room %s: %s",
-            room.id,
-            str(e)
-        )
+    # View tracking: once per visitor per room per 30 minutes, inline on
+    # this request's own DB connection - see listings/analytics.py for
+    # why the old thread-per-view approach was replaced.
+    record_room_view(request, room.id)
 
     is_saved = False
 
@@ -730,11 +646,17 @@ def room_detail(request, pk):
         "offers": offer,
     }
 
-    if room.review_count > 0:
+    # One aggregate for both numbers (the avg_rating/review_count
+    # properties each ran their own query, five times per page view).
+    rating = room.reviews.aggregate(avg=Avg("rating"), count=Count("id"))
+    room_avg_rating = float(rating["avg"]) if rating["avg"] is not None else None
+    room_review_count = rating["count"] or 0
+
+    if room_review_count > 0:
         product_data["aggregateRating"] = {
             "@type": "AggregateRating",
-            "ratingValue": room.avg_rating,
-            "reviewCount": room.review_count,
+            "ratingValue": room_avg_rating,
+            "reviewCount": room_review_count,
         }
 
     breadcrumb_data = {
@@ -758,6 +680,8 @@ def room_detail(request, pk):
                 and Placement.objects.filter(tenant=request.user, room=room).exists()
             ),
             "room_is_full": room_is_full,
+            "room_avg_rating": room_avg_rating,
+            "room_review_count": room_review_count,
             "waitlist_entry": waitlist_entry,
             "waitlist_count": waitlist_count,
             "product_ld_json": ld_json(product_data),

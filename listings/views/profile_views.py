@@ -17,6 +17,9 @@ from ..models import Favorite, Room, RoomImage, RoomStat
 
 logger = logging.getLogger(__name__)
 
+# Most recently viewed rooms shown on a tenant's profile.
+VIEWED_ROOMS_SHOWN = 24
+
 
 @login_required
 def profile(request):
@@ -28,40 +31,26 @@ def profile(request):
         return value if value else "Not added"
 
     # ---------------- TENANT DATA ----------------
-    favorites_qs = (
-        Favorite.objects
-        .filter(user=user)
-        .select_related(
-            "room",
-            "room__owner__profile"
-        )
-        .prefetch_related("room__images")
-        .order_by("-created_at")
+    # Room ids first, then one shared card loader (photos, owner profile
+    # and ratings in 3 queries). This used to load EVERY view this tenant
+    # ever made (unbounded) and then ran per-card queries for photos and
+    # ratings.
+    from django.db.models import Max
+
+    from .room_views import _room_cards
+
+    saved_ids = list(
+        Favorite.objects.filter(user=user).order_by("-created_at").values_list("room_id", flat=True)
     )
-    saved_rooms = [f.room for f in favorites_qs]
+    saved_rooms = _room_cards(saved_ids)
 
-    viewed_stats = (
-        RoomStat.objects.filter(
-            user=user,
-            stat_type="view"
-        )
-        .select_related(
-            "room",
-            "room__owner__profile"
-        )
-        .order_by("-created_at")
-    )
-
-    seen = set()
-    viewed_rooms = []
-
-    for s in viewed_stats:
-        if not s.room_id:
-            continue
-        if s.room_id in seen:
-            continue
-        seen.add(s.room_id)
-        viewed_rooms.append(s.room)
+    viewed = RoomStat.objects.filter(user=user, stat_type="view", room__isnull=False)
+    viewed_ids = [
+        row["room_id"]
+        for row in viewed.values("room_id").annotate(last_view=Max("created_at")).order_by("-last_view")[:VIEWED_ROOMS_SHOWN]
+    ]
+    viewed_rooms = _room_cards(viewed_ids)
+    viewed_total = viewed.values("room_id").distinct().count() if len(viewed_ids) >= VIEWED_ROOMS_SHOWN else len(viewed_ids)
 
     # ---------------- LANDLORD STATS ----------------
     rooms_count = 0
@@ -117,7 +106,7 @@ def profile(request):
                 "label": "Saved rooms"
             },
             {
-                "number": len(viewed_rooms),
+                "number": viewed_total,
                 "label": "Viewed rooms"
             },
         ]

@@ -29,9 +29,6 @@ class AjaxCacheTests(TestCase):
 
     def test_ajax_caches_payload_as_anon(self):
         path = reverse("room_list") + "?ajax=1"
-        cache_key = f"room_list:anon:{path}"
-
-        self.assertIsNone(cache.get(cache_key))
 
         resp1 = self.client.get(path, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
         self.assertEqual(resp1.status_code, 200)
@@ -39,15 +36,31 @@ class AjaxCacheTests(TestCase):
         self.assertIn("html", data1)
         self.assertIn("AJAX Room", data1["html"])
 
-        # cache should now contain the payload
-        cached = cache.get(cache_key)
-        self.assertIsNotNone(cached)
-        self.assertEqual(cached, data1)
+        # Served from the cache: no database work at all, and the same
+        # payload even though the room changed underneath it.
+        Room.objects.filter(pk=self.room.pk).update(title="Renamed Room")
+        with self.assertNumQueries(0):
+            resp2 = self.client.get(path, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        self.assertEqual(resp2.json(), data1)
 
-        # subsequent request should return the same payload
-        resp2 = self.client.get(path, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
-        data2 = resp2.json()
-        self.assertEqual(data2, data1)
+    def test_junk_query_params_share_the_cached_result(self):
+        path = reverse("room_list") + "?ajax=1"
+        first = self.client.get(path, HTTP_X_REQUESTED_WITH="XMLHttpRequest").json()
+        Room.objects.filter(pk=self.room.pk).update(title="Renamed Room")
+        # A cache-busting parameter the view doesn't understand used to
+        # force a fresh uncached search every time.
+        busted = self.client.get(path + "&x=123", HTTP_X_REQUESTED_WITH="XMLHttpRequest").json()
+        self.assertEqual(busted["html"], first["html"])
+
+    def test_editing_a_room_invalidates_cached_pages(self):
+        from .utils import clear_room_list_cache
+
+        path = reverse("room_list") + "?ajax=1"
+        self.client.get(path, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        Room.objects.filter(pk=self.room.pk).update(title="Renamed Room")
+        clear_room_list_cache(self.user.id)
+        fresh = self.client.get(path, HTTP_X_REQUESTED_WITH="XMLHttpRequest").json()
+        self.assertIn("Renamed Room", fresh["html"])
 
 
 class PermissionEdgeTests(TestCase):

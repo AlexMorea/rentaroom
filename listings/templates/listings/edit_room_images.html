@@ -1,4 +1,4 @@
-{% extends "listings/base.html" %} {% load static %} {% block content %}
+{% extends "listings/base.html" %} {% load image_tags %} {% load static %} {% block content %}
 
 <div class="imgmgr-shell">
   <div class="imgmgr-head">
@@ -61,7 +61,7 @@
 
         <img
           class="imgmgr-img im-img"
-          src="{{ img.image.url|add:'?f_auto,q_auto,w=700,c_fill' }}"
+          src="{{ img.image|cl_url:'thumb' }}" srcset="{{ img.image|cl_srcset:'thumb' }}" sizes="160px" loading="lazy" decoding="async"
           alt="Room photo"
         />
 

@@ -1,17 +1,22 @@
 import json
-from smtplib import SMTPException
+import logging
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.core.mail import BadHeaderError, send_mail
+from django.core.mail import send_mail
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.crypto import get_random_string
 from django.views.decorators.http import require_POST
+
+logger = logging.getLogger(__name__)
+
+from utils import ratelimit
+from utils.net import client_ip
 
 from .forms import BakkieDriverForm, GuardianSessionForm, MoveBookingForm
 from .models import (
@@ -22,6 +27,27 @@ from .models import (
     PanicAlert,
     ServiceAnalyticsEvent,
 )
+
+
+# Unauthenticated driver sign-ups per network per hour (creates a user
+# account and sends an email each time, so it needs the same flood
+# protection as the main signup).
+DRIVER_SIGNUP_MAX_PER_HOUR = 10
+
+
+def _coords_from_body(request):
+    """(lat, lng) as floats from a JSON body, or (None, None). Bad JSON or
+    a non-number used to raise (a 500) - for the panic button that meant
+    the alert was never saved."""
+    try:
+        data = json.loads(request.body or b"{}")
+        lat = float(data.get("latitude"))
+        lng = float(data.get("longitude"))
+    except (TypeError, ValueError, AttributeError):
+        return None, None
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+        return None, None
+    return lat, lng
 
 
 # GUARDIAN HOME
@@ -103,10 +129,7 @@ def save_location_ping(request, session_id):
         is_active=True
     )
 
-    data = json.loads(request.body)
-
-    lat = data.get("latitude")
-    lng = data.get("longitude")
+    lat, lng = _coords_from_body(request)
 
     if lat is None or lng is None:
         return JsonResponse({"success": False}, status=400)
@@ -136,10 +159,11 @@ def trigger_panic_alert(request, session_id):
         is_active=True
     )
 
-    data = json.loads(request.body)
-
-    lat = data.get("latitude")
-    lng = data.get("longitude")
+    lat, lng = _coords_from_body(request)
+    if lat is None or lng is None:
+        # Never refuse a panic alert over missing GPS - fall back to the
+        # last known position (may still be None).
+        lat, lng = session.latest_latitude, session.latest_longitude
 
     alert = PanicAlert.objects.create(
         session=session,
@@ -198,6 +222,12 @@ def bakkie_home(request):
 
 # REGISTER DRIVER
 def register_bakkie_driver(request):
+
+    if request.method == "POST" and ratelimit.hit(
+        f"driver_signup:{client_ip(request)}", DRIVER_SIGNUP_MAX_PER_HOUR, 3600
+    ):
+        messages.error(request, "Too many sign-ups from this network. Please try again later.")
+        return render(request, "services/bakkie/register.html", {"form": BakkieDriverForm()}, status=429)
 
     if request.method == "POST":
 
@@ -270,8 +300,8 @@ def register_bakkie_driver(request):
                     fail_silently=False,
                 )
 
-            except (BadHeaderError, SMTPException) as e:
-                print("EMAIL ERROR:", e)
+            except Exception as e:  # noqa: BLE001 - the account exists either way; show the password instead
+                logger.warning("Driver welcome email failed: %s", e)
                 messages.warning(
                     request,
                     f"Driver created. Temp password: {temp_password}"
@@ -286,7 +316,7 @@ def register_bakkie_driver(request):
             return redirect("login")
 
         else:
-            print("FORM ERRORS:", form.errors)
+            logger.info("Driver registration form errors: %s", form.errors.as_json())
             messages.error(request, "Please fix the errors below.")
 
     else:

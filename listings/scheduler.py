@@ -24,7 +24,7 @@ from datetime import datetime, timedelta
 
 from django.conf import settings
 from django.core.management import call_command
-from django.db import close_old_connections
+from django.db import connections
 from django.db.models import Q
 from django.utils import timezone
 
@@ -68,6 +68,9 @@ JOBS = (
     Job("compute_response_stats", "compute_response_stats", ("--force",), hour=6, minute=30),
     # POPIA retention: Guardian location data after 30 days, panic records after 12 months.
     Job("purge_guardian_data", "purge_guardian_data", ("--force",), hour=3, minute=0),
+    # Expired sessions. Nothing removed them before, so django_session grew
+    # by one row per visitor (and per bot) forever.
+    Job("clearsessions", "clearsessions", hour=3, minute=30),
     # Landlord emails / push, all SAST.
     Job("flag_stale_listings", "flag_stale_listings", ("--force",), hour=6, minute=0, sends_email=True),
     Job("flag_landlords_without_listing", "flag_landlords_without_listing", ("--force",),
@@ -99,12 +102,23 @@ def _run(job: Job):
         ok, error = False, traceback.format_exc()[-4000:]
         logger.exception("Scheduled job %s failed", job.name)
     finally:
-        try:
-            ScheduledJobRun.objects.filter(name=job.name).update(
-                last_finished_at=timezone.now(), last_ok=ok, last_error=error
-            )
-        finally:
-            close_old_connections()
+        ScheduledJobRun.objects.filter(name=job.name).update(
+            last_finished_at=timezone.now(), last_ok=ok, last_error=error
+        )
+
+
+def _run_in_thread(job: Job):
+    """Thread target: runs the job, then closes this thread's database
+    connections. (close_old_connections() used to be called inside _run;
+    it only closes "obsolete" connections, so the job thread's connection
+    was left for garbage collection - and when _run ran on a thread
+    inside a transaction it closed that transaction's connection.)"""
+    try:
+        _run(job)
+    except Exception:  # noqa: BLE001 - recording the outcome failed (DB down); nothing else to do
+        logger.exception("Could not record outcome of scheduled job %s", job.name)
+    finally:
+        connections.close_all()
 
 
 def claim_due_jobs(now=None) -> list[Job]:
@@ -138,7 +152,7 @@ def run_due_jobs():
         _next_check = time.monotonic() + CHECK_EVERY_SECONDS
 
     for job in claim_due_jobs():
-        threading.Thread(target=_run, args=(job,), daemon=True, name=f"job-{job.name}").start()
+        threading.Thread(target=_run_in_thread, args=(job,), daemon=True, name=f"job-{job.name}").start()
 
 
 class ScheduledJobsMiddleware:

@@ -1,4 +1,4 @@
-{% extends "listings/base.html" %} {% block content %}
+{% extends "listings/base.html" %} {% load image_tags %} {% block content %}
 
 <div class="ui-shell">
   <div class="ui-head">
@@ -44,7 +44,7 @@
       {% for img in room.images.all|slice:":10" %}
       <img
         class="ui-existing-img"
-        src="{{ img.image.url|add:'?f_auto,q_auto,w=700,c_fill' }}"
+        src="{{ img.image|cl_url:'thumb' }}" srcset="{{ img.image|cl_srcset:'thumb' }}" sizes="160px" loading="lazy" decoding="async"
         alt="Room photo"
       />
       {% endfor %}

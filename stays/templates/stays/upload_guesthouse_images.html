@@ -1,4 +1,4 @@
-{% extends "listings/base.html" %} {% load static %}
+{% extends "listings/base.html" %} {% load image_tags %} {% load static %}
 {% block title %}Add Photos | Rooms4You{% endblock %}
 {% block content %}
 
@@ -44,7 +44,7 @@
     <div class="ui-existing-label">Already uploaded</div>
     <div class="ui-existing-grid">
       {% for image in guesthouse.images.all %}
-      <img class="ui-existing-img" src="{{ image.image.url }}" alt="Photo">
+      <img class="ui-existing-img" src="{{ image.image|cl_url:'thumb' }}" alt="Photo">
       {% endfor %}
     </div>
   </div>

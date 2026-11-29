@@ -4,7 +4,7 @@ from datetime import timedelta
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
 from django.core.paginator import Paginator
-from django.db.models import Avg, Count, Prefetch, Q
+from django.db.models import Avg, Count, Exists, OuterRef, Prefetch, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -67,14 +67,17 @@ def landlord_profile(request, user_id):
     if not (hasattr(landlord, "profile") and landlord.profile.role == "landlord"):
         raise Http404("This user does not have a landlord profile.")
 
-    rooms = (
+    # Same card loader as Browse: owner profile, photos and ratings in 3
+    # queries total. This page used to load the owner (and their profile)
+    # once per card, and each unrated card ran its own rating query.
+    from .room_views import _room_cards
+
+    room_ids = list(
         Room.objects.filter(owner=landlord, is_available=True)
-        .prefetch_related(
-            Prefetch("images", queryset=RoomImage.objects.only("id", "image", "room_id"))
-        )
-        .annotate(avg_rating_value=Avg("reviews__rating"))
         .order_by("-created_at")
+        .values_list("id", flat=True)
     )
+    rooms = _room_cards(room_ids)
 
     rating_agg = Review.objects.filter(room__owner=landlord).aggregate(
         avg=Avg("rating"), count=Count("id")
@@ -83,7 +86,7 @@ def landlord_profile(request, user_id):
     return render(request, "listings/landlord_profile.html", {
         "landlord": landlord,
         "rooms": rooms,
-        "active_room_count": rooms.count(),
+        "active_room_count": len(rooms),
         "avg_rating": rating_agg["avg"],
         "review_count": rating_agg["count"] or 0,
     })
@@ -236,7 +239,7 @@ def _dashboard_attention(user, rooms):
             "action": "Confirm",
         })
 
-    no_photos = [r for r in rooms if not r.images.exists()]
+    no_photos = [r for r in rooms if not r.has_images]
     if no_photos:
         room = no_photos[0]
         items.append({
@@ -272,16 +275,19 @@ def dashboard(request):
         stat_type__startswith="contact"
     ).count()
 
-    rooms = rooms_qs.annotate(
+    rooms = list(rooms_qs.annotate(
         view_count=Count("roomstat", filter=Q(roomstat__stat_type="view")),
         contact_total=Count("roomstat", filter=Q(roomstat__stat_type__startswith="contact")),
-    ).order_by("-created_at")
+        # EXISTS rather than a per-room images.exists() query (N+1) - and
+        # not a Count("images"), which would multiply the counts above.
+        has_images=Exists(RoomImage.objects.filter(room=OuterRef("pk"))),
+    ).order_by("-created_at"))
 
     for r in rooms:
         r.ctr = round((r.contact_total / r.view_count) * 100, 1) if r.view_count else 0
 
     show_profile_warning = (
-        rooms_qs.count() == 0
+        not rooms
         or not (request.user.email or "").strip()
     )
 

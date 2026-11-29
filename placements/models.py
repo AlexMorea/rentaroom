@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import ClassVar
 
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
 from django.urls import reverse
 from django.utils import timezone
 
@@ -188,32 +188,44 @@ class Placement(models.Model):
           - disagree   -> Verification Required
         Does nothing (and returns) if the other side hasn't answered yet.
         """
-        now = timezone.now()
-
-        if as_tenant:
-            self.tenant_confirmed_move_in = confirmed
-            self.tenant_confirmed_at = now
-        else:
-            self.landlord_confirmed_move_in = confirmed
-            self.landlord_confirmed_at = now
-
-        if self.tenant_confirmed_move_in is None or self.landlord_confirmed_move_in is None:
-            # Still waiting on the other party.
-            self.save(update_fields=[
+        # Tenant and landlord often answer the same nudge at the same
+        # moment. Without the row lock, both requests read "other side
+        # hasn't answered", and the second save wrote the first one's
+        # answer back to None (both fields were in update_fields) - the
+        # placement then never resolved. The lock serialises the two
+        # answers and the refresh picks up whatever the other side saved.
+        with transaction.atomic():
+            type(self).objects.select_for_update().filter(pk=self.pk).values_list("pk", flat=True).first()
+            self.refresh_from_db(fields=[
                 "tenant_confirmed_move_in", "landlord_confirmed_move_in",
-                "tenant_confirmed_at", "landlord_confirmed_at",
+                "tenant_confirmed_at", "landlord_confirmed_at", "status",
             ])
-            return
 
-        if self.tenant_confirmed_move_in and self.landlord_confirmed_move_in:
-            self.status = self.STATUS_MOVED_IN
-            self.save()
-            # A confirmed move-in is the "successful placement" outcome.
-            # (Raises an invoice only if the success fee is re-enabled.)
-            self.mark_success_fee_due()
-        else:
-            self.status = self.STATUS_VERIFICATION_REQUIRED
-            self.save()
+            now = timezone.now()
+
+            if as_tenant:
+                self.tenant_confirmed_move_in = confirmed
+                self.tenant_confirmed_at = now
+                own_fields = ["tenant_confirmed_move_in", "tenant_confirmed_at"]
+            else:
+                self.landlord_confirmed_move_in = confirmed
+                self.landlord_confirmed_at = now
+                own_fields = ["landlord_confirmed_move_in", "landlord_confirmed_at"]
+
+            if self.tenant_confirmed_move_in is None or self.landlord_confirmed_move_in is None:
+                # Still waiting on the other party - save only our own answer.
+                self.save(update_fields=own_fields)
+                return
+
+            if self.tenant_confirmed_move_in and self.landlord_confirmed_move_in:
+                self.status = self.STATUS_MOVED_IN
+                self.save()
+                # A confirmed move-in is the "successful placement" outcome.
+                # (Raises an invoice only if the success fee is re-enabled.)
+                self.mark_success_fee_due()
+            else:
+                self.status = self.STATUS_VERIFICATION_REQUIRED
+                self.save()
 
     def mark_success_fee_due(self):
         """Raises the success-fee invoice for a confirmed move-in - only
