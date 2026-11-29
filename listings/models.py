@@ -599,9 +599,14 @@ class RoomImage(models.Model):
     # long side (the largest size the site ever shows), so a 4000px phone
     # original from a browser without the client-side resize
     # (static/js/image-compress.js) doesn't sit in storage at full size.
+    # timeout: the upload is an HTTPS call made inside the request; without
+    # one, a hung connection to Cloudinary held a server thread forever
+    # (gunicorn's own timeout doesn't cut off a single request in a
+    # threaded worker).
     image = CloudinaryField(
         "image",
         transformation=[{"width": 1600, "height": 1600, "crop": "limit", "quality": "auto:good"}],
+        timeout=45,
     )
 
     created_at = models.DateTimeField(auto_now_add=True)

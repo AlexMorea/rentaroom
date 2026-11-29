@@ -1,11 +1,12 @@
 import hashlib
 import logging
+import time
 from urllib.parse import quote, urlencode
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.core.cache import cache
+from django.core.cache import cache, caches
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
@@ -113,11 +114,14 @@ class _RoomIdPage:
 
 def room_list_cache_version():
     """Bumped by listings.utils.clear_room_list_cache() whenever a room
-    changes; every room-list cache key includes it."""
+    changes; every room-list cache key includes it. Starts from a
+    timestamp rather than 1, so if the key is ever lost (cache cleared or
+    evicted) the new version can't collide with keys cached before."""
     version = cache.get("room_list_version")
     if version is None:
-        version = 1
-        cache.add("room_list_version", version, None)
+        version = time.time_ns()
+        if not cache.add("room_list_version", version, None):
+            version = cache.get("room_list_version") or version
     return version
 
 
@@ -433,7 +437,7 @@ def room_list(request):
     # carry the viewer's saved-room hearts, so they're per user - every
     # anonymous visitor shares one copy.
     if is_ajax:
-        cached_payload = cache.get(ajax_key)
+        cached_payload = caches["pages"].get(ajax_key)
         if cached_payload:
             return JsonResponse(cached_payload)
 
@@ -492,7 +496,7 @@ def room_list(request):
             "suggested_location": suggested_location,
             "searched_location": searched_location,
         }
-        cache.set(ajax_key, ajax_payload, ROOM_LIST_CACHE_SECONDS)
+        caches["pages"].set(ajax_key, ajax_payload, ROOM_LIST_CACHE_SECONDS)
         return JsonResponse(ajax_payload)
 
     # ================= FULL PAGE =================

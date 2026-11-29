@@ -1,3 +1,4 @@
+import copy
 import os
 import re
 import secrets
@@ -239,6 +240,10 @@ if REDIS_URL:
             },
         }
     }
+    # Rendered "Browse more" payloads (~50 KB each). Same Redis - it has
+    # its own memory limit and eviction - under a separate alias so the
+    # in-memory fallback below can cap them separately.
+    CACHES["pages"] = {**copy.deepcopy(CACHES["default"]), "KEY_PREFIX": "r4y-pages"}
     DJANGO_REDIS_LOG_IGNORED_EXCEPTIONS = True
 
     # Sessions read from Redis, written through to Postgres - one less
@@ -249,13 +254,22 @@ else:
     CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
-            # Django's default is 300 entries, after which it evicts a
-            # third of the cache at random - including rate-limit counters
-            # and the room-list cache version. Per process, so each
-            # gunicorn worker has its own copy: set REDIS_URL in
-            # production so limits and caches are shared.
-            "OPTIONS": {"MAX_ENTRIES": int(os.environ.get("LOCMEM_MAX_ENTRIES", "20000"))},
-        }
+            # Small entries only (rate-limit counters, view de-dup keys,
+            # matching-id lists of a few KB). Django's default of 300 made
+            # it evict rate-limit counters within seconds under load. Per
+            # process, so each gunicorn worker has its own copy: set
+            # REDIS_URL in production so limits and caches are shared.
+            "OPTIONS": {"MAX_ENTRIES": int(os.environ.get("LOCMEM_MAX_ENTRIES", "5000"))},
+        },
+        # Rendered page payloads (~50 KB each) get their own, small cap:
+        # local memory can't be limited by size, and a scraper walking
+        # thousands of filter/page combinations could otherwise grow each
+        # worker past a 512 MB instance's memory. 500 x 50 KB ~ 25 MB.
+        "pages": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "pages",
+            "OPTIONS": {"MAX_ENTRIES": int(os.environ.get("LOCMEM_PAGES_MAX_ENTRIES", "500"))},
+        },
     }
 
 # ================= SECURITY =================

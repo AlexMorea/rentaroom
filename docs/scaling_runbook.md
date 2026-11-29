@@ -11,11 +11,19 @@ writing. Confirm them on your own dashboard; plans change.
 
 ## 1. One-time Render settings (do these before launch)
 
-| Where | Setting | Value | Why |
-|---|---|---|---|
-| Web service → Settings → Health Check Path | `/healthz` | Answered before host checks, redirects and sessions, so a healthy instance is never marked down. `/healthz?db=1` also checks Postgres (use it for an external uptime monitor, not for Render's check). |
-| Web service → Start Command | `gunicorn rentaroom.wsgi:application` | `gunicorn.conf.py` in the repo root is loaded automatically: gthread workers, 60s timeout, worker recycling. Don't add `--workers`/`--timeout` flags here; they override the file. |
-| Web service → Pre-Deploy Command (paid plans) | `python manage.py migrate --noinput` | Migrations run once per deploy, before new instances take traffic. On the free plan, keep `migrate` in the build command. |
+Current setup (web service on the **Starter** plan, 512 MB):
+
+| Where | Value | Why |
+|---|---|---|
+| Build Command | `pip install -r requirements.txt` (unchanged) | Static files are **not** collected at build time: `staticfiles/` is committed. After changing anything in `static/`, run `python manage.py collectstatic --noinput` locally and commit `staticfiles/` with it, or `{% static %}` can't find the new file. |
+| Start Command | `gunicorn rentaroom.wsgi:application` | Drop `--timeout 120`: `gunicorn.conf.py` (loaded automatically) sets gthread workers, threads and timeouts, and command-line flags override it. |
+| Pre-Deploy Command | `python manage.py migrate --noinput` | The build command never ran migrations. Starter is a paid plan, so Render runs this once per deploy, after the build and before the new version takes traffic; a failed migration stops the deploy instead of shipping half-migrated. |
+| Health Check Path | `/healthz` | Answered before host checks, redirects and sessions, so a healthy instance is never marked down. `/healthz?db=1` also checks Postgres (use it for an external uptime monitor, not for Render's check). |
+
+Also:
+
+| Where | Value | Why |
+|---|---|---|
 | New → Key Value (Redis) | create one in the **same region** as the web service and copy its *internal* URL | Shared cache: rate limits, room-list cache and view de-duplication then work across all workers and instances (with the in-memory fallback each worker has its own copy). Sessions automatically move to Redis-backed `cached_db`. |
 | Web service → Environment | `REDIS_URL=<internal Key Value URL>` | |
 | Web service → Environment | `GUNICORN_WORKERS` per plan (table below) | |
@@ -68,7 +76,7 @@ parameter; set the timeout on the database instead, below).
 |---|---|---|
 | `GUNICORN_WORKERS` / `WEB_CONCURRENCY` | 2 | Worker processes (bounded by RAM, ~150 MB each). |
 | `GUNICORN_THREADS` | 4 | Threads per worker. |
-| `GUNICORN_TIMEOUT` | 60 | Seconds before a stuck request's worker is recycled (logs every thread's stack first). |
+| `GUNICORN_TIMEOUT` | 60 | Seconds a worker's main loop may go silent before it's replaced (logs every thread's stack first). Not a per-request limit with threaded workers; requests are bounded by the DB statement timeout and each outbound call's own timeout. |
 | `DB_CONN_MAX_AGE` | 60 | Seconds a DB connection is reused. |
 | `DB_CONNECT_TIMEOUT` | 5 | Give up connecting after this many seconds instead of hanging a thread. |
 | `DB_STATEMENT_TIMEOUT_MS` | 15000 | Postgres cancels any statement slower than this (not applied to `migrate`). `0` disables. |

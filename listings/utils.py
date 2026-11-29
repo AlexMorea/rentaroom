@@ -24,12 +24,13 @@ def clear_room_list_cache(owner_id="*"):
     the whole keyspace on every room edit and on the local-memory cache
     didn't exist at all (so nothing was ever cleared). `owner_id` is kept
     for callers; every viewer's pages are affected by a room change."""
-    if cache.add("room_list_version", 2, None):
-        return
+    import time
+
     try:
         cache.incr("room_list_version")
     except ValueError:
-        cache.set("room_list_version", 2, None)
+        # Not set yet (or evicted): any fresh timestamp is a new version.
+        cache.set("room_list_version", time.time_ns(), None)
 
 
 # A short list of common disposable/burner email providers used to spin

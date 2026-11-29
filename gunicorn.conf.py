@@ -41,9 +41,13 @@ workers = _int_env("GUNICORN_WORKERS", "WEB_CONCURRENCY", default=2)
 worker_class = "gthread"
 threads = _int_env("GUNICORN_THREADS", default=4)
 
-# Long enough for a phone uploading several photos over a slow
-# connection (the 30s default killed those mid-upload), short enough
-# that a truly stuck request is recycled.
+# With threaded (gthread) workers this is NOT a per-request limit: it's
+# how long a worker's main loop may go silent (e.g. stuck in C code)
+# before gunicorn kills and replaces it. Slow requests just occupy one
+# thread; they're bounded where they wait instead - DB statement_timeout
+# (15s), Brevo/WhatsApp/Google HTTP timeouts, Cloudinary upload timeout.
+# (Under the old single sync worker, the 30s default killed photo
+# uploads mid-way - that's what --timeout 120 was working around.)
 timeout = _int_env("GUNICORN_TIMEOUT", default=60)
 graceful_timeout = 30
 keepalive = 5
@@ -76,9 +80,9 @@ access_log_format = '%(h)s "%(r)s" %(s)s %(b)s %(L)ss "%(f)s" "%(a)s"'
 
 
 def worker_abort(worker):
-    """Runs when gunicorn kills a worker for exceeding `timeout`. Logs
-    what every thread was doing, so a freeze can be diagnosed from the
-    logs instead of guessed at."""
+    """Runs when gunicorn kills a worker whose main loop went silent for
+    longer than `timeout`. Logs what every thread was doing, so a freeze
+    can be diagnosed from the logs instead of guessed at."""
     frames = sys._current_frames()
     dump = []
     for thread in threading.enumerate():
