@@ -67,6 +67,18 @@ def send_whatsapp_template(profile, template_name: str, *, params: list | None =
     }
     url = f"https://graph.facebook.com/{GRAPH_API_VERSION}/{settings.WHATSAPP_PHONE_NUMBER_ID}/messages"
 
+    from utils import background
+
+    if background.enabled():
+        # Off the request thread (a slow Meta API used to hold a gunicorn
+        # worker for up to 10s). True here means "queued".
+        background.submit(_post, url, payload, template_name)
+        return True
+
+    return _post(url, payload, template_name)
+
+
+def _post(url, payload, template_name) -> bool:
     try:
         response = requests.post(
             url,

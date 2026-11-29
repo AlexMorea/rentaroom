@@ -118,6 +118,10 @@ SA_PLACES: tuple[str, ...] = (
 
 VOCAB_CACHE_KEY = "search_vocab_v2"
 VOCAB_CACHE_SECONDS = 600
+# Room counts shown next to each suggestion, cached per place/type (a few
+# hundred keys) rather than per typed prefix (unbounded). Each count is an
+# 8-field text scan, and an uncached prefix used to run ~18 of them.
+SUGGEST_COUNT_CACHE_SECONDS = 300
 MIN_SCORE = 0.78
 MAX_PRICE_SANE = 100_000
 
@@ -418,12 +422,27 @@ def suggestions(prefix: str, limit: int = 6) -> list[dict]:
     available = Room.objects.filter(is_available=True)
     out = []
 
+    def counts_for(kind, labels):
+        keys = {label: f"search_count_v1:{kind}:{normalize(label).replace(' ', '_')[:80]}" for label in labels}
+        found = cache.get_many(list(keys.values()))
+        result, missing = {}, {}
+        for label, ckey in keys.items():
+            if ckey in found:
+                result[label] = found[ckey]
+            else:
+                qs = available.filter(room_type=label) if kind == "type" else available.filter(_term_q(label))
+                result[label] = missing[ckey] = qs.count()
+        if missing:
+            cache.set_many(missing, SUGGEST_COUNT_CACHE_SECONDS)
+        return result
+
     if len(key) >= 3:
-        types_seen = set()
+        types_seen = []
         for phrase, room_type in ROOM_TYPE_PHRASES.items():
             if room_type not in types_seen and normalize(phrase).replace(" ", "").startswith(key):
-                types_seen.add(room_type)
-                out.append({"label": room_type, "kind": "type", "count": available.filter(room_type=room_type).count()})
+                types_seen.append(room_type)
+        type_counts = counts_for("type", types_seen)
+        out.extend({"label": t, "kind": "type", "count": type_counts[t]} for t in types_seen)
 
     scored = []
     for candidate, (display, full) in place_vocabulary().items():
@@ -442,9 +461,9 @@ def suggestions(prefix: str, limit: int = 6) -> list[dict]:
         scored.append((score, display))
     scored.sort(key=lambda item: (-item[0], item[1]))
 
-    places = []
-    for _score, display in scored[: limit * 3]:
-        places.append({"label": display, "kind": "place", "count": available.filter(_term_q(display)).count()})
+    candidates = [display for _score, display in scored[: limit * 3]]
+    place_counts = counts_for("place", candidates)
+    places = [{"label": display, "kind": "place", "count": place_counts[display]} for display in candidates]
     places.sort(key=lambda item: item["count"] == 0)  # stable: keeps best matches first in each group
 
     out = (out + places)[:limit]

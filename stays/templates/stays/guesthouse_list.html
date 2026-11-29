@@ -1,4 +1,4 @@
-{% extends "listings/base.html" %} {% load static %} {% load humanize %}
+{% extends "listings/base.html" %} {% load image_tags %} {% load static %} {% load humanize %}
 {% block title %}Guest Houses & BnBs | Rooms4You{% endblock %}
 {% block meta_description %}Find guest houses and BnBs in your area. Book directly with local hosts, no hidden fees.{% endblock %}
 {% block content %}
@@ -20,7 +20,7 @@
     <div class="gh-card-media">
       {% with first_image=guesthouse.images.first %}
         {% if first_image %}
-          <img src="{{ first_image.image.url }}" alt="{{ guesthouse.name }}" loading="lazy">
+          <img src="{{ first_image.image|cl_url:'card' }}" srcset="{{ first_image.image|cl_srcset:'card' }}" sizes="(max-width: 640px) 94vw, 380px" alt="{{ guesthouse.name }}" loading="lazy">
         {% else %}
           <div class="gh-card-media-placeholder">🏡</div>
         {% endif %}

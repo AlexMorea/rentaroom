@@ -68,9 +68,12 @@ class PanicAlert(models.Model):
         related_name="alerts"
     )
 
-    latitude = models.FloatField()
+    # Nullable: a panic alert must be saved even when the phone has no GPS
+    # fix yet - refusing it (the old behaviour on bad/missing coordinates)
+    # is the one failure this feature can't have.
+    latitude = models.FloatField(null=True, blank=True)
 
-    longitude = models.FloatField()
+    longitude = models.FloatField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
 

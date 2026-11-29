@@ -17,7 +17,8 @@ from utils.email import send_template_email
 from accounts.push import notify_user
 from trust.models import FraudReport
 
-from ..models import Contact, Message, Review, Room, RoomStat
+from ..analytics import record_once
+from ..models import Contact, Message, Review, Room
 from ..utils import normalize_sa_phone
 
 try:
@@ -163,15 +164,15 @@ def track_contact(request, room_id, method):
     # closed WhatsApp or the dialer and tapped again got nowhere.
     cache_key = f"contact:{request.user.id}:{room.id}:{method}"
     first_tap = not cache.get(cache_key)
+    # Only the very first contact by this tenant on this room (by this
+    # method) notifies the landlord. The 5-minute cache alone used to
+    # let one tenant re-send the "new inquiry" email every 5 minutes.
+    first_ever = False
 
     if first_tap:
         cache.set(cache_key, True, 300)
 
-        RoomStat.objects.get_or_create(
-            room=room,
-            user=request.user,
-            stat_type=f"contact_{method}",
-        )
+        first_ever = record_once(room, request.user, f"contact_{method}")
         Contact.objects.get_or_create(room=room, user=request.user)
 
     phone_raw = (room.contact_phone or "").strip()
@@ -221,7 +222,7 @@ def track_contact(request, room_id, method):
         body = quote(f"Hi, I'm interested in your room listing ({room.title}) in {room.location}.")
         mailto = f"mailto:{landlord_email}?subject={subject}&body={body}"
 
-        if first_tap:
+        if first_ever:
             try:
                 send_template_email(
                     subject=f'Someone is interested in "{room.title}"',
@@ -287,7 +288,7 @@ def call_landlord(request, room_id):
         return redirect("conversation_thread", room_id=room.id, other_user_id=room.owner_id)
     cache.set(cache_key, True, 300)
 
-    RoomStat.objects.get_or_create(room=room, user=request.user, stat_type="contact_phone")
+    record_once(room, request.user, "contact_phone")
     Contact.objects.get_or_create(room=room, user=request.user)
 
     tenant_phone = ""
@@ -396,9 +397,12 @@ def voice_bridge_twiml(request, room_id):
 
 
 @login_required
+@require_POST
 def mark_success(request, room_id):
+    # POST only: as a GET it could be triggered by any <img> tag on any
+    # site a signed-in user visited (the page's own form already POSTs).
     room = get_object_or_404(Room, id=room_id)
-    RoomStat.objects.get_or_create(room=room, user=request.user, stat_type="success")
+    record_once(room, request.user, "success")
     messages.success(request, "Thanks for confirming!")
     return redirect("room_detail", pk=room.id)
 

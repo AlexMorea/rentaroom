@@ -6,6 +6,11 @@ from django.urls import include, path
 
 from listings import views as listings_views
 from listings.sitemaps import RoomSitemap, StaticViewSitemap
+from utils.ratelimit import limit_posts
+
+# The admin login had no attempt limit at all, and /admin/ is the first
+# URL every bot tries. 10 POSTs per network per 15 minutes.
+admin.site.login = limit_posts("admin_login", 10, 900)(admin.site.login)
 
 sitemaps = {
     "rooms": RoomSitemap,

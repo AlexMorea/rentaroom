@@ -100,10 +100,33 @@ def notify_user(user, *, title: str, body: str, url: str = "/") -> int:
     subscriptions (the common case today, since it's opt-in) just costs
     one empty queryset lookup.
     """
+    from django.conf import settings
+
+    from utils import background
+
     from .models import PushSubscription
 
+    if not (settings.VAPID_PRIVATE_KEY_PEM and settings.VAPID_PUBLIC_KEY):
+        return 0
+
+    subscriptions = list(PushSubscription.objects.filter(user=user))
+    if not subscriptions:
+        return 0
+
+    if background.enabled():
+        # Each push is an HTTPS round trip to Google/Mozilla/Apple - done
+        # off the request thread, so sending a chat message doesn't wait
+        # on (or fail with) a slow push service. Returns how many were
+        # queued, since delivery happens later.
+        background.submit(_send_to_all, subscriptions, title, body, url)
+        return len(subscriptions)
+
+    return _send_to_all(subscriptions, title, body, url)
+
+
+def _send_to_all(subscriptions, title, body, url) -> int:
     sent = 0
-    for subscription in PushSubscription.objects.filter(user=user):
+    for subscription in subscriptions:
         if send_web_push(subscription, title=title, body=body, url=url):
             sent += 1
     return sent

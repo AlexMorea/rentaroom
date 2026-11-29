@@ -1,4 +1,4 @@
-{% load static %} {% load humanize %} {% load profile_extras %} {% for room in rooms %}
+{% load image_tags %}{% load static %} {% load humanize %} {% load profile_extras %} {% for room in rooms %}
 
 <article class="room-card rc-card" data-room-id="{{ room.id }}">
   <!-- ================= MEDIA ================= -->
@@ -14,9 +14,14 @@
         {% for img in room.images.all|slice:":10" %}
 
         <img
-          src="{{ img.image.url|add:'?f_auto,q_auto,w=700,c_fill' }}"
+          src="{{ img.image|cl_url:'card' }}"
+          srcset="{{ img.image|cl_srcset:'card' }}"
+          sizes="(max-width: 640px) 94vw, 380px"
+          width="600"
+          height="450"
           alt="{{ room.title }}"
           loading="lazy"
+          decoding="async"
           class="rc-img"
         />
 
@@ -133,10 +138,10 @@
           {{ room.availability_badge_text }}
         </span>
 
+        {# avg_rating_value/reviews_count are annotated by room_views._room_cards. #}
+        {# Never fall back to room.avg_rating/review_count here: each is a query per card. #}
         {% if room.avg_rating_value %}
-          <span class="rating rc-rating">⭐ {{ room.avg_rating_value|floatformat:1 }} <span class="rc-rating-count">({{ room.reviews_count|default:room.review_count }})</span></span>
-        {% elif room.avg_rating %}
-          <span class="rating rc-rating">⭐ {{ room.avg_rating|floatformat:1 }} <span class="rc-rating-count">({{ room.review_count }})</span></span>
+          <span class="rating rc-rating">⭐ {{ room.avg_rating_value|floatformat:1 }} <span class="rc-rating-count">({{ room.reviews_count }})</span></span>
         {% endif %}
       </div>
 

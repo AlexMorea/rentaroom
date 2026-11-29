@@ -12,6 +12,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib.auth.views import PasswordResetView
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -22,7 +24,9 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from accounts.devices import is_known_device, remember_device
+from utils import ratelimit
 from utils.email import send_template_email
+from utils.net import client_ip
 from accounts.state_engine import get_user_state
 
 from ..forms import (
@@ -119,10 +123,18 @@ def _redirect_to_login(next_url):
 
 
 def _client_ip(request):
-    return (
-        request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip()
-        or request.META.get("REMOTE_ADDR")
-    )
+    # The first X-Forwarded-For entry is client-controlled, so trusting it
+    # let any script bypass every per-IP limit below - see utils/net.py.
+    return client_ip(request)
+
+
+# Codes a signed-in user can ask for (change email / phone): one per
+# OTP_RESEND_SECONDS and at most this many an hour. Without a cap, any
+# account could make Rooms4You email unlimited codes to any address.
+CHANGE_CODE_MAX_PER_HOUR = 5
+# Wrong codes allowed per confirmation screen per 15 minutes.
+OTP_MAX_ATTEMPTS = 5
+OTP_ATTEMPT_WINDOW_SECONDS = 900
 
 
 # Signup throttle - register() has no OTP/lockout of its own to fall
@@ -169,16 +181,16 @@ def register(request):
 
     if request.method == "POST":
         signup_key = f"signup_attempts:{_client_ip(request)}"
-        attempts = cache.get(signup_key, 0)
 
-        if attempts >= SIGNUP_MAX_ATTEMPTS:
+        if ratelimit.hit(signup_key, SIGNUP_MAX_ATTEMPTS, SIGNUP_WINDOW_SECONDS):
             messages.error(
                 request,
                 "Too many signup attempts from this network. Please try again later."
             )
-            return render(request, "listings/register.html", {"form": UserRegisterForm(), "next_url": next_url})
-
-        cache.set(signup_key, attempts + 1, timeout=SIGNUP_WINDOW_SECONDS)
+            return render(
+                request, "listings/register.html",
+                {"form": UserRegisterForm(), "next_url": next_url}, status=429,
+            )
 
     # ?role=landlord (or tenant) preselects the role - for links sent to
     # landlords - and is remembered for a Google sign-in from this page.
@@ -264,9 +276,8 @@ def verify_account(request):
         otp_input = _clean_code(request.POST.get("otp"))
 
         attempt_key = f"otp_attempts_{user.id}"
-        attempts = cache.get(attempt_key, 0)
 
-        if attempts >= 5:
+        if ratelimit.over_limit(attempt_key, OTP_MAX_ATTEMPTS):
             messages.error(request, "Too many attempts. Try again later.")
             return render(request, "listings/verify_account.html", _otp_timer_context(user))
 
@@ -324,7 +335,7 @@ def verify_account(request):
 
         messages.error(request, "Invalid or expired OTP")
 
-        cache.set(attempt_key, attempts + 1, timeout=900)
+        ratelimit.incr(attempt_key, OTP_ATTEMPT_WINDOW_SECONDS)
 
     return render(request, "listings/verify_account.html", _otp_timer_context(user))
 
@@ -341,9 +352,8 @@ def user_login(request):
 
     ip = _client_ip(request)
     login_key = f"login_attempts:{ip}"
-    attempts = cache.get(login_key, 0)
 
-    if attempts >= LOGIN_IP_MAX_ATTEMPTS:
+    if ratelimit.over_limit(login_key, LOGIN_IP_MAX_ATTEMPTS):
         # Rendered, not redirected: this used to redirect to the login
         # page, which ran this same check again and redirected again -
         # a loop that left the whole network on "too many redirects".
@@ -357,10 +367,9 @@ def user_login(request):
     # it resolves to a real account - checking/incrementing this the same
     # way regardless of account existence means the lockout itself can't
     # be used to probe which emails are registered.
-    account_key = f"login_attempts_account:{login_value.lower()}"
-    account_attempts = cache.get(account_key, 0)
+    account_key = f"login_attempts_account:{login_value.lower()[:200]}"
 
-    if login_value and account_attempts >= ACCOUNT_LOGIN_MAX_ATTEMPTS:
+    if login_value and ratelimit.over_limit(account_key, ACCOUNT_LOGIN_MAX_ATTEMPTS):
         messages.error(request, "Too many login attempts on this account. Try again later.")
         return _redirect_to_login(next_url)
 
@@ -370,8 +379,8 @@ def user_login(request):
     )
 
     if not user_obj:
-        cache.set(login_key, attempts + 1, timeout=900)
-        cache.set(account_key, account_attempts + 1, timeout=ACCOUNT_LOGIN_LOCKOUT_SECONDS)
+        ratelimit.incr(login_key, 900)
+        ratelimit.incr(account_key, ACCOUNT_LOGIN_LOCKOUT_SECONDS)
         messages.error(request, "That email and password don't match. Please try again, or use \"Forgot password?\" to reset it.")
         return _redirect_to_login(next_url)
 
@@ -379,8 +388,8 @@ def user_login(request):
     user = authenticate(request, username=user_obj.username, password=password)
 
     if not user:
-        cache.set(login_key, attempts + 1, timeout=900)
-        cache.set(account_key, account_attempts + 1, timeout=ACCOUNT_LOGIN_LOCKOUT_SECONDS)
+        ratelimit.incr(login_key, 900)
+        ratelimit.incr(account_key, ACCOUNT_LOGIN_LOCKOUT_SECONDS)
         messages.error(request, "That email and password don't match. Please try again, or use \"Forgot password?\" to reset it.")
         return _redirect_to_login(next_url)
 
@@ -535,9 +544,8 @@ def verify_device(request):
         otp_input = _clean_code(request.POST.get("otp"))
 
         attempt_key = f"device_otp_attempts_{user.id}"
-        attempts = cache.get(attempt_key, 0)
 
-        if attempts >= 5:
+        if ratelimit.over_limit(attempt_key, OTP_MAX_ATTEMPTS):
             messages.error(request, "Too many attempts. Try logging in again later.")
             return render(request, "listings/verify_device.html", _otp_timer_context(user, DEVICE_OTP_PURPOSE))
 
@@ -572,7 +580,7 @@ def verify_device(request):
             return response
 
         messages.error(request, "Invalid or expired code.")
-        cache.set(attempt_key, attempts + 1, timeout=900)
+        ratelimit.incr(attempt_key, OTP_ATTEMPT_WINDOW_SECONDS)
 
     return render(request, "listings/verify_device.html", _otp_timer_context(user, DEVICE_OTP_PURPOSE))
 
@@ -692,6 +700,18 @@ def resend_account_otp(request):
     })
 
 
+def _change_code_blocked(user_id):
+    """Why a signed-in user can't be sent another change-email/phone code
+    right now (cooldown or hourly cap), or None. Counts the request."""
+    cooldown_key = f"change_code_cooldown_{user_id}"
+    if cache.get(cooldown_key):
+        return "Please wait a minute before asking for another code."
+    if ratelimit.hit(f"change_code_hourly_{user_id}", CHANGE_CODE_MAX_PER_HOUR, 3600):
+        return "You've asked for a lot of codes. Please try again in an hour."
+    cache.set(cooldown_key, True, timeout=OTP_RESEND_SECONDS)
+    return None
+
+
 def set_otp_cooldown(user_id, prefix="otp_resend"):
     cache.set(
         f"{prefix}_{user_id}",
@@ -710,6 +730,11 @@ def confirm_email_change(request):
 
         if not pending_email:
             return redirect("profile")
+
+        attempt_key = f"email_change_attempts_{request.user.id}"
+        if ratelimit.over_limit(attempt_key, OTP_MAX_ATTEMPTS):
+            messages.error(request, "Too many attempts. Please request a new code in a few minutes.")
+            return render(request, "listings/confirm_email.html", {"pending_email": pending_email}, status=429)
 
         record = PhoneOTP.objects.filter(
             user=request.user,
@@ -755,6 +780,7 @@ def confirm_email_change(request):
 
             return redirect("profile")
 
+        ratelimit.incr(attempt_key, OTP_ATTEMPT_WINDOW_SECONDS)
         messages.error(request, "That code isn't right, or it has expired. Please check it and try again.")
 
     return render(request, "listings/confirm_email.html", {
@@ -780,15 +806,25 @@ def change_email(request):
 
         new_email = (request.POST.get("email") or "").strip().lower()
 
+        try:
+            validate_email(new_email)
+        except ValidationError:
+            new_email = ""
+
         if not new_email:
             messages.error(request, "Enter valid email.")
             return redirect("change_email")
 
-        if User.objects.filter(email=new_email).exists():
+        if User.objects.filter(email__iexact=new_email).exists():
             messages.error(request, "Email already in use.")
             return redirect("change_email")
 
         user = request.user
+
+        blocked = _change_code_blocked(user.id)
+        if blocked:
+            messages.error(request, blocked)
+            return redirect("change_email")
 
         otp = generate_otp()
 
@@ -845,6 +881,11 @@ def change_phone(request):
 
         user = request.user
 
+        blocked = _change_code_blocked(user.id)
+        if blocked:
+            messages.error(request, blocked)
+            return redirect("change_phone")
+
         otp = generate_otp()
 
         # DELETE OLD OTPs
@@ -886,6 +927,11 @@ def confirm_phone_change(request):
         if not pending_phone:
             return redirect("profile")
 
+        attempt_key = f"phone_change_attempts_{request.user.id}"
+        if ratelimit.over_limit(attempt_key, OTP_MAX_ATTEMPTS):
+            messages.error(request, "Too many attempts. Please request a new code in a few minutes.")
+            return render(request, "listings/confirm_phone.html", status=429)
+
         record = PhoneOTP.objects.filter(
             user=request.user,
             phone_number=pending_phone,
@@ -913,6 +959,7 @@ def confirm_phone_change(request):
 
             return redirect("profile")
 
+        ratelimit.incr(attempt_key, OTP_ATTEMPT_WINDOW_SECONDS)
         messages.error(request, "Invalid OTP.")
 
     return render(request, "listings/confirm_phone.html")
@@ -942,6 +989,7 @@ class RateLimitedPasswordResetView(PasswordResetView):
 
     COOLDOWN_SECONDS = 60
     MAX_PER_HOUR = 5
+    MAX_PER_IP_PER_HOUR = 20
 
     def form_valid(self, form):
         request = self.request
@@ -951,6 +999,12 @@ class RateLimitedPasswordResetView(PasswordResetView):
         ip = _client_ip(request)
 
         base_key = f"pwreset:{ip}:{email}"
+
+        # Per network as well: varying the email address used to dodge
+        # the per-address limit and spray reset emails at many inboxes.
+        if ratelimit.hit(f"pwreset_ip:{ip}", self.MAX_PER_IP_PER_HOUR, 3600):
+            messages.error(request, "Too many attempts. Try later.")
+            return self.form_invalid(form)
 
         if cache.get(base_key + ":cooldown"):
             messages.error(request, "Please wait before trying again.")
@@ -963,7 +1017,7 @@ class RateLimitedPasswordResetView(PasswordResetView):
             return self.form_invalid(form)
 
         cache.set(base_key + ":cooldown", 1, timeout=self.COOLDOWN_SECONDS)
-        cache.set(base_key + ":hour", count + 1, timeout=3600)
+        ratelimit.incr(base_key + ":hour", 3600)
 
         return super().form_valid(form)
 

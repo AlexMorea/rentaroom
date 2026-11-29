@@ -1,3 +1,4 @@
+import copy
 import os
 import re
 import secrets
@@ -59,9 +60,15 @@ if not SECRET_KEY:
         raise RuntimeError("The SECRET_KEY environment variable must be set in production.")
 
 
+# Render sets RENDER_EXTERNAL_HOSTNAME (e.g. rooms4you.onrender.com) on
+# every web service. When it's there, trust exactly that host instead of
+# every *.onrender.com site - the wildcard also made any other Render
+# customer's app a "trusted origin" for CSRF.
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+
 ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 ALLOWED_HOSTS += [
-    ".onrender.com",
+    RENDER_EXTERNAL_HOSTNAME or ".onrender.com",
     "rooms4you.co.za",
     "www.rooms4you.co.za",
 ]
@@ -74,7 +81,7 @@ if extra_hosts:
 CSRF_TRUSTED_ORIGINS = [
     "https://rooms4you.co.za",
     "https://www.rooms4you.co.za",
-    "https://*.onrender.com",
+    f"https://{RENDER_EXTERNAL_HOSTNAME}" if RENDER_EXTERNAL_HOSTNAME else "https://*.onrender.com",
 ]
 
 
@@ -112,8 +119,16 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # ================= MIDDLEWARE =================
 MIDDLEWARE = [
+    # First: answers /healthz before host checks, redirects or sessions,
+    # so Render's health check can't be broken by any of them.
+    "rentaroom.middleware.HealthCheckMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    # Compresses HTML/JSON responses (static files are pre-compressed by
+    # WhiteNoise). A room-list page is ~120 KB of HTML uncompressed, ~20 KB
+    # gzipped - real money on prepaid mobile data. Django's GZip middleware
+    # pads responses against BREACH, and CSRF tokens are masked per response.
+    "django.middleware.gzip.GZipMiddleware",
     "rentaroom.middleware.WWWRedirectMiddleware",  # SEO: Redirect to canonical www domain
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -159,17 +174,40 @@ WSGI_APPLICATION = "rentaroom.wsgi.application"
 # ================= DATABASE =================
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 
+# Management commands that may legitimately run one long statement
+# (building an index on a big table, a data migration, a dump).
+_LONG_RUNNING_COMMANDS = {"migrate", "dbshell", "shell", "dumpdata", "loaddata", "createcachetable"}
+
 if DATABASE_URL and dj_database_url:
     DATABASES = {
         "default": dj_database_url.parse(
             DATABASE_URL,
-            conn_max_age=60,   # was 600
+            # Seconds a connection is reused across requests. Each gunicorn
+            # thread holds at most one, so the database sees at most
+            # instances x workers x threads (+ background threads) - keep
+            # that under the plan's connection limit (see
+            # docs/scaling_runbook.md). 0 = close after every request.
+            conn_max_age=int(os.environ.get("DB_CONN_MAX_AGE", "60")),
             ssl_require=True,
         )
     }
 
     # prevents stale SSL connection failures
     DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
+
+    _db_options = DATABASES["default"].setdefault("OPTIONS", {})
+    # Fail fast instead of hanging a gunicorn thread when the database is
+    # unreachable or out of connections.
+    _db_options["connect_timeout"] = int(os.environ.get("DB_CONNECT_TIMEOUT", "5"))
+    # TCP keepalives so idle pooled connections dropped by a proxy are
+    # noticed instead of hanging the next query.
+    _db_options.update({"keepalives": 1, "keepalives_idle": 30, "keepalives_interval": 10, "keepalives_count": 3})
+    # A runaway query gets cancelled by Postgres instead of holding a
+    # connection and a worker until gunicorn kills it. Not applied to
+    # migrate & co, which may need one long statement.
+    _statement_timeout_ms = int(os.environ.get("DB_STATEMENT_TIMEOUT_MS", "15000"))
+    if _statement_timeout_ms and (sys.argv[1:2] or [""])[0] not in _LONG_RUNNING_COMMANDS:
+        _db_options["options"] = f"-c statement_timeout={_statement_timeout_ms}"
 
 else:
     DATABASES = {
@@ -186,17 +224,52 @@ if REDIS_URL:
         "default": {
             "BACKEND": "django_redis.cache.RedisCache",
             "LOCATION": REDIS_URL,
+            "KEY_PREFIX": "r4y",
             "OPTIONS": {
                 "CLIENT_CLASS": "django_redis.client.DefaultClient",
-            }
+                # A slow/unreachable Redis must never hang a request:
+                # give up quickly and treat it as a cache miss.
+                "SOCKET_CONNECT_TIMEOUT": 2,
+                "SOCKET_TIMEOUT": 2,
+                "IGNORE_EXCEPTIONS": True,
+                "CONNECTION_POOL_KWARGS": {
+                    "max_connections": int(os.environ.get("REDIS_MAX_CONNECTIONS", "50")),
+                    "health_check_interval": 30,
+                    "retry_on_timeout": True,
+                },
+            },
         }
     }
+    # Rendered "Browse more" payloads (~50 KB each). Same Redis - it has
+    # its own memory limit and eviction - under a separate alias so the
+    # in-memory fallback below can cap them separately.
+    CACHES["pages"] = {**copy.deepcopy(CACHES["default"]), "KEY_PREFIX": "r4y-pages"}
+    DJANGO_REDIS_LOG_IGNORED_EXCEPTIONS = True
+
+    # Sessions read from Redis, written through to Postgres - one less
+    # database query on every signed-in request, and nothing is lost if
+    # Redis restarts (it falls back to the database copy).
+    SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
 else:
     CACHES = {
         "default": {
-            "BACKEND":
-            "django.core.cache.backends.locmem.LocMemCache"
-        }
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            # Small entries only (rate-limit counters, view de-dup keys,
+            # matching-id lists of a few KB). Django's default of 300 made
+            # it evict rate-limit counters within seconds under load. Per
+            # process, so each gunicorn worker has its own copy: set
+            # REDIS_URL in production so limits and caches are shared.
+            "OPTIONS": {"MAX_ENTRIES": int(os.environ.get("LOCMEM_MAX_ENTRIES", "5000"))},
+        },
+        # Rendered page payloads (~50 KB each) get their own, small cap:
+        # local memory can't be limited by size, and a scraper walking
+        # thousands of filter/page combinations could otherwise grow each
+        # worker past a 512 MB instance's memory. 500 x 50 KB ~ 25 MB.
+        "pages": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "pages",
+            "OPTIONS": {"MAX_ENTRIES": int(os.environ.get("LOCMEM_PAGES_MAX_ENTRIES", "500"))},
+        },
     }
 
 # ================= SECURITY =================
@@ -217,6 +290,20 @@ else:
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 USE_X_FORWARDED_HOST = True
+
+# Client IP for rate limits - see utils/net.py. Render runs behind
+# Cloudflare, which overwrites these headers, so they can't be forged.
+CLIENT_IP_HEADERS = [
+    h.strip()
+    for h in os.environ.get("CLIENT_IP_HEADERS", "HTTP_CF_CONNECTING_IP,HTTP_TRUE_CLIENT_IP").split(",")
+    if h.strip()
+]
+# Number of proxies you control that append to X-Forwarded-For (only
+# used when none of the headers above is present).
+TRUSTED_PROXY_COUNT = int(os.environ.get("TRUSTED_PROXY_COUNT", "0"))
+
+# A room can have 10 photos; nothing needs more files in one request.
+DATA_UPLOAD_MAX_NUMBER_FILES = 20
 
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -365,6 +452,14 @@ def env_bool(name, default="False"):
     return os.environ.get(name, default).strip().lower() in ("1", "true", "yes", "on")
 
 
+# ================= BACKGROUND WORK =================
+# Email, Web Push and WhatsApp calls run on a small thread pool after the
+# request instead of inside it - see utils/background.py. Inline under
+# tests so behaviour (and mocks) stay synchronous there.
+BACKGROUND_TASKS_ENABLED = env_bool("BACKGROUND_TASKS_ENABLED", "False" if RUNNING_TESTS else "True")
+BACKGROUND_MAX_WORKERS = int(os.environ.get("BACKGROUND_MAX_WORKERS", "4"))
+BACKGROUND_MAX_PENDING = int(os.environ.get("BACKGROUND_MAX_PENDING", "1000"))
+
 BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "").strip()
 
 if BREVO_API_KEY:
@@ -402,10 +497,17 @@ LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "handlers": {"console": {"class": "logging.StreamHandler"}},
+    # The app's own loggers (listings.*, accounts.*, utils.*) had no
+    # handler, so only WARNING+ reached Render's logs via Python's
+    # last-resort handler, and INFO lines (job runs, auto-flags) vanished.
+    "root": {
+        "handlers": ["console"],
+        "level": os.environ.get("LOG_LEVEL", "WARNING" if RUNNING_TESTS else "INFO"),
+    },
     "loggers": {
-        "django": {"handlers": ["console"], "level": "INFO"},
-        "django.request": {"handlers": ["console"], "level": "ERROR"},
-        "rooms4you_email": {"handlers": ["console"], "level": "INFO"},
+        "django": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        "django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False},
+        "rooms4you_email": {"handlers": ["console"], "level": "INFO", "propagate": False},
     },
 }
 

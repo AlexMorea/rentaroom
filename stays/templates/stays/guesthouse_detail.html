@@ -1,4 +1,4 @@
-{% extends "listings/base.html" %} {% load static %} {% load humanize %}
+{% extends "listings/base.html" %} {% load image_tags %} {% load static %} {% load humanize %}
 {% block title %}{{ guesthouse.name }} - R{{ guesthouse.price_per_night|floatformat:0|intcomma }}/night in {{ guesthouse.location }} | Rooms4You{% endblock %}
 {% block meta_description %}{{ guesthouse.name }} in {{ guesthouse.location }}. R{{ guesthouse.price_per_night|floatformat:0|intcomma }}/night, sleeps {{ guesthouse.max_guests }}.{% endblock %}
 {% block og_title %}{{ guesthouse.name }} - R{{ guesthouse.price_per_night|floatformat:0|intcomma }}/night{% endblock %}
@@ -11,7 +11,7 @@
   <div class="gh-detail-gallery">
     {% if guesthouse.images.all %}
       {% for image in guesthouse.images.all|slice:":5" %}
-        <img src="{{ image.image.url }}" alt="{{ guesthouse.name }}" class="gh-gallery-img {% if forloop.first %}gh-gallery-main{% endif %}" loading="lazy">
+        <img src="{{ image.image|cl_url:'detail' }}" srcset="{{ image.image|cl_srcset:'detail' }}" sizes="(max-width: 900px) 100vw, 900px" alt="{{ guesthouse.name }}" class="gh-gallery-img {% if forloop.first %}gh-gallery-main{% endif %}" loading="lazy">
       {% endfor %}
     {% else %}
       <div class="gh-gallery-placeholder">🏡</div>
