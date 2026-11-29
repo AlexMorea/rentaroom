@@ -485,6 +485,10 @@ COMPANY_EMAIL = os.environ.get("COMPANY_EMAIL", "hello@rooms4you.co.za").strip()
 COMPANY_SUPPORT_EMAIL = os.environ.get("COMPANY_SUPPORT_EMAIL", "support@rooms4you.co.za").strip()
 COMPANY_BILLING_EMAIL = os.environ.get("COMPANY_BILLING_EMAIL", "support@rooms4you.co.za").strip()
 COMPANY_PRIVACY_EMAIL = os.environ.get("COMPANY_PRIVACY_EMAIL", "privacy@rooms4you.co.za").strip()
+# Where a reply to any automatic email (sign-up code, "your room is live",
+# digests...) lands, so a tenant or landlord who hits Reply reaches a
+# person instead of the unattended sending address.
+DEFAULT_REPLY_TO_EMAIL = os.environ.get("DEFAULT_REPLY_TO_EMAIL", COMPANY_SUPPORT_EMAIL).strip()
 COMPANY_SUPPORT_HOURS = os.environ.get("COMPANY_SUPPORT_HOURS", "Monday to Friday, 08:00-17:00 (SAST)").strip()
 COMPANY_WEBSITE = os.environ.get("COMPANY_WEBSITE", "https://www.rooms4you.co.za").strip()
 # Bump when Terms / Pricing & Refunds / Privacy change materially.
