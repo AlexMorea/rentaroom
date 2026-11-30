@@ -1,0 +1,29 @@
+{% comment %}
+  Agent / agency details on signup, shown by _signup_role_script.html when
+  "Agent or agency" is picked. Labels switch between agent and agency
+  through their data-text-* attributes.
+{% endcomment %}
+<div id="agentFields" class="pr-hidden-fields">
+  <div class="pr-field">
+    <label for="{{ form.business_name.id_for_label }}"
+      data-text-agent="Agency you work with (optional)"
+      data-text-agency="Agency name">Agency name</label>
+    {{ form.business_name }}
+    {% if form.business_name.errors %}<div class="pr-field-error" role="alert">{{ form.business_name.errors.0 }}</div>{% endif %}
+    <small class="pr-hint"
+      data-text-agent="Shown on your listings next to your name."
+      data-text-agency="Shown on your listings, so tenants know who they're dealing with.">Shown on your listings.</small>
+  </div>
+  <div class="pr-field">
+    <label for="{{ form.ppra_number.id_for_label }}">PPRA or FFC number <span class="pr-optional">(optional)</span></label>
+    {{ form.ppra_number }}
+    {% if form.ppra_number.errors %}<div class="pr-field-error" role="alert">{{ form.ppra_number.errors.0 }}</div>{% endif %}
+    <small class="pr-hint">
+      Your PPRA registration or Fidelity Fund Certificate number. You can add it later, but we
+      check it on the public PPRA register before your account gets the Verified badge.
+    </small>
+  </div>
+</div>
+<style>
+  .pr-optional { font-weight: 400; color: var(--text-muted); }
+</style>

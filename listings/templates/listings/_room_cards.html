@@ -125,9 +125,14 @@
       <p class="room-location rc-location">📍 {{ room.location }}</p>
 
       {% with owner_profile=room.owner|profile %}
-        {% if owner_profile and owner_profile.is_fast_responder %}
+        {% if owner_profile.is_fast_responder or owner_profile.is_agent_or_agency %}
           <div class="rc-trust-row">
-            <span class="rc-trust-chip rc-trust-fast"><span class="rc-trust-icon" aria-hidden="true">⚡</span> Fast responder</span>
+            {% if owner_profile.is_agent_or_agency %}
+              <span class="rc-trust-chip rc-trust-agent"><span class="rc-trust-icon" aria-hidden="true">🏢</span> Listed by {% if owner_profile.is_agency %}an agency{% else %}an agent{% endif %}</span>
+            {% endif %}
+            {% if owner_profile.is_fast_responder %}
+              <span class="rc-trust-chip rc-trust-fast"><span class="rc-trust-icon" aria-hidden="true">⚡</span> Fast responder</span>
+            {% endif %}
           </div>
         {% endif %}
       {% endwith %}
@@ -150,9 +155,10 @@
       <!-- The landlord's call/WhatsApp live inside the room, so the card
            says so (phone + WhatsApp icons) instead of an arrow pointing
            off toward the floating support button. -->
+      {% with lister=room.owner|profile %}{% with lister_word=lister.lister_word|default:"landlord" %}
       <div class="rc-cta">
         <span class="rc-cta-btn">
-          <span class="rc-cta-text">View room &amp; contact landlord</span>
+          <span class="rc-cta-text">View room &amp; contact {{ lister_word }}</span>
           <span class="rc-cta-icons" aria-hidden="true">
             <i class="fa-solid fa-phone"></i>
             <i class="fa-brands fa-whatsapp"></i>
@@ -160,11 +166,12 @@
           </span>
         </span>
         {% if user.is_authenticated %}
-          <span class="rc-cta-note">Tap for all photos, details and the landlord's number</span>
+          <span class="rc-cta-note">Tap for all photos, details and the {{ lister_word }}'s number</span>
         {% else %}
-          <span class="rc-cta-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> Landlord's number &amp; WhatsApp unlock with a free account</span>
+          <span class="rc-cta-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> {{ lister_word|capfirst }}'s number &amp; WhatsApp unlock with a free account</span>
         {% endif %}
       </div>
+      {% endwith %}{% endwith %}
     </div>
   </a>
 </article>

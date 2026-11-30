@@ -80,7 +80,7 @@ def profile(request):
     if p.role == "tenant":
         badge_text = persona_text
     elif p.role == "landlord":
-        badge_text = "Landlord"
+        badge_text = p.account_type_label if p.is_agent_or_agency else "Landlord"
     elif p.role == "driver":
         badge_text = "Driver"
     else:
@@ -212,9 +212,11 @@ def edit_profile(request):
         instance=profile
     )
 
+    landlord_only = ["alt_no", "home_address", "postal_code", "lister_type", "business_name", "ppra_number"]
+
     # hide landlord-only fields for tenants
     if profile.role == "tenant":
-        for field in ["alt_no", "home_address", "postal_code"]:
+        for field in landlord_only:
             p_form.fields.pop(field, None)
 
     # hide tenant-only field for landlords
@@ -223,8 +225,12 @@ def edit_profile(request):
 
     # neither tenant nor landlord role-specific fields apply (e.g. driver)
     else:
-        for field in ["persona", "alt_no", "home_address", "postal_code"]:
+        for field in ["persona", *landlord_only]:
             p_form.fields.pop(field, None)
+
+    # What the Verified badge was given for. is_valid() writes the posted
+    # values onto `profile`, so this is read first.
+    verified_details = (profile.lister_type, profile.business_name, profile.ppra_number)
 
     if request.method == "POST":
 
@@ -247,14 +253,33 @@ def edit_profile(request):
             if phone:
                 profile_obj.phone_number = phone
 
+            # Admin checked the account type, agency name and PPRA number
+            # before verifying. Changing any of them pauses the badge until
+            # they're checked again, so a verified private landlord can't
+            # turn into a "verified agency" unchecked.
+            badge_paused = profile_obj.is_verified_landlord and (
+                (profile_obj.lister_type, profile_obj.business_name, profile_obj.ppra_number)
+                != verified_details
+            )
+            if badge_paused:
+                profile_obj.is_verified_landlord = False
+
             with transaction.atomic():
                 user_obj.save()
                 profile_obj.save()
 
-            messages.success(
-                request,
-                "Profile updated successfully."
-            )
+            if badge_paused:
+                messages.warning(
+                    request,
+                    "Profile updated. You changed your account type, agency name or PPRA number, "
+                    "so your Verified badge is paused until we check the new details. "
+                    "Message our support team on WhatsApp to get it back.",
+                )
+            else:
+                messages.success(
+                    request,
+                    "Profile updated successfully."
+                )
             return redirect("profile")
 
         else:

@@ -303,3 +303,19 @@ def pricing_refunds(request):
         "founding_discount_until": founding.discount_until(),
         "annual_months_charged": pricing.ANNUAL_MONTHS_CHARGED,
     })
+
+
+def for_agents(request):
+    """"List with us" page for letting agents and agencies - the link sent
+    in the daily agency pitch. Agents and agencies get a landlord account
+    (see Profile.lister_type), so the page only explains and links into
+    signup with the right type preselected."""
+    from accounts import founding
+
+    profile = getattr(request.user, "profile", None) if request.user.is_authenticated else None
+    return render(request, "listings/for_agents.html", {
+        "founding_open": founding.programme_open(),
+        "founding_free_until": founding.free_until(),
+        "viewer_role": profile.role if profile else None,
+        "viewer_profile": profile,
+    })

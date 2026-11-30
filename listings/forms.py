@@ -22,11 +22,91 @@ from .utils import (
 )
 
 
+# Agents and agencies sign up for a landlord account (Profile.role
+# "landlord" with Profile.lister_type set), but the signup forms take them
+# as choices of their own, so one tap - or a ?role=agent link - picks both.
+LISTER_ROLES: dict[str, str] = {
+    "landlord": Profile.LISTER_PRIVATE,
+    "agent": Profile.LISTER_AGENT,
+    "agency": Profile.LISTER_AGENCY,
+}
+SIGNUP_ROLE_CHOICES = [
+    ("tenant", "Tenant"),
+    ("landlord", "Landlord"),
+    ("agent", "Agent"),
+    ("agency", "Agency"),
+]
+
 # No role is preselected on signup. The select used to default to
 # "tenant" (the first choice) and sits hidden behind the role cards, so a
 # landlord who didn't tap "Landlord" was silently registered as a tenant.
-ROLE_FORM_CHOICES = [("", "Choose one"), *Profile.ROLE_CHOICES]
-ROLE_REQUIRED_MESSAGE = "Please choose whether you're a tenant or a landlord."
+ROLE_FORM_CHOICES = [("", "Choose one"), *SIGNUP_ROLE_CHOICES]
+ROLE_REQUIRED_MESSAGE = "Please choose whether you're a tenant, a landlord or an agent."
+
+# PPRA registration and Fidelity Fund Certificate numbers: letters, digits
+# and the odd space, slash or dash. Admin checks the number itself on the
+# PPRA register; this only catches typing slips.
+_PPRA_NUMBER_RE = re.compile(r"^[A-Z0-9][A-Z0-9 /-]{2,39}$")
+
+
+def _business_name_field():
+    return forms.CharField(
+        required=False,
+        max_length=120,
+        widget=forms.TextInput(attrs={
+            "class": "input", "placeholder": "e.g. Sunrise Rentals", "autocomplete": "organization",
+        }),
+    )
+
+
+def _ppra_number_field():
+    return forms.CharField(
+        required=False,
+        max_length=40,
+        widget=forms.TextInput(attrs={
+            "class": "input", "placeholder": "PPRA or FFC number (optional)", "autocomplete": "off",
+        }),
+    )
+
+
+def _clean_lister_fields(form, cleaned, role):
+    """Agency name (required for an agency) and PPRA / FFC number
+    (optional) - only kept for agent and agency accounts."""
+    if role not in ("agent", "agency"):
+        cleaned["business_name"] = ""
+        cleaned["ppra_number"] = ""
+        return
+
+    name = " ".join((cleaned.get("business_name") or "").split())
+    cleaned["business_name"] = name
+    if role == "agency" and not name and "business_name" not in form.errors:
+        form.add_error("business_name", "Please enter your agency's name.")
+
+    ppra = " ".join((cleaned.get("ppra_number") or "").split()).upper()
+    cleaned["ppra_number"] = ppra
+    if ppra and not _PPRA_NUMBER_RE.match(ppra):
+        form.add_error(
+            "ppra_number",
+            "That doesn't look like a PPRA or FFC number. Use only letters, numbers, spaces, / or -.",
+        )
+
+
+def _address_required_message(role):
+    if role in ("agent", "agency"):
+        return "Please enter your business address. We use it to verify agents and agencies and never show it publicly."
+    return "Please enter your home address. We use it to verify landlords and never show it publicly."
+
+
+def _apply_role(profile, cleaned):
+    """Sets role, and for landlord accounts what kind of lister they are."""
+    role = cleaned["role"]
+    if role in LISTER_ROLES:
+        profile.role = "landlord"
+        profile.lister_type = LISTER_ROLES[role]
+        profile.business_name = cleaned.get("business_name") or ""
+        profile.ppra_number = cleaned.get("ppra_number") or ""
+    else:
+        profile.role = role
 
 
 class RoleCardSelect(forms.Select):
@@ -154,7 +234,10 @@ class UserRegisterForm(forms.Form):
     )
     home_address = forms.CharField(
         required=False,
-        widget=forms.TextInput(attrs={"class": "input", "placeholder": "Full home address", "autocomplete": "street-address"}),
+        widget=forms.TextInput(attrs={
+            "class": "input", "placeholder": "Full home address", "autocomplete": "street-address",
+            "data-placeholder-agent": "Full business address",
+        }),
     )
     postal_code = forms.CharField(
         required=False,
@@ -165,6 +248,10 @@ class UserRegisterForm(forms.Form):
             "autocomplete": "postal-code",
         }),
     )
+
+    # agent / agency extras
+    business_name = _business_name_field()
+    ppra_number = _ppra_number_field()
 
     terms_accepted = forms.BooleanField(
         required=True,
@@ -230,8 +317,10 @@ class UserRegisterForm(forms.Form):
         if not cleaned.get("phone_number") and "phone_number" not in self.errors:
             self.add_error("phone_number", "Phone number is required.")
 
+        lists_rooms = role in LISTER_ROLES
+
         phone_fields = ["phone_number", "whatsapp_number"]
-        if role == "landlord":
+        if lists_rooms:
             phone_fields.append("alt_no")
         _clean_phone_fields(self, cleaned, phone_fields, cleaned.get("country_code"))
 
@@ -239,18 +328,20 @@ class UserRegisterForm(forms.Form):
         # Used for landlord verification only, never shown publicly. Many
         # township addresses aren't in Google's suggestions, so a typed
         # address is fine as long as it has enough detail to verify.
-        if role == "landlord":
+        if lists_rooms:
             home_address = (cleaned.get("home_address") or "").strip()
             if not home_address:
-                self.add_error("home_address", "Please enter your home address. We use it to verify landlords and never show it publicly.")
+                self.add_error("home_address", _address_required_message(role))
             elif len(home_address) < 10:
                 self.add_error("home_address", "Please add a bit more detail to your address, such as the street and the area.")
+
+        _clean_lister_fields(self, cleaned, role)
 
         # ================= ROLE RULES =================
         if role == "tenant" and not cleaned.get("persona"):
             self.add_error("persona", "Select your persona.")
 
-        if role == "landlord":
+        if lists_rooms:
             if not cleaned.get("postal_code"):
                 self.add_error("postal_code", "Please enter your postal code.")
 
@@ -279,7 +370,7 @@ class UserRegisterForm(forms.Form):
         user.save()
 
         profile, _ = Profile.objects.get_or_create(user=user)
-        profile.role = self.cleaned_data["role"]
+        _apply_role(profile, self.cleaned_data)
 
         # PERSONA (TENANT ONLY)
         if profile.role == "tenant":
@@ -355,12 +446,18 @@ class GoogleCompleteProfileForm(forms.Form):
     )
     home_address = forms.CharField(
         required=False,
-        widget=forms.TextInput(attrs={"class": "input", "placeholder": "Full home address"}),
+        widget=forms.TextInput(attrs={
+            "class": "input", "placeholder": "Full home address",
+            "data-placeholder-agent": "Full business address",
+        }),
     )
     postal_code = forms.CharField(
         required=False,
         widget=forms.TextInput(attrs={"class": "input", "placeholder": "Postal code"}),
     )
+
+    business_name = _business_name_field()
+    ppra_number = _ppra_number_field()
 
     terms_accepted = forms.BooleanField(required=False)
 
@@ -371,15 +468,18 @@ class GoogleCompleteProfileForm(forms.Form):
         if not cleaned.get("phone_number") and "phone_number" not in self.errors:
             self.add_error("phone_number", "Phone number is required.")
 
-        phone_fields = ["phone_number", "alt_no"] if role == "landlord" else ["phone_number"]
+        lists_rooms = role in LISTER_ROLES
+        phone_fields = ["phone_number", "alt_no"] if lists_rooms else ["phone_number"]
         _clean_phone_fields(self, cleaned, phone_fields, cleaned.get("country_code"))
+
+        _clean_lister_fields(self, cleaned, role)
 
         if role == "tenant" and not cleaned.get("persona"):
             self.add_error("persona", "Select your persona.")
 
-        if role == "landlord":
+        if lists_rooms:
             if not cleaned.get("home_address"):
-                self.add_error("home_address", "Please enter your home address. We use it to verify landlords and never show it publicly.")
+                self.add_error("home_address", _address_required_message(role))
             if not cleaned.get("postal_code"):
                 self.add_error("postal_code", "Please enter your postal code.")
             if not cleaned.get("terms_accepted"):
@@ -393,7 +493,7 @@ class GoogleCompleteProfileForm(forms.Form):
     def apply_to(self, user):
         profile, _ = Profile.objects.get_or_create(user=user)
 
-        profile.role = self.cleaned_data["role"]
+        _apply_role(profile, self.cleaned_data)
 
         if profile.role == "tenant":
             profile.persona = self.cleaned_data["persona"]
@@ -476,9 +576,15 @@ class ProfileUpdateForm(forms.ModelForm):
             "alt_no",
             "home_address",
             "postal_code",
+            "lister_type",
+            "business_name",
+            "ppra_number",
         )
         widgets: ClassVar[dict] = {
             "persona": forms.Select(attrs={"class": "input"}),
+            "lister_type": forms.Select(attrs={"class": "input"}),
+            "business_name": forms.TextInput(attrs={"class": "input", "autocomplete": "organization"}),
+            "ppra_number": forms.TextInput(attrs={"class": "input", "autocomplete": "off"}),
             "alt_no": forms.TextInput(attrs={"class": "input", "inputmode": "tel", "autocomplete": "tel"}),
             "home_address": forms.TextInput(attrs={"class": "input", "autocomplete": "street-address"}),
             "postal_code": forms.TextInput(attrs={"class": "input", "inputmode": "numeric", "autocomplete": "postal-code"}),
@@ -500,6 +606,15 @@ class ProfileUpdateForm(forms.ModelForm):
             raise forms.ValidationError("Enter valid SA number. Example: 841234567")
 
         return phone
+
+    def clean(self):
+        cleaned = super().clean()
+        # Landlord accounts only (the view drops these fields for others).
+        if "lister_type" in self.fields:
+            lister = cleaned.get("lister_type") or Profile.LISTER_PRIVATE
+            role = "landlord" if lister == Profile.LISTER_PRIVATE else lister
+            _clean_lister_fields(self, cleaned, role)
+        return cleaned
 
     def clean_whatsapp_number(self):
         # Optional - unlike phone_number, blank is a valid answer (falls
@@ -867,11 +982,25 @@ class ResetPasswordForm(SetPasswordForm):
 
 
 class BecomeLandlordForm(forms.Form):
-    """Switches an existing tenant account to a landlord one, collecting
-    the same verification details landlord signup asks for."""
+    """Switches an existing tenant account to a landlord, agent or agency
+    one, collecting the same verification details signup asks for."""
+
+    # Optional: a page loaded before agents could sign up posts without
+    # it, and still means a private landlord.
+    account_type = forms.ChoiceField(
+        choices=[("landlord", "Private landlord"), ("agent", "Agent"), ("agency", "Agency")],
+        initial="landlord",
+        required=False,
+        widget=forms.RadioSelect,
+    )
+    business_name = _business_name_field()
+    ppra_number = _ppra_number_field()
 
     home_address = forms.CharField(
-        widget=forms.TextInput(attrs={"class": "input", "placeholder": "Full home address", "autocomplete": "street-address"}),
+        widget=forms.TextInput(attrs={
+            "class": "input", "placeholder": "Full home address", "autocomplete": "street-address",
+            "data-placeholder-agent": "Full business address",
+        }),
     )
     postal_code = forms.CharField(
         widget=forms.TextInput(attrs={
@@ -901,9 +1030,15 @@ class BecomeLandlordForm(forms.Form):
             raise ValidationError(SA_PHONE_INVALID_MESSAGE)
         return number
 
+    def clean(self):
+        cleaned = super().clean()
+        cleaned["account_type"] = cleaned.get("account_type") or "landlord"
+        _clean_lister_fields(self, cleaned, cleaned["account_type"])
+        return cleaned
+
     def apply_to(self, user):
         profile, _ = Profile.objects.get_or_create(user=user)
-        profile.role = "landlord"
+        _apply_role(profile, {**self.cleaned_data, "role": self.cleaned_data["account_type"]})
         profile.home_address = self.cleaned_data["home_address"]
         profile.postal_code = self.cleaned_data["postal_code"].strip()
         alt = (self.cleaned_data.get("alt_no") or "").strip()

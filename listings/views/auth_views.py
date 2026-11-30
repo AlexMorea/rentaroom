@@ -193,8 +193,9 @@ def register(request):
                 {"form": UserRegisterForm(), "next_url": next_url}, status=429,
             )
 
-    # ?role=landlord (or tenant) preselects the role - for links sent to
-    # landlords - and is remembered for a Google sign-in from this page.
+    # ?role=landlord (or tenant, agent, agency) preselects the role - for
+    # links sent to landlords and agencies - and is remembered for a
+    # Google sign-in from this page.
     role_hint = _role_hint(request)
     form = UserRegisterForm(request.POST or None, initial={"role": role_hint} if role_hint else None)
 
@@ -1214,7 +1215,7 @@ def _role_hint(request):
     """Reads ?role= on the signup page and keeps it in the session, so the
     Google path (which leaves the page) can preselect the same role."""
     role = (request.GET.get("role") or "").strip().lower()
-    if role in {"tenant", "landlord"}:
+    if role in {"tenant", "landlord", "agent", "agency"}:
         request.session["signup_role_hint"] = role
         return role
     return None
@@ -1229,10 +1230,14 @@ def become_landlord(request):
     if profile is not None and profile.role == "landlord":
         return redirect("create_room")
 
-    form = BecomeLandlordForm(request.POST or None)
+    # ?as=agent / ?as=agency (from the For agents page) preselects the type.
+    wanted = (request.GET.get("as") or "").strip().lower()
+    initial = {"account_type": wanted} if wanted in {"landlord", "agent", "agency"} else None
+    form = BecomeLandlordForm(request.POST or None, initial=initial)
     if request.method == "POST" and form.is_valid():
         form.apply_to(request.user)
-        messages.success(request, "Your account is now a landlord account. Let's list your first room.")
+        kind = {"agent": "an agent", "agency": "an agency"}.get(form.cleaned_data["account_type"], "a landlord")
+        messages.success(request, f"Your account is now {kind} account. Let's list your first room.")
         return redirect("create_room")
 
     return render(request, "listings/become_landlord.html", {"form": form})

@@ -673,6 +673,8 @@ def room_detail(request, pk):
         ],
     }
 
+    owner_profile = getattr(room.owner, "profile", None)
+
     return render(
         request,
         "listings/room_detail.html",
@@ -690,6 +692,16 @@ def room_detail(request, pk):
             "waitlist_count": waitlist_count,
             "product_ld_json": ld_json(product_data),
             "breadcrumb_ld_json": ld_json(breadcrumb_data),
+            # "landlord", "agent" or "agency" - how the page refers to
+            # whoever listed the room.
+            "lister_word": owner_profile.lister_word if owner_profile else "landlord",
+            # Short name for "WhatsApp Lerato" / "Sign in to contact
+            # Sunrise Rentals": the agency's name, else the person's.
+            "lister_short_name": (
+                (owner_profile.business_name if owner_profile and owner_profile.is_agency else "")
+                or room.owner.first_name
+                or "them"
+            ),
         },
     )
 

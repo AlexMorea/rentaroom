@@ -19,22 +19,7 @@
       {% csrf_token %}
       {{ form.non_field_errors }}
 
-      <div class="pr-field">
-        <label>I am a...</label>
-        <div class="pr-role-cards">
-          <button type="button" class="pr-role-card" data-role="tenant">
-            <span class="pr-role-icon">🔍</span>
-            <span class="pr-role-label">Tenant</span>
-          </button>
-          <button type="button" class="pr-role-card" data-role="landlord">
-            <span class="pr-role-icon">🔑</span>
-            <span class="pr-role-label">Landlord</span>
-          </button>
-        </div>
-        <div class="pr-role-select-wrap">{{ form.role }}</div>
-        {% if form.role.errors %}<div class="pr-field-error" role="alert">{{ form.role.errors.0 }}</div>{% endif %}
-        <div class="pr-field-error" role="alert" id="roleClientError" hidden>Please choose whether you're a tenant or a landlord.</div>
-      </div>
+      {% include "listings/partials/_signup_role_cards.html" %}
 
       <div class="pr-field">
         <label>Phone Number</label>
@@ -53,15 +38,18 @@
         </div>
       </div>
 
+      {% include "listings/partials/_signup_agent_fields.html" %}
+
       <div id="landlordFields" class="pr-hidden-fields">
         <div class="pr-field">
           <label>Alternative number</label>
           {{ form.alt_no }}
         </div>
         <div class="pr-field">
-          <label>Home address</label>
+          <label for="{{ form.home_address.id_for_label }}" data-text-agent="Business address" data-text-agency="Business address">Home address</label>
           {{ form.home_address }}
           {{ form.home_address.errors }}
+          <small class="pr-hint">Only used to verify you. Never shown publicly.</small>
         </div>
         <div class="pr-field">
           <label>Postal code</label>
@@ -127,36 +115,11 @@
     font-size: 0.88rem;
     color: var(--text);
   }
-  .pr-role-cards {
-    display: flex;
-    gap: 12px;
-  }
-  .pr-role-card {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    padding: 16px 10px;
-    border-radius: 14px;
-    border: 2px solid #e2e8f0;
-    background: var(--card-sunken);
-    cursor: pointer;
-  }
-  .pr-role-card.pr-role-active {
-    border-color: #0B6FBF;
-    background: var(--dm-bg-eef2ff, #eef2ff);
-  }
-  .pr-role-icon {
-    font-size: 1.5rem;
-  }
-  .pr-role-label {
-    font-weight: 700;
-    color: var(--text);
-    font-size: 0.92rem;
-  }
-  .pr-role-select-wrap {
-    display: none;
+  .pr-hint {
+    display: block;
+    margin-top: 5px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
   }
   .pr-phone-row {
     display: flex;
@@ -192,50 +155,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
-  const roleSel = document.getElementById("id_role");
-  const landlord = document.getElementById("landlordFields");
-  const tenant = document.getElementById("tenantFields");
-  const roleCards = document.querySelectorAll(".pr-role-card");
-
-  function toggle() {
-    const role = roleSel?.value;
-    // Nothing is preselected: show neither group until a role is picked.
-    landlord.style.display = role === "landlord" ? "block" : "none";
-    tenant.style.display = role === "tenant" ? "block" : "none";
-    roleCards.forEach((card) => {
-      card.classList.toggle("pr-role-active", card.dataset.role === role);
-    });
-  }
-
-  roleCards.forEach((card) => {
-    card.addEventListener("click", () => {
-      if (!roleSel) return;
-      roleSel.value = card.dataset.role;
-      roleSel.dispatchEvent(new Event("change"));
-    });
-  });
-
-  roleSel?.addEventListener("change", () => {
-    toggle();
-    const roleError = document.getElementById("roleClientError");
-    if (roleError && roleSel.value) roleError.hidden = true;
-  });
-  toggle();
-
-  // Same as the signup page: the role <select> is hidden behind the
-  // cards, so ask for a role here instead of the browser silently
-  // refusing to submit.
-  document.getElementById("googleProfileForm")?.addEventListener("submit", (e) => {
-    if (!roleSel || roleSel.value) return;
-    e.preventDefault();
-    const roleError = document.getElementById("roleClientError");
-    if (roleError) roleError.hidden = false;
-    const firstCard = roleCards[0];
-    if (firstCard) {
-      firstCard.scrollIntoView({ behavior: "smooth", block: "center" });
-      firstCard.focus({ preventScroll: true });
-    }
-  });
-</script>
+{% include "listings/partials/_signup_role_script.html" %}
 {% endblock %}

@@ -138,6 +138,8 @@ class ProfileAdmin(admin.ModelAdmin):
     list_display = (
         "user",
         "role",
+        "account_type",
+        "ppra_number",
         "is_verified_landlord",
         "is_phone_verified",
         "is_email_verified",
@@ -148,6 +150,7 @@ class ProfileAdmin(admin.ModelAdmin):
     list_filter = (
         SharedPhoneFilter,
         "role",
+        "lister_type",
         "is_verified_landlord",
         "is_phone_verified",
         "is_email_verified",
@@ -159,12 +162,36 @@ class ProfileAdmin(admin.ModelAdmin):
 
     search_fields = (
         "user__username",
+        "user__email",
         "phone_number",
+        "business_name",
+        "ppra_number",
     )
 
     actions = (suspend_selected_accounts,)
 
-    readonly_fields = ("other_accounts_on_phone",)
+    readonly_fields = ("other_accounts_on_phone", "ppra_check")
+
+    @admin.display(description="Account type", ordering="lister_type")
+    def account_type(self, obj):
+        if obj.role != "landlord":
+            return "-"
+        if obj.is_agent_or_agency and obj.business_name:
+            return f"{obj.get_lister_type_display()}: {obj.business_name}"
+        return obj.get_lister_type_display()
+
+    @admin.display(description="Before verifying an agent or agency")
+    def ppra_check(self, obj):
+        if not obj.pk or not obj.is_agent_or_agency:
+            return "Not an agent or agency account."
+        if not obj.ppra_number:
+            return "No PPRA / FFC number given yet. Ask for it before ticking Verified landlord."
+        return format_html(
+            'Look up <strong>{}</strong> on the PPRA\'s public register at '
+            '<a href="https://theppra.org.za" target="_blank" rel="noopener">theppra.org.za</a> '
+            "and check the name matches before ticking Verified landlord.",
+            obj.ppra_number,
+        )
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(

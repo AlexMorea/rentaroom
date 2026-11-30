@@ -158,6 +158,9 @@
         List Your Property
       </a>
     </div>
+    <p class="home-agent-note">
+      Letting agent or agency? <a href="{% url 'for_agents' %}">List your rentals free</a>
+    </p>
 
     <p class="text-muted" style="margin-top: 18px; font-size: 0.85rem;">
       A product of 4You (Pty) Ltd
@@ -456,6 +459,7 @@
           <li>Manage listings in one place</li>
         </ul>
         <a href="{% url 'register' %}?role=landlord" class="btn-primary">List Your Property</a>
+        <a href="{% url 'for_agents' %}" class="home-agent-link">Agent or agency? List free →</a>
       </div>
 
       <div class="audience-card">
@@ -638,4 +642,9 @@
 
 </div>
 
+<style>
+  .home-agent-link { display: block; margin-top: 10px; font-size: 0.88rem; font-weight: 600; color: var(--link); }
+  .home-agent-note { margin: 12px 0 0; font-size: 0.92rem; color: var(--text-muted); }
+  .home-agent-note a { color: var(--link); font-weight: 600; }
+</style>
 {% endblock %}

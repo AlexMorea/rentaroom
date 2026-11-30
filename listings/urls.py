@@ -14,6 +14,7 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("about/", views.about, name="about"),
     path("services/", views.services, name="services"),
+    path("agents/", views.for_agents, name="for_agents"),
     path("contact/", views.contact, name="contact"),
 
     path("terms/", views.terms, name="terms"),

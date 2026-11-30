@@ -51,6 +51,7 @@
         <a class="btn-primary sv-btn" href="{% url 'register' %}?role=landlord">List your room free</a>
         <a class="btn-secondary sv-btn" href="{% url 'pricing_refunds' %}">See pricing</a>
       </div>
+      <p class="sv-agent-note">Letting agent or agency? <a href="{% url 'for_agents' %}">See how listing works for you →</a></p>
     </section>
   </div>
 
@@ -93,8 +94,8 @@
   <section class="form-card sv-why">
     <h2>Why it matters</h2>
     <p>
-      Too many South Africans still find rooms through unsafe, informal channels, and pay agents or "finders"
-      just to get a phone number. Rooms4You brings order, safety and trust to renting: free for tenants,
+      Too many South Africans still find rooms through unsafe, informal channels, and pay unregistered
+      "finders" just to get a phone number. Rooms4You brings order, safety and trust to renting: free for tenants,
       free to list, and built around verified landlords.
     </p>
     <p class="sv-tagline">We want renting a room to feel safe for tenants and landlords alike.</p>
@@ -128,6 +129,8 @@
   .sv-why h2 { margin-top: 0; font-size: 1.2rem; }
   .sv-why p { line-height: 1.7; }
   .sv-tagline { font-weight: 700; color: var(--link); margin-bottom: 0; }
+  .sv-agent-note { margin: 12px 0 0; font-size: 0.9rem; color: var(--text-muted); }
+  .sv-agent-note a { color: var(--link); font-weight: 600; }
 </style>
 
 {% endblock %} {% block extra_js %}
