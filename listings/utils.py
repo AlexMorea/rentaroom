@@ -94,6 +94,7 @@ def unique_username_for(email):
 
 def send_otp_email(user, otp):
     send_template_email(
+        essential=True,
         subject="Your Rooms4You verification code",
         to_email=user.email,
         template="emails/otp.html",
@@ -109,11 +110,12 @@ def send_otp_whatsapp(user, otp):
     # WhatsApp OTP is often seen faster than an email, especially on a
     # first signup where the inbox isn't open yet.
     if hasattr(user, "profile"):
-        send_whatsapp_template(user.profile, settings.WHATSAPP_TEMPLATE_OTP, params=[otp])
+        send_whatsapp_template(user.profile, settings.WHATSAPP_TEMPLATE_OTP, params=[otp], essential=True)
 
 
 def send_new_device_otp_email(user, otp, *, device_label=""):
     send_template_email(
+        essential=True,
         subject="Confirm it's you: a new sign-in to Rooms4You",
         to_email=user.email,
         template="emails/new_device_otp.html",
@@ -128,7 +130,7 @@ def send_new_device_otp_email(user, otp, *, device_label=""):
 
 def send_new_device_otp_whatsapp(user, otp):
     if hasattr(user, "profile"):
-        send_whatsapp_template(user.profile, settings.WHATSAPP_TEMPLATE_DEVICE_OTP, params=[otp])
+        send_whatsapp_template(user.profile, settings.WHATSAPP_TEMPLATE_DEVICE_OTP, params=[otp], essential=True)
 
 
 def send_welcome_email(user):

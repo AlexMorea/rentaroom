@@ -53,7 +53,8 @@ class Command(BaseCommand):
         tip = LANDLORD_TIPS[timezone.now().isocalendar()[1] % len(LANDLORD_TIPS)]
 
         landlords = (
-            Profile.objects.filter(role="landlord", user__rooms__isnull=False)
+            Profile.objects.filter(role="landlord", user__rooms__isnull=False, user__is_active=True)
+            .exclude(user__membership__status="suspended")
             .select_related("user")
             .distinct()
         )

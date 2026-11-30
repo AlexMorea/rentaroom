@@ -1,9 +1,12 @@
 import html
+import logging
 import re
 
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
+
+logger = logging.getLogger(__name__)
 
 
 def html_to_text(markup: str) -> str:
@@ -19,7 +22,16 @@ def html_to_text(markup: str) -> str:
     return text or "Rooms4You Notification"
 
 
-def send_template_email(subject, to_email, template, context):
+def send_template_email(subject, to_email, template, context, *, essential=False):
+    """Renders and sends one email. Suspended or deactivated accounts are
+    skipped (see accounts/contactability.py) unless `essential` - only
+    for security emails someone needs to get into their account."""
+    from accounts.contactability import email_is_suspended
+
+    if not essential and email_is_suspended(to_email):
+        logger.info("Skipped %r: the recipient's account is suspended or deactivated", template)
+        return False
+
     html_content = render_to_string(template, context)
 
     email = EmailMultiAlternatives(
@@ -30,3 +42,4 @@ def send_template_email(subject, to_email, template, context):
 
     email.attach_alternative(html_content, "text/html")
     email.send()
+    return True

@@ -39,7 +39,7 @@ def _digits_only(phone: str) -> str:
     return "".join(ch for ch in (phone or "") if ch.isdigit())
 
 
-def send_whatsapp_template(profile, template_name: str, *, params: list | None = None) -> bool:
+def send_whatsapp_template(profile, template_name: str, *, params: list | None = None, essential: bool = False) -> bool:
     """
     Sends one approved WhatsApp template to `profile`'s phone number.
     Returns True only on a confirmed send from Meta. Never raises - a
@@ -48,6 +48,11 @@ def send_whatsapp_template(profile, template_name: str, *, params: list | None =
     it, exactly like accounts.push.send_web_push.
     """
     if not whatsapp_enabled() or not template_name or profile is None:
+        return False
+
+    from accounts.contactability import is_suspended
+
+    if not essential and is_suspended(getattr(profile, "user", None)):
         return False
 
     to_phone = _digits_only(profile.whatsapp_full_number())
