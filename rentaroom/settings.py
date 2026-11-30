@@ -272,6 +272,10 @@ else:
         },
     }
 
+# Every test starts with an empty cache, so counters and cached pages keyed
+# by (reused) ids can't leak from one test into the next.
+TEST_RUNNER = "rentaroom.test_runner.FreshCacheTestRunner"
+
 # ================= SECURITY =================
 # `manage.py test` always runs with the Django test client, which talks
 # plain HTTP over an in-memory "testserver" host - never HTTPS. Forcing
