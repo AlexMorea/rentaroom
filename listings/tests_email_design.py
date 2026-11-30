@@ -63,3 +63,18 @@ class PasswordResetEmailTests(TestCase):
         self.assertRegex(html, r'class="btn"[^>]*style="[^"]*background-color: #0B6FBF')
         self.assertNotIn("<", message.body)  # used to be the raw HTML template
         self.assertIn("/reset/", message.body)
+
+
+class NoReplyWordingTests(TestCase):
+    def test_emails_never_ask_people_to_reply(self):
+        user = User.objects.create_user("t@example.com", "t@example.com", "Blue7Taxi!Rain", first_name="Lerato")
+        for template, context in (
+            ("emails/otp.html", {"user": user, "otp": "123456"}),
+            ("emails/complete_listing_nudge.html", {"user": user, "app_url": "/"}),
+            ("emails/confirm_email_change.html", {"user": user, "new_email": "n@example.com"}),
+        ):
+            html = render_email(template, context).lower()
+            self.assertNotIn("reply to this email", html, template)
+            self.assertNotIn("just reply", html, template)
+            self.assertIn("support@rooms4you.co.za", html, template)
+        self.assertIn("replies aren't monitored", render_email("emails/otp.html", {"user": user, "otp": "1"}))

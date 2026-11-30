@@ -108,8 +108,9 @@
                   <tr>
                     <td class="help">
                       <p>
-                        <strong>Need a hand?</strong> Just reply to this email, or write to
-                        <a href="mailto:{{ company.support_email|default:'support@rooms4you.co.za' }}">{{ company.support_email|default:"support@rooms4you.co.za" }}</a>.
+                        <strong>Need a hand?</strong> Email us at
+                        <a href="mailto:{{ company.support_email|default:'support@rooms4you.co.za' }}">{{ company.support_email|default:"support@rooms4you.co.za" }}</a>
+                        or visit the <a href="{{ site_url|default:'https://www.rooms4you.co.za' }}/support/">Help Centre</a>.
                         A real person on our team will get back to you.
                       </p>
                     </td>
@@ -136,6 +137,7 @@
                   <a href="https://tiktok.com/@rooms4youza">TikTok</a>
                 </p>
                 <p>{% block why %}You're receiving this because you have a Rooms4You account.{% endblock %}</p>
+                <p>This is an automated email, so replies aren't monitored. For help, email {{ company.support_email|default:"support@rooms4you.co.za" }}.</p>
                 <p>
                   &copy; {% now "Y" %} {{ company.trading_name|default:"Rooms4You" }}&trade;, a service of
                   {{ company.legal_name|default:"4You (Pty) Ltd" }}{% if company.reg_number %} (Reg. {{ company.reg_number }}){% endif %}.{% if company.address %}<br />{{ company.address }}{% endif %}

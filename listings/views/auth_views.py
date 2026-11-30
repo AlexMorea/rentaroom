@@ -642,7 +642,18 @@ def resend_device_otp(request):
 @require_POST
 @never_cache
 def user_logout(request):
+    # The automatic sign-out after inactivity (static/js/idle.js) says why,
+    # and offers the way straight back to the page the person was on.
+    idle = request.POST.get("reason") == "idle"
+    next_url = _safe_next_url(request, request.POST.get("next", "")) if idle else ""
     logout(request)
+    if idle:
+        messages.info(
+            request,
+            "For your security, we signed you out after 15 minutes without activity. "
+            "Sign in to pick up where you left off."
+        )
+        return _redirect_to_login(next_url)
     messages.success(request, "You’ve been logged out.")
     return redirect("room_list")
 
