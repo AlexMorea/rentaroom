@@ -1,40 +1,50 @@
 {% extends "emails/base_email.html" %}
-
+{% block eyebrow %}Weekly summary{% endblock %}
+{% block preheader %}{{ totals.views }} view{{ totals.views|pluralize }} and {{ totals.contacts }} enquir{{ totals.contacts|pluralize:"y,ies" }} on your listings this week.{% endblock %}
 {% block content %}
-
 <h1>Your week on Rooms4You</h1>
+<p>Hello {{ user.first_name|default:"there" }}, here's how your listings did over the last seven days.</p>
 
-<p>Hello {{ user.first_name|default:"there" }},</p>
-
-<p>Here's how your listings did over the last seven days.</p>
-
-<div class="info-card">
-  <p><strong>{{ totals.views }}</strong> view{{ totals.views|pluralize }} of your listings</p>
-  <p><strong>{{ totals.contacts }}</strong> tenant{{ totals.contacts|pluralize }} got in touch by call, WhatsApp, email or message</p>
-  <p style="margin:0;"><strong>{{ totals.favorites }}</strong> tenant{{ totals.favorites|pluralize }} saved one of your rooms</p>
-</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px;">
+  <tr>
+    <td width="33%" class="stat" valign="top">
+      <p class="stat-number">{{ totals.views }}</p>
+      <p class="stat-label">listing view{{ totals.views|pluralize }}</p>
+    </td>
+    <td width="8" style="font-size:0; line-height:0;">&nbsp;</td>
+    <td width="33%" class="stat" valign="top">
+      <p class="stat-number">{{ totals.contacts }}</p>
+      <p class="stat-label">tenant{{ totals.contacts|pluralize }} got in touch</p>
+    </td>
+    <td width="8" style="font-size:0; line-height:0;">&nbsp;</td>
+    <td width="33%" class="stat" valign="top">
+      <p class="stat-number">{{ totals.favorites }}</p>
+      <p class="stat-label">saved one of your rooms</p>
+    </td>
+  </tr>
+</table>
 
 {% if stale_rooms %}
 <h2>Please confirm {{ stale_rooms|length|pluralize:"this listing,these listings" }}</h2>
 <p>
-{{ stale_rooms|length|pluralize:"This listing hasn't,These listings haven't" }} been confirmed for a while, and
-tenants are still seeing {{ stale_rooms|length|pluralize:"it,them" }} as available:
+  {{ stale_rooms|length|pluralize:"This listing hasn't,These listings haven't" }} been confirmed for a while,
+  and tenants are still seeing {{ stale_rooms|length|pluralize:"it,them" }} as available:
 </p>
 <div class="info-card">
   {% for room in stale_rooms %}
-    <p{% if forloop.last %} style="margin:0;"{% endif %}><strong>{{ room.title }}</strong> ({{ room.freshness_label }})</p>
+    <p{% if forloop.last %} style="margin:0;"{% endif %}><strong>{{ room.title }}</strong> &middot; {{ room.freshness_label }}</p>
   {% endfor %}
 </div>
 <p style="text-align:center;">
-  <a href="https://www.rooms4you.co.za{% url 'landlord_rooms' %}" class="btn">Confirm my listings</a>
+  <a href="{{ site_url }}{% url 'landlord_rooms' %}" class="btn">Confirm my listings</a>
 </p>
 {% endif %}
 
-<h2 style="margin-top:28px;">Tip of the week</h2>
-<p>{{ tip }}</p>
-
+<h2>Tip of the week</h2>
+<div class="info-card">
+  <p style="margin:0;">{{ tip }}</p>
+</div>
 <p style="text-align:center;">
-  <a href="https://www.rooms4you.co.za{% url 'dashboard' %}" class="btn btn-secondary">Open my dashboard</a>
+  <a href="{{ site_url }}{% url 'dashboard' %}" class="btn btn-secondary">Open my dashboard</a>
 </p>
-
 {% endblock %}

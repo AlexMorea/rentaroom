@@ -1,25 +1,20 @@
 {% extends "emails/base_email.html" %}
-
+{% block eyebrow %}Sign-in alert{% endblock %}
+{% block preheader %}Your code to finish signing in is {{ otp }}. Not you? Don't enter it.{% endblock %}
 {% block content %}
-
 <h1>Confirm it's you</h1>
-
 <p>Hello {{ user.first_name|default:"there" }},</p>
-
 <p>
-Someone is signing in to your Rooms4You account on a new phone or browser{% if device_label %} ({{ device_label }}){% endif %}.
-If that's you, enter this code to finish signing in, and we'll remember the device for next time:
+  Someone is signing in to your Rooms4You account on a new phone or browser{% if device_label %} ({{ device_label }}){% endif %}.
+  If that's you, enter this code to finish signing in. We'll remember the device for next time.
 </p>
-
 <div class="otp-box">{{ otp }}</div>
-
-<p>The code stays valid for 15 minutes.</p>
-
+<p>It expires in 15 minutes.</p>
 <div class="info-card">
   <p style="margin:0;">
-    If this wasn't you, don't enter the code. Your account is still protected, but we recommend changing your
-    password from a device you trust.
+    <strong>Wasn't you?</strong> Don't enter the code. Your account is still protected, but we recommend
+    changing your password from a device you trust.
   </p>
 </div>
-
 {% endblock %}
+{% block why %}This is a security email about your Rooms4You account.{% endblock %}

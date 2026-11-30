@@ -1,217 +1,150 @@
 <!doctype html>
-<html lang="en">
+{% comment %}
+  Base for every Rooms4You email.
+
+  Built from tables with solid colours, which is what renders the same in
+  Gmail, Outlook, Apple Mail and phone mail apps (the old <div> + gradient
+  design fell apart in several of them: Outlook dropped the dark header and
+  left a white logo on white). Styles live in <style> for readability and
+  are copied onto each element when the email is sent (utils/email.py), so
+  apps that strip <style> still show the design.
+
+  Blocks: preheader (the grey preview line in the inbox), eyebrow (small
+  label at the top: what this email is about), content, signoff, help, why.
+{% endcomment %}
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
   <head>
-    <meta charset="UTF-8" />
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="x-apple-disable-message-reformatting" />
+    <meta name="color-scheme" content="light" />
+    <meta name="supported-color-schemes" content="light" />
     <title>{{ subject|default:"Rooms4You" }}</title>
-
     <style>
-      body {
-        margin: 0;
-        padding: 24px 12px;
-        background: #f4f7fb;
-        font-family: Inter, Arial, Helvetica, sans-serif;
-        color: #0f172a;
-      }
-
-      .email-wrapper {
-        max-width: 640px;
-        margin: 0 auto;
-      }
-
-      .email-card {
-        background: #ffffff;
-        border-radius: 24px;
-        overflow: hidden;
-        border: 1px solid #e5e7eb;
-        box-shadow: 0 10px 35px rgba(15, 23, 42, 0.08);
-      }
-
-      .email-header {
-        padding: 32px 24px;
-        text-align: center;
-        background: linear-gradient(135deg, #111827, #1e293b);
-      }
-
-      .logo {
-        width: 150px;
-        max-width: 100%;
-      }
-
-      .email-content {
-        padding: 40px 32px;
-      }
-
-      h1,
-      h2,
-      h3 {
-        margin-top: 0;
-        color: #0f172a;
-        line-height: 1.2;
-      }
-
-      h1 {
-        font-size: 30px;
-        margin-bottom: 18px;
-      }
-
-      h2 {
-        font-size: 24px;
-        margin-bottom: 18px;
-      }
-
-      p {
-        margin: 0 0 18px;
-        font-size: 15px;
-        line-height: 1.7;
-        color: #475569;
-      }
-
-      .btn {
-        display: inline-block;
-        padding: 14px 24px;
-        margin-top: 12px;
-        background: linear-gradient(135deg, #0B6FBF, #002A5C);
-        color: #ffffff !important;
-        text-decoration: none;
-        border-radius: 14px;
-        font-size: 14px;
-        font-weight: 700;
-      }
-
-      .btn-secondary {
-        background: linear-gradient(135deg, #111827, #1f2937);
-      }
-
-      .steps {
-        margin: 0 0 18px;
-        padding-left: 20px;
-      }
-      .steps li {
-        margin-bottom: 10px;
-        font-size: 15px;
-        line-height: 1.6;
-        color: #475569;
-      }
-      .muted {
-        font-size: 13px;
-        color: #94a3b8;
-      }
-      .info-card {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 18px;
-        padding: 18px;
-        margin: 24px 0;
-      }
-
-      .otp-box {
-        display: inline-block;
-        padding: 16px 24px;
-        border-radius: 16px;
-        background: #eff6ff;
-        border: 1px solid #bfdbfe;
-        font-size: 32px;
-        letter-spacing: 8px;
-        font-weight: 800;
-        color: #002A5C;
-        margin: 16px 0;
-      }
-
-      .email-footer {
-        padding: 24px;
-        text-align: center;
-        border-top: 1px solid #e5e7eb;
-        background: #f8fafc;
-      }
-
-      .email-footer p {
-        margin: 4px 0;
-        font-size: 12px;
-        color: #94a3b8;
-      }
-
-      .footer-links {
-        margin-top: 10px;
-      }
-
-      .footer-links a {
-        color: #64748b;
-        text-decoration: none;
-        margin: 0 8px;
-        font-size: 12px;
-      }
-
-      @media only screen and (max-width: 640px) {
-        body {
-          padding: 12px;
-        }
-
-        .email-content {
-          padding: 28px 20px;
-        }
-
-        h1 {
-          font-size: 25px;
-        }
-
-        h2 {
-          font-size: 21px;
-        }
-
-        .otp-box {
-          font-size: 26px;
-          letter-spacing: 5px;
-          padding: 14px 18px;
-        }
-
-        .btn {
-          display: block;
-          text-align: center;
-        }
+      body { margin: 0; padding: 0; width: 100%; background-color: #eef2f7; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+      table { border-collapse: collapse; }
+      img { border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; }
+      .shell { width: 100%; background-color: #eef2f7; }
+      .outer { padding: 28px 12px 36px; }
+      .container { width: 600px; max-width: 600px; }
+      .card { background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; }
+      .accent { height: 4px; line-height: 4px; font-size: 0; background-color: #0B6FBF; border-radius: 16px 16px 0 0; }
+      .header { padding: 24px 40px 20px; border-bottom: 1px solid #eef2f7; }
+      .eyebrow { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; line-height: 1.4; letter-spacing: 1.2px; text-transform: uppercase; color: #0B6FBF; text-align: right; }
+      .content { padding: 32px 40px 12px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      h1 { margin: 0 0 16px; font-size: 26px; line-height: 1.25; font-weight: 800; letter-spacing: -0.2px; color: #0f172a; }
+      h2 { margin: 28px 0 12px; font-size: 18px; line-height: 1.35; font-weight: 700; color: #0f172a; }
+      p { margin: 0 0 16px; font-size: 16px; line-height: 1.6; color: #334155; }
+      a { color: #0B6FBF; }
+      strong { color: #0f172a; }
+      .btn { display: inline-block; padding: 14px 28px; background-color: #0B6FBF; border: 1px solid #0B6FBF; border-radius: 10px; color: #ffffff !important; font-size: 16px; font-weight: 700; line-height: 1.2; text-decoration: none; }
+      .btn-secondary { background-color: #ffffff; border: 1px solid #cbd5e1; color: #0f172a !important; }
+      .otp-box { display: inline-block; margin: 4px 0 20px; padding: 14px 24px; background-color: #f1f6fc; border: 1px solid #cfe0f3; border-radius: 12px; font-family: "SFMono-Regular", Menlo, Consolas, "Courier New", monospace; font-size: 32px; font-weight: 700; letter-spacing: 8px; color: #0b3b6f; }
+      .info-card { margin: 20px 0; padding: 16px 18px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0B6FBF; border-radius: 10px; }
+      .info-card p { margin: 0 0 8px; font-size: 15px; line-height: 1.55; }
+      .steps { margin: 0 0 18px; padding-left: 22px; }
+      .steps li { margin: 0 0 10px; font-size: 16px; line-height: 1.55; color: #334155; }
+      .muted { font-size: 13px; line-height: 1.55; color: #64748b; }
+      .stat { padding: 14px 8px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; text-align: center; }
+      .stat-number { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.1; color: #0f172a; }
+      .stat-label { margin: 4px 0 0; font-size: 12px; line-height: 1.4; color: #64748b; }
+      .signoff { margin: 24px 0 16px; }
+      .help { padding: 18px 40px 26px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; border-top: 1px solid #eef2f7; }
+      .help p { margin: 0; font-size: 14px; line-height: 1.55; color: #475569; }
+      .footer { padding: 22px 32px 8px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; text-align: center; }
+      .footer p { margin: 0 0 8px; font-size: 12px; line-height: 1.6; color: #64748b; }
+      .footer a { color: #475569; text-decoration: underline; }
+      .safety { margin: 0 0 14px !important; padding: 10px 14px; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; color: #475569 !important; }
+      @media only screen and (max-width: 620px) {
+        .container { width: 100% !important; }
+        .outer { padding: 12px 8px 24px !important; }
+        .header, .content, .help { padding-left: 22px !important; padding-right: 22px !important; }
+        .footer { padding-left: 16px !important; padding-right: 16px !important; }
+        h1 { font-size: 22px !important; }
+        .otp-box { font-size: 28px !important; letter-spacing: 6px !important; padding: 12px 18px !important; }
+        .btn { display: block !important; text-align: center !important; }
+        .stat-number { font-size: 22px !important; }
       }
     </style>
+    <!--[if mso]><style>body, table, td, p, a, h1, h2, li { font-family: Arial, Helvetica, sans-serif !important; }</style><![endif]-->
   </head>
 
   <body>
-    <div class="email-wrapper">
-      <div class="email-card">
-        <!-- HEADER -->
-        <div class="email-header">
-          <img
-            src="https://www.rooms4you.co.za/static/images/logo-reversed.png"
-            alt="Rooms4You"
-            class="logo"
-          />
-        </div>
-
-        <!-- CONTENT -->
-        <div class="email-content">{% block content %}{% endblock %}</div>
-
-        <!-- FOOTER -->
-        <div class="email-footer">
-          <p>
-            You're receiving this because you have an account on Rooms4You.
-          </p>
-          <p>
-            &copy; {% now "Y" %} Rooms4You&trade;, owned and operated by 4You (Pty) Ltd.
-          </p>
-          <div class="footer-links">
-            <a href="https://www.rooms4you.co.za/support/">Help Centre</a>
-            <a href="https://www.rooms4you.co.za/trust/stay-safe/">Staying safe</a>
-            <a href="https://www.rooms4you.co.za/pricing/">Pricing</a>
-            <a href="https://www.rooms4you.co.za/privacy/">Privacy</a>
-          </div>
-          <div class="footer-links">
-            <a href="https://instagram.com/rooms4youza">Instagram</a>
-            <a href="https://facebook.com/rooms4youza">Facebook</a>
-            <a href="https://x.com/rooms4youza">X</a>
-            <a href="https://tiktok.com/@rooms4youza">TikTok</a>
-          </div>
-        </div>
-      </div>
+    <div style="display:none; max-height:0; max-width:0; overflow:hidden; opacity:0; mso-hide:all; font-size:1px; line-height:1px; color:#eef2f7;">
+      {% block preheader %}{% endblock %}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;
     </div>
+
+    <table role="presentation" class="shell" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eef2f7">
+      <tr>
+        <td align="center" class="outer">
+          <table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td class="card" bgcolor="#ffffff">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr><td class="accent" bgcolor="#0B6FBF">&nbsp;</td></tr>
+                  <tr>
+                    <td class="header">
+                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+                          <td align="left" valign="middle">
+                            <a href="{{ site_url|default:'https://www.rooms4you.co.za' }}" style="text-decoration:none;">
+                              <img src="{{ site_url|default:'https://www.rooms4you.co.za' }}/static/images/logo.png" width="150" height="58" alt="Rooms4You" style="display:block; width:150px; height:auto; max-width:150px; color:#0B6FBF; font-size:20px; font-weight:800;" />
+                            </a>
+                          </td>
+                          <td align="right" valign="middle" class="eyebrow">{% block eyebrow %}{% endblock %}</td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="content">
+                      {% block content %}{% endblock %}
+                      {% block signoff %}
+                      <p class="signoff">Warm regards,<br /><strong>The Rooms4You team</strong></p>
+                      {% endblock %}
+                    </td>
+                  </tr>
+                  {% block help %}
+                  <tr>
+                    <td class="help">
+                      <p>
+                        <strong>Need a hand?</strong> Just reply to this email, or write to
+                        <a href="mailto:{{ company.support_email|default:'support@rooms4you.co.za' }}">{{ company.support_email|default:"support@rooms4you.co.za" }}</a>.
+                        A real person on our team will get back to you.
+                      </p>
+                    </td>
+                  </tr>
+                  {% endblock %}
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td class="footer">
+                <p class="safety">
+                  🔒 Rooms4You will never ask for your password, a code or a deposit by email, phone or WhatsApp.
+                </p>
+                <p>
+                  <a href="{{ site_url|default:'https://www.rooms4you.co.za' }}/support/">Help Centre</a> &nbsp;·&nbsp;
+                  <a href="{{ site_url|default:'https://www.rooms4you.co.za' }}/trust/stay-safe/">Staying safe</a> &nbsp;·&nbsp;
+                  <a href="{{ site_url|default:'https://www.rooms4you.co.za' }}/privacy/">Privacy</a> &nbsp;·&nbsp;
+                  <a href="{{ site_url|default:'https://www.rooms4you.co.za' }}/terms/">Terms</a>
+                </p>
+                <p>
+                  <a href="https://instagram.com/rooms4youza">Instagram</a> &nbsp;·&nbsp;
+                  <a href="https://facebook.com/rooms4youza">Facebook</a> &nbsp;·&nbsp;
+                  <a href="https://x.com/rooms4youza">X</a> &nbsp;·&nbsp;
+                  <a href="https://tiktok.com/@rooms4youza">TikTok</a>
+                </p>
+                <p>{% block why %}You're receiving this because you have a Rooms4You account.{% endblock %}</p>
+                <p>
+                  &copy; {% now "Y" %} {{ company.trading_name|default:"Rooms4You" }}&trade;, a service of
+                  {{ company.legal_name|default:"4You (Pty) Ltd" }}{% if company.reg_number %} (Reg. {{ company.reg_number }}){% endif %}.{% if company.address %}<br />{{ company.address }}{% endif %}
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>

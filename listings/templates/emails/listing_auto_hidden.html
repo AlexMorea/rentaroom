@@ -1,4 +1,6 @@
 {% extends "emails/base_email.html" %}
+{% block eyebrow %}Listing paused{% endblock %}
+{% block preheader %}If “{{ room.title }}” is still available, one tap puts it back in search.{% endblock %}
 
 {% block content %}
 

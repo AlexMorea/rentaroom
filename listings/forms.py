@@ -836,6 +836,22 @@ class AccountPasswordResetForm(PasswordResetForm):
             if folded(user.email) == target
         )
 
+    def send_mail(self, subject_template_name, email_template_name, context, from_email, to_email,
+                  html_email_template_name=None):
+        """Same look as every other email (styles inlined, company footer),
+        and a real plain-text part - Django's default put the raw HTML
+        template in the text part, tags and all."""
+        from django.core.mail import EmailMultiAlternatives
+        from django.template.loader import render_to_string
+
+        from utils.email import html_to_text, render_email
+
+        subject = " ".join(render_to_string(subject_template_name, context).split())
+        html = render_email(html_email_template_name or email_template_name, {"subject": subject, **context})
+        message = EmailMultiAlternatives(subject, html_to_text(html), from_email, [to_email])
+        message.attach_alternative(html, "text/html")
+        message.send()
+
 
 class ResetPasswordForm(SetPasswordForm):
     """Forgot-password reset: once the new password is saved, every

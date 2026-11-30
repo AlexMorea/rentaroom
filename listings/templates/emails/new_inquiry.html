@@ -1,4 +1,6 @@
 {% extends "emails/base_email.html" %}
+{% block eyebrow %}New enquiry{% endblock %}
+{% block preheader %}{{ user.first_name|default:"A tenant" }} asked about “{{ room.title }}”. A quick reply gives you the best chance.{% endblock %}
 
 {% block content %}
 

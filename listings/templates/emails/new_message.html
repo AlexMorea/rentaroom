@@ -1,4 +1,6 @@
 {% extends "emails/base_email.html" %}
+{% block eyebrow %}New message{% endblock %}
+{% block preheader %}{{ sender_name }}: {{ excerpt|truncatechars:90 }}{% endblock %}
 
 {% block content %}
 

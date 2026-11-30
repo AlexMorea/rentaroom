@@ -1,21 +1,18 @@
 {% extends "emails/base_email.html" %}
-
+{% block eyebrow %}Account security{% endblock %}
+{% block preheader %}Your Rooms4You sign-in email is now {{ new_email }}.{% endblock %}
 {% block content %}
-
 <h1>Your email address was changed</h1>
-
 <p>Hello {{ user.first_name|default:"there" }},</p>
-
 <p>
-The email address on your Rooms4You account has just been changed to {{ new_email }}. From now on we'll send
-your codes and notifications there.
+  The email address on your Rooms4You account was just changed to <strong>{{ new_email }}</strong>.
+  From now on, your codes and notifications go there.
 </p>
-
 <div class="info-card">
   <p style="margin:0;">
-    If you didn't make this change, please email
-    <a href="mailto:support@rooms4you.co.za">support@rooms4you.co.za</a> straight away so we can secure your account.
+    <strong>Didn't make this change?</strong> Reply to this email or write to
+    <a href="mailto:{{ company.support_email }}">{{ company.support_email }}</a> straight away, and we'll secure your account.
   </p>
 </div>
-
 {% endblock %}
+{% block why %}This is a security email, sent to your previous address so you'd notice a change you didn't make.{% endblock %}

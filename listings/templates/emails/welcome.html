@@ -1,4 +1,7 @@
 {% extends "emails/base_email.html" %}
+{% block eyebrow %}Welcome{% endblock %}
+{% block signoff %}{% endblock %}
+{% block preheader %}{% if user.profile.role == "landlord" %}Your landlord account is ready. Here's how to get your first room seen.{% else %}Your account is ready. Here's how to find the right room, safely.{% endif %}{% endblock %}
 
 {% block content %}
 
@@ -75,13 +78,8 @@ Your account is ready. Searching for a room and contacting landlords on Rooms4Yo
 
 {% endif %}
 
-<p>
-If you get stuck or have a question, email us at
-<a href="mailto:support@rooms4you.co.za">support@rooms4you.co.za</a> and we'll be glad to help.
-</p>
-
-<p>
-Warm regards,<br>
+<p class="signoff">
+Welcome aboard,<br>
 <strong>Alex Morea</strong><br>
 Founder, Rooms4You
 </p>
