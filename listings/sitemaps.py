@@ -41,6 +41,7 @@ class StaticViewSitemap(Sitemap):
             "room_list",
             "about",
             "services",
+            "for_agents",
             "contact",
             "safety",
             "terms",

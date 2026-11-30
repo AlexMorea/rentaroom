@@ -66,31 +66,7 @@
           </div>
 
           <!-- ROLE SELECTOR -->
-          <div class="pr-field">
-            <label>I am a...</label>
-
-            <div class="pr-role-cards">
-              <button type="button" class="pr-role-card" data-role="tenant">
-                <span class="pr-role-icon">🔍</span>
-                <span class="pr-role-label">Tenant</span>
-                <span class="pr-role-desc"
-                  >Looking for a room, or a place to stay</span
-                >
-              </button>
-
-              <button type="button" class="pr-role-card" data-role="landlord">
-                <span class="pr-role-icon">🔑</span>
-                <span class="pr-role-label">Landlord</span>
-                <span class="pr-role-desc"
-                  >Have a room to rent, or a place to host guests</span
-                >
-              </button>
-            </div>
-
-            <div class="pr-role-select-wrap">{{ form.role }}</div>
-            {% if form.role.errors %}<div class="pr-field-error" role="alert">{{ form.role.errors.0 }}</div>{% endif %}
-            <div class="pr-field-error" role="alert" id="roleClientError" hidden>Please choose whether you're a tenant or a landlord.</div>
-          </div>
+          {% include "listings/partials/_signup_role_cards.html" %}
 
           <!-- BASIC INFO -->
           <div class="pr-row">
@@ -142,15 +118,19 @@
             </div>
           </div>
 
-          <!-- LANDLORD ONLY -->
+          <!-- AGENT / AGENCY ONLY -->
+          {% include "listings/partials/_signup_agent_fields.html" %}
+
+          <!-- LANDLORD, AGENT AND AGENCY -->
           <div id="landlordFields" class="pr-hidden-fields">
             <div class="pr-field">
               <label>Alternative number</label>
               {{ form.alt_no }}{% if form.alt_no.errors %}<div class="pr-field-error" role="alert">{{ form.alt_no.errors.0 }}</div>{% endif %}
             </div>
             <div class="pr-field">
-              <label>Home address</label>
+              <label for="{{ form.home_address.id_for_label }}" data-text-agent="Business address" data-text-agency="Business address">Home address</label>
               {{ form.home_address }}{% if form.home_address.errors %}<div class="pr-field-error" role="alert">{{ form.home_address.errors.0 }}</div>{% endif %}
+              <small class="pr-hint">Only used to verify you. Never shown publicly.</small>
             </div>
             <div class="pr-field">
               <label>Postal code</label>
@@ -480,45 +460,6 @@
     font-size: 0.9rem;
   }
   .pr-error-summary ul { margin: 6px 0 0; padding-left: 18px; }
-  .pr-role-cards {
-    display: flex;
-    gap: 12px;
-  }
-  .pr-role-card {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    padding: 16px 10px;
-    border-radius: 14px;
-    border: 2px solid #e2e8f0;
-    background: var(--card-sunken);
-    cursor: pointer;
-    transition:
-      border-color 0.15s ease,
-      background 0.15s ease;
-  }
-  .pr-role-card.pr-role-active {
-    border-color: #0B6FBF;
-    background: var(--dm-bg-eef2ff, #eef2ff);
-  }
-  .pr-role-icon {
-    font-size: 1.5rem;
-  }
-  .pr-role-label {
-    font-weight: 700;
-    color: var(--text);
-    font-size: 0.92rem;
-  }
-  .pr-role-desc {
-    font-size: 0.76rem;
-    color: var(--text-muted);
-  }
-  .pr-role-select-wrap {
-    display: none;
-  }
-
   .pr-phone-row {
     display: flex;
     gap: 10px;
@@ -735,12 +676,6 @@
       flex-direction: column;
       gap: 16px;
     }
-    .pr-role-cards {
-      gap: 10px;
-    }
-    .pr-role-card {
-      padding: 14px 8px;
-    }
   }
 
   @media (max-width: 360px) {
@@ -773,54 +708,9 @@
   });
 </script>
 
+{% include "listings/partials/_signup_role_script.html" %}
+
 <script>
-  const roleSel = document.getElementById("id_role");
-  const landlord = document.getElementById("landlordFields");
-  const tenant = document.getElementById("tenantFields");
-  const roleCards = document.querySelectorAll(".pr-role-card");
-
-  function toggle() {
-    const role = roleSel?.value;
-
-    // Nothing is preselected: show neither group until a role is picked.
-    landlord.style.display = role === "landlord" ? "block" : "none";
-    tenant.style.display = role === "tenant" ? "block" : "none";
-
-    roleCards.forEach((card) => {
-      card.classList.toggle("pr-role-active", card.dataset.role === role);
-    });
-  }
-
-  roleCards.forEach((card) => {
-    card.addEventListener("click", () => {
-      if (!roleSel) return;
-      roleSel.value = card.dataset.role;
-      roleSel.dispatchEvent(new Event("change"));
-    });
-  });
-
-  roleSel?.addEventListener("change", () => {
-    toggle();
-    const roleError = document.getElementById("roleClientError");
-    if (roleError && roleSel.value) roleError.hidden = true;
-  });
-  toggle();
-
-  // The role <select> is hidden behind the cards, so the browser can't
-  // point at it - without this, "Create account" with no card picked
-  // silently did nothing. Ask for the role right next to the cards.
-  document.getElementById("registerForm")?.addEventListener("submit", (e) => {
-    if (!roleSel || roleSel.value) return;
-    e.preventDefault();
-    const roleError = document.getElementById("roleClientError");
-    if (roleError) roleError.hidden = false;
-    const firstCard = roleCards[0];
-    if (firstCard) {
-      firstCard.scrollIntoView({ behavior: "smooth", block: "center" });
-      firstCard.focus({ preventScroll: true });
-    }
-  });
-
   // After a failed submit, bring the list of problems into view - on a
   // phone it can sit below the fold. (This used to live inside the
   // Google-only block, so it never ran when Google sign-in was off.)

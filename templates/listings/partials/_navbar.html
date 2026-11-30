@@ -49,7 +49,7 @@
             <div class="nb-menu" id="accountMenu">
               <div class="nb-menu-head">
                 <strong>{{ user.get_full_name|default:user.email }}</strong>
-                <span>{% if user.profile.role == "landlord" %}Landlord account{% elif user.profile.role == "driver" %}Driver partner account{% else %}Tenant account{% endif %}</span>
+                <span>{% if user.profile.role == "landlord" %}{% if user.profile.is_agent_or_agency %}{{ user.profile.account_type_label }}{% else %}Landlord{% endif %} account{% elif user.profile.role == "driver" %}Driver partner account{% else %}Tenant account{% endif %}</span>
               </div>
 
               <div class="nb-section nb-account-links">
@@ -113,7 +113,7 @@
           <span class="nb-sheet-text">
             <small>Signed in as</small>
             <strong>{{ user.get_full_name|default:user.email }}</strong>
-            <span class="nb-role-chip">{% if role == "landlord" %}🏠 Landlord{% elif role == "driver" %}🚚 Driver partner{% else %}🏡 Tenant{% endif %}</span>
+            <span class="nb-role-chip">{% if role == "landlord" %}{% if user.profile.is_agent_or_agency %}🏢 {{ user.profile.account_type_label }}{% else %}🏠 Landlord{% endif %}{% elif role == "driver" %}🚚 Driver partner{% else %}🏡 Tenant{% endif %}</span>
           </span>
         </div>
         <p class="nb-sheet-note">

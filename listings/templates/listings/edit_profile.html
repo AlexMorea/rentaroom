@@ -79,7 +79,28 @@
       </div>
 
       {% elif user.profile.role == "landlord" %}
-      <div class="ep-section-title">🔑 Landlord verification details</div>
+      <div class="ep-section-title">🔑 Listing account &amp; verification details</div>
+
+      <div class="ep-field">
+        <label for="{{ p_form.lister_type.id_for_label }}">I list as</label>
+        {{ p_form.lister_type }} {{ p_form.lister_type.errors }}
+      </div>
+
+      <div id="epAgentFields">
+        <div class="ep-field">
+          <label for="{{ p_form.business_name.id_for_label }}">Agency or trading name</label>
+          {{ p_form.business_name }} {{ p_form.business_name.errors }}
+          <small class="ep-hint">Shown on your listings. Required for agencies.</small>
+        </div>
+        <div class="ep-field">
+          <label for="{{ p_form.ppra_number.id_for_label }}">PPRA or FFC number</label>
+          {{ p_form.ppra_number }} {{ p_form.ppra_number.errors }}
+          <small class="ep-hint">We check it on the public PPRA register before your account gets the Verified badge.</small>
+        </div>
+        {% if p.is_verified_landlord %}
+        <p class="ep-hint ep-hint-warn">Changing your account type, agency name or PPRA number pauses your Verified badge until we check the new details.</p>
+        {% endif %}
+      </div>
 
       <div class="ep-grid-2">
         <div class="ep-field">
@@ -107,7 +128,7 @@
       </div>
 
       <div class="ep-field">
-        <label>Home address</label>
+        <label>{% if p.is_agent_or_agency %}Business address{% else %}Home address{% endif %}</label>
         {{ p_form.home_address }} {{ p_form.home_address.errors }}
       </div>
 
@@ -265,6 +286,20 @@
       align-items: stretch;
     }
   }
+  .ep-hint { display: block; margin-top: 5px; color: var(--text-muted); font-size: 0.82rem; }
+  .ep-hint-warn { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: var(--card-sunken); border: 1px solid var(--border); }
 </style>
+
+<script>
+  // Agency name and PPRA number only matter for agents and agencies.
+  (function () {
+    var type = document.getElementById("id_lister_type");
+    var fields = document.getElementById("epAgentFields");
+    if (!type || !fields) return;
+    function update() { fields.hidden = type.value === "private"; }
+    type.addEventListener("change", update);
+    update();
+  })();
+</script>
 
 {% endblock %}

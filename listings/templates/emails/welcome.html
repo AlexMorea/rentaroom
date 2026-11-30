@@ -1,7 +1,7 @@
 {% extends "emails/base_email.html" %}
 {% block eyebrow %}Welcome{% endblock %}
 {% block signoff %}{% endblock %}
-{% block preheader %}{% if user.profile.role == "landlord" %}Your landlord account is ready. Here's how to get your first room seen.{% else %}Your account is ready. Here's how to find the right room, safely.{% endif %}{% endblock %}
+{% block preheader %}{% if user.profile.role == "landlord" %}Your {{ user.profile.lister_word }} account is ready. Here's how to get your first room seen.{% else %}Your account is ready. Here's how to find the right room, safely.{% endif %}{% endblock %}
 
 {% block content %}
 
@@ -10,16 +10,27 @@
 <h1>Welcome to Rooms4You, {{ user.first_name|default:"and thank you for joining" }}</h1>
 
 <p>
-Your landlord account is ready. Listing on Rooms4You is free, with no limit on the number of rooms
+Your {{ user.profile.lister_word }} account is ready. Listing on Rooms4You is free, with no limit on the number of rooms
 and no commission on your rent, so you can start showing your rooms to tenants straight away.
 </p>
 
 {% if user.membership.is_founding %}
 <div class="info-card">
   <p style="margin:0;">
-    <strong>You're a Founding Landlord.</strong> Because you joined early, you have Pro free until
+    <strong>You're a Founding {% if user.profile.is_agent_or_agency %}Partner{% else %}Landlord{% endif %}.</strong> Because you joined early, you have Pro free until
     {{ user.membership.trial_end|date:"j F Y" }}, and after that you get {{ user.membership.founding_discount_percent }}% off Pro until
     {{ user.membership.founding_discount_ends_at|date:"j F Y" }} while you stay subscribed. You don't need to do anything to claim it.
+  </p>
+</div>
+{% endif %}
+
+{% if user.profile.is_agent_or_agency %}
+<div class="info-card">
+  <p style="margin:0;">
+    <strong>Getting your Verified badge.</strong>
+    {% if user.profile.ppra_number %}We'll check your PPRA / FFC number ({{ user.profile.ppra_number }}) on the public PPRA register, along with the checks we do for every landlord.
+    {% else %}Add your PPRA registration or Fidelity Fund Certificate number in your profile. We check it on the public PPRA register, along with the checks we do for every landlord.{% endif %}
+    Verified {% if user.profile.is_agency %}agencies{% else %}agents{% endif %} show the badge and their PPRA number on every listing.
   </p>
 </div>
 {% endif %}

@@ -1,0 +1,97 @@
+<script>
+  // Role picker on signup and on the Google finish-signup page (see
+  // _signup_role_cards.html). The hidden role <select> holds tenant,
+  // landlord, agent or agency; the cards and the agent/agency toggle set it,
+  // and it decides which groups of fields show.
+  (function () {
+    var roleSel = document.getElementById("id_role");
+    if (!roleSel) return;
+
+    var groups = {
+      tenant: document.getElementById("tenantFields"),
+      landlord: document.getElementById("landlordFields"),
+      agent: document.getElementById("agentFields"),
+    };
+    var cards = document.querySelectorAll(".pr-role-card");
+    var kind = document.getElementById("agentKind");
+    var kindBtns = document.querySelectorAll(".pr-kind-btn");
+    var roleError = document.getElementById("roleClientError");
+
+    function isAgent(role) { return role === "agent" || role === "agency"; }
+    function show(el, on) { if (el) el.style.display = on ? "block" : "none"; }
+
+    // Labels and hints that read differently for agents and agencies.
+    var swaps = document.querySelectorAll("[data-text-agent], [data-text-agency]");
+    swaps.forEach(function (el) { el.dataset.textDefault = el.textContent; });
+    var placeholders = document.querySelectorAll("[data-placeholder-agent]");
+    placeholders.forEach(function (el) { el.dataset.placeholderDefault = el.placeholder; });
+
+    function toggle() {
+      var role = roleSel.value;
+      var card = isAgent(role) ? "agent" : role;
+
+      // Nothing is preselected: show no group until a role is picked.
+      show(groups.tenant, role === "tenant");
+      show(groups.landlord, role === "landlord" || isAgent(role));
+      show(groups.agent, isAgent(role));
+      if (kind) kind.hidden = !isAgent(role);
+
+      cards.forEach(function (c) {
+        var on = c.dataset.role === card;
+        c.classList.toggle("pr-role-active", on);
+        c.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      kindBtns.forEach(function (b) {
+        var on = b.dataset.role === role;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      swaps.forEach(function (el) {
+        var text = role === "agency" ? el.dataset.textAgency : role === "agent" ? el.dataset.textAgent : undefined;
+        el.textContent = text !== undefined ? text : el.dataset.textDefault;
+      });
+      placeholders.forEach(function (el) {
+        el.placeholder = isAgent(role) ? el.dataset.placeholderAgent : el.dataset.placeholderDefault;
+      });
+    }
+
+    function pick(role) {
+      roleSel.value = role;
+      roleSel.dispatchEvent(new Event("change"));
+    }
+
+    cards.forEach(function (c) {
+      c.addEventListener("click", function () {
+        // The agent card keeps "agency" if that was already chosen.
+        if (c.dataset.role === "agent" && isAgent(roleSel.value)) return;
+        pick(c.dataset.role);
+      });
+    });
+    kindBtns.forEach(function (b) {
+      b.addEventListener("click", function () { pick(b.dataset.role); });
+    });
+
+    roleSel.addEventListener("change", function () {
+      toggle();
+      if (roleError && roleSel.value) roleError.hidden = true;
+    });
+    toggle();
+
+    // The role <select> is hidden behind the cards, so the browser can't
+    // point at it - without this, submitting with no card picked silently
+    // did nothing. Ask for the role right next to the cards.
+    var form = roleSel.form;
+    if (form) {
+      form.addEventListener("submit", function (e) {
+        if (roleSel.value) return;
+        e.preventDefault();
+        if (roleError) roleError.hidden = false;
+        var first = cards[0];
+        if (first) {
+          first.scrollIntoView({ behavior: "smooth", block: "center" });
+          first.focus({ preventScroll: true });
+        }
+      });
+    }
+  })();
+</script>

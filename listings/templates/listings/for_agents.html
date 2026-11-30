@@ -1,0 +1,252 @@
+{% extends "listings/base.html" %}
+{% load support_tags %}
+{% block title %}For agents &amp; agencies: list rentals free | Rooms4You{% endblock %}
+{% block meta_description %}Letting agents and agencies can list rooms and rentals on Rooms4You for free. No commission and no move-in fee. Tenants contact you directly by call, WhatsApp or chat.{% endblock %}
+{% block content %}
+
+<div class="ag-wrap">
+
+  <!-- HERO -->
+  <section class="ag-hero">
+    <p class="ag-kicker">For letting agents &amp; agencies</p>
+    <h1 class="ag-title">List your rentals on Rooms4You, free</h1>
+    <p class="ag-lead">
+      Rooms4You is a South African room and rental app. Tenants search for a place, then contact you
+      directly by call, WhatsApp or in-app message. We're not an agency, and we don't come between you
+      and your tenants.
+    </p>
+
+    <div class="ag-cta-row">
+      {% if not user.is_authenticated %}
+        <a class="btn-primary ag-btn" href="{% url 'register' %}?role=agency">Create an agency account</a>
+        <a class="btn-secondary ag-btn" href="{% url 'register' %}?role=agent">I'm an individual agent</a>
+      {% elif viewer_role == "tenant" %}
+        <a class="btn-primary ag-btn" href="{% url 'become_landlord' %}?as=agency">Switch to an agency account</a>
+        <a class="btn-secondary ag-btn" href="{% url 'become_landlord' %}?as=agent">Switch to an agent account</a>
+      {% elif viewer_role == "landlord" %}
+        <a class="btn-primary ag-btn" href="{% url 'create_room' %}">Post a listing</a>
+        {% if not viewer_profile.is_agent_or_agency %}
+          <a class="btn-secondary ag-btn" href="{% url 'edit_profile' %}">Change my account to agent or agency</a>
+        {% endif %}
+      {% endif %}
+    </div>
+    {% if not user.is_authenticated %}
+      <p class="ag-signin">Already have an account? <a href="{% url 'login' %}?next={% url 'for_agents' %}">Log in</a></p>
+    {% endif %}
+  </section>
+
+  <!-- PRICING -->
+  <section class="ag-card ag-pricing" aria-labelledby="agPricing">
+    <h2 id="agPricing" class="ag-h2">What it costs</h2>
+    <ul class="ag-ticks">
+      <li><span class="ag-tick" aria-hidden="true">✓</span> <span><strong>Listing is free forever</strong></span></li>
+      <li><span class="ag-tick" aria-hidden="true">✓</span> <span><strong>No commission and no move-in fee</strong></span></li>
+      {% if founding_open %}
+      <li><span class="ag-tick" aria-hidden="true">✓</span> <span><strong>Founding Landlords and partners get Pro tools free until {{ founding_free_until|date:"j F Y" }}</strong></span></li>
+      {% endif %}
+      <li><span class="ag-tick" aria-hidden="true">✓</span> <span><strong>Tenants never pay</strong></span></li>
+    </ul>
+    <p class="ag-note">Pro tools and Boosts are optional. <a href="{% url 'pricing_refunds' %}">See pricing</a>.</p>
+  </section>
+
+  <!-- WHO -->
+  <section class="ag-section" aria-labelledby="agWho">
+    <h2 id="agWho" class="ag-h2">Made for</h2>
+    <div class="ag-who">
+      <div class="ag-who-item"><span aria-hidden="true">🏢</span> Independent letting agencies</div>
+      <div class="ag-who-item"><span aria-hidden="true">👤</span> Rental-focused agents</div>
+      <div class="ag-who-item"><span aria-hidden="true">🎓</span> Student-accommodation operators</div>
+      <div class="ag-who-item"><span aria-hidden="true">🏫</span> Accredited student-housing providers</div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="ag-section" aria-labelledby="agHow">
+    <h2 id="agHow" class="ag-h2">How it works</h2>
+    <ol class="ag-steps">
+      <li class="ag-card ag-step">
+        <span class="ag-step-num" aria-hidden="true">1</span>
+        <div>
+          <h3>Create your account</h3>
+          <p>Choose <strong>Agent or agency</strong> when you sign up and add your agency's name. It takes about two minutes, and we email you a code to confirm it's you.</p>
+        </div>
+      </li>
+      <li class="ag-card ag-step">
+        <span class="ag-step-num" aria-hidden="true">2</span>
+        <div>
+          <h3>Post your listings</h3>
+          <p>Add photos, the price, the area and when each room or unit is available. Tenants contact you directly about them.</p>
+        </div>
+      </li>
+      <li class="ag-card ag-step">
+        <span class="ag-step-num" aria-hidden="true">3</span>
+        <div>
+          <h3>Get verified</h3>
+          <p>Add your PPRA registration or Fidelity Fund Certificate number at sign-up or in your profile. We check it on the public PPRA register, along with the checks we do for every landlord, then add the Verified badge to your listings.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- WHAT TENANTS SEE -->
+  <section class="ag-card ag-see" aria-labelledby="agSee">
+    <h2 id="agSee" class="ag-h2">What tenants see on your listings</h2>
+    <div class="ag-chips" aria-hidden="true">
+      <span class="ag-chip">🏢 Listed by an agency</span>
+      <span class="ag-chip ag-chip-ok">★ Verified agency</span>
+      <span class="ag-chip ag-chip-ok">✓ PPRA no. on file</span>
+    </div>
+    <p>Your agency's name on every listing and on your profile page. Once we've verified you, tenants also see your PPRA number, so they know they're dealing with a registered property practitioner.</p>
+  </section>
+
+  <!-- FAQ -->
+  <section class="ag-section" aria-labelledby="agFaq">
+    <h2 id="agFaq" class="ag-h2">Questions</h2>
+    <details class="ag-faq">
+      <summary>Do I need a PPRA number to sign up?</summary>
+      <p>No. You can create your account and post listings straight away. To get the Verified badge, we need your PPRA registration or Fidelity Fund Certificate number, which we check on the public register.</p>
+    </details>
+    <details class="ag-faq">
+      <summary>Can several agents from one agency list?</summary>
+      <p>Yes. Create an agency account for the agency's own listings, and each agent can create their own agent account and add the agency's name. Tenants then contact the agent who listed the room.</p>
+    </details>
+    <details class="ag-faq">
+      <summary>Is Rooms4You an agency?</summary>
+      <p>No. We're a listing platform. Tenants deal with you directly, and we don't take commission or a move-in fee.</p>
+    </details>
+    <details class="ag-faq">
+      <summary>Will you give my details to anyone?</summary>
+      <p>Your listing shows the contact number and WhatsApp you choose. Your business address is only used to verify you and is never shown publicly.</p>
+    </details>
+  </section>
+
+  <!-- CLOSING CTA -->
+  <section class="ag-card ag-end">
+    <h2 class="ag-h2">Ready to list?</h2>
+    <div class="ag-cta-row">
+      {% if not user.is_authenticated %}
+        <a class="btn-primary ag-btn" href="{% url 'register' %}?role=agency">Create an agency account</a>
+        <a class="btn-secondary ag-btn" href="{% url 'register' %}?role=agent">I'm an individual agent</a>
+      {% elif viewer_role == "tenant" %}
+        <a class="btn-primary ag-btn" href="{% url 'become_landlord' %}?as=agency">Switch to an agency account</a>
+      {% elif viewer_role == "landlord" %}
+        <a class="btn-primary ag-btn" href="{% url 'create_room' %}">Post a listing</a>
+      {% endif %}
+    </div>
+    <p class="ag-note">
+      Questions first? <a href="{% support_whatsapp_url %}" target="_blank" rel="noopener noreferrer">WhatsApp our support team</a>
+      or email <a href="mailto:{{ COMPANY.support_email }}">{{ COMPANY.support_email }}</a>.
+    </p>
+  </section>
+</div>
+
+<style>
+  .ag-wrap { max-width: 880px; margin: 0 auto; padding: 8px 16px 48px; }
+  .ag-hero { padding: 28px 0 8px; text-align: center; }
+  .ag-kicker {
+    display: inline-block;
+    margin: 0 0 10px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--card-sunken);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .ag-title { margin: 0 0 12px; font-size: clamp(1.6rem, 4.5vw, 2.4rem); line-height: 1.15; font-weight: 800; color: var(--text); }
+  .ag-lead { max-width: 640px; margin: 0 auto 20px; color: var(--text-muted); font-size: 1.02rem; line-height: 1.6; }
+  .ag-cta-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .ag-btn { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: 0 22px; }
+  .ag-signin { margin: 12px 0 0; font-size: 0.9rem; color: var(--text-muted); }
+  .ag-signin a, .ag-note a { color: var(--link); font-weight: 600; }
+
+  .ag-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px 22px;
+  }
+  .ag-section { margin-top: 32px; }
+  .ag-pricing, .ag-see, .ag-end { margin-top: 28px; }
+  .ag-h2 { margin: 0 0 14px; font-size: 1.25rem; font-weight: 800; color: var(--text); }
+
+  .ag-ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .ag-ticks li { display: flex; gap: 10px; align-items: flex-start; color: var(--text); line-height: 1.45; }
+  .ag-tick {
+    flex: 0 0 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--dm-bg-dcfce7, #dcfce7);
+    color: var(--dm-fg-166534, #166534);
+    font-weight: 800;
+    font-size: 0.85rem;
+  }
+  .ag-note { margin: 14px 0 0; color: var(--text-muted); font-size: 0.9rem; }
+
+  .ag-who { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ag-who-item {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--card-sunken);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .ag-who-item span { font-size: 1.3rem; }
+
+  .ag-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .ag-step { display: flex; gap: 14px; align-items: flex-start; }
+  .ag-step h3 { margin: 2px 0 4px; font-size: 1.02rem; color: var(--text); }
+  .ag-step p { margin: 0; color: var(--text-muted); line-height: 1.55; }
+  .ag-step-num {
+    flex: 0 0 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #0B6FBF;
+    color: #fff;
+    font-weight: 800;
+  }
+
+  .ag-see p { margin: 12px 0 0; color: var(--text-muted); line-height: 1.55; }
+  .ag-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ag-chip {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--card-sunken);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .ag-chip-ok { background: var(--dm-bg-dcfce7, #dcfce7); color: var(--dm-fg-166534, #166534); border-color: transparent; }
+
+  .ag-faq {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--card);
+    padding: 0 16px;
+    margin-bottom: 10px;
+  }
+  .ag-faq summary { padding: 14px 0; font-weight: 700; color: var(--text); cursor: pointer; }
+  .ag-faq p { margin: 0 0 14px; color: var(--text-muted); line-height: 1.55; }
+
+  .ag-end { text-align: center; }
+
+  @media (max-width: 560px) {
+    .ag-hero { text-align: left; padding-top: 16px; }
+    .ag-lead { margin-left: 0; }
+    .ag-cta-row { flex-direction: column; align-items: stretch; }
+    .ag-who { grid-template-columns: 1fr; }
+    .ag-card { padding: 18px 16px; }
+  }
+</style>
+{% endblock %}

@@ -378,6 +378,48 @@ class Profile(models.Model):
     help_text="Admin verified landlord badge"
 )
 
+    # ----------------- Who lists: private landlord, agent or agency -----------------
+    # Agents and agencies use a landlord account (role "landlord"), so
+    # posting, enquiries, plans and the Founding Landlord programme all
+    # work for them unchanged. lister_type only changes how the account is
+    # labelled ("Contact agent", "Listed by an agency") and what admin
+    # checks before ticking is_verified_landlord: for agents and agencies,
+    # the PPRA / Fidelity Fund Certificate number on the public PPRA
+    # register as well.
+    LISTER_PRIVATE: ClassVar[str] = "private"
+    LISTER_AGENT: ClassVar[str] = "agent"
+    LISTER_AGENCY: ClassVar[str] = "agency"
+    LISTER_TYPE_CHOICES: ClassVar[list[tuple[str, str]]] = [
+        ("private", "Private landlord"),
+        ("agent", "Agent"),
+        ("agency", "Agency"),
+    ]
+    lister_type = models.CharField(
+        "account type",
+        max_length=10,
+        choices=LISTER_TYPE_CHOICES,
+        default="private",
+        help_text="For landlord accounts: a private landlord, an individual agent or an agency.",
+    )
+    business_name = models.CharField(
+        "agency or trading name",
+        max_length=120,
+        blank=True,
+        default="",
+        help_text="Shown on listings by agents and agencies.",
+    )
+    ppra_number = models.CharField(
+        "PPRA / FFC number",
+        max_length=40,
+        blank=True,
+        default="",
+        help_text=(
+            "PPRA registration or Fidelity Fund Certificate number. Check it on the "
+            "PPRA's public register (theppra.org.za) before ticking Verified landlord. "
+            "Shown on listings only once verified."
+        ),
+    )
+
     # tenant persona
     persona = models.CharField(
         max_length=20,
@@ -495,7 +537,39 @@ class Profile(models.Model):
         """
         return self._format_number(self.whatsapp_number or self.phone_number)
 
+    @property
+    def is_agent_or_agency(self) -> bool:
+        return self.role == "landlord" and self.lister_type in (self.LISTER_AGENT, self.LISTER_AGENCY)
 
+    @property
+    def is_agency(self) -> bool:
+        return self.role == "landlord" and self.lister_type == self.LISTER_AGENCY
+
+    @property
+    def lister_word(self) -> str:
+        """How copy refers to whoever listed a room: "landlord", "agent"
+        or "agency" (lower case; use |capfirst in templates)."""
+        if self.is_agent_or_agency:
+            return self.lister_type
+        return "landlord"
+
+    @property
+    def account_type_label(self) -> str:
+        """"Private landlord", "Agent" or "Agency" for landlord accounts."""
+        return self.get_lister_type_display() if self.role == "landlord" else self.get_role_display()
+
+    @property
+    def lister_display_name(self) -> str:
+        """The name tenants see on a listing: an agency's name, an agent's
+        own name (with their agency when they gave one), else the person's
+        name."""
+        person = f"{self.user.first_name} {self.user.last_name}".strip()
+        business = (self.business_name or "").strip()
+        if self.is_agency and business:
+            return business
+        if self.is_agent_or_agency and business and person:
+            return f"{person} · {business}"
+        return person or business
 
     def __str__(self):
         display_name = (self.user.first_name or "").strip() or (self.user.email or "").strip()

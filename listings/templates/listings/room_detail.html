@@ -129,7 +129,7 @@
         <section class="detail-section rd-section">
           <div class="detail-actions rd-actions">
             <a href="#contact-landlord" class="btn-primary rd-btn-contact-jump">
-              {% if user.is_authenticated %}💬 Contact Landlord{% else %}🔒 Contact landlord · free sign-up{% endif %}
+              {% if user.is_authenticated %}💬 Contact {{ lister_word|capfirst }}{% else %}🔒 Contact {{ lister_word }} · free sign-up{% endif %}
             </a>
 
             <button type="button" class="btn-secondary rd-btn-secondary" id="shareBtn">
@@ -158,7 +158,7 @@
         <section class="detail-section rd-section" id="contact-landlord">
 
           <div class="section-header">
-            <h3 class="rd-section-title">Contact landlord</h3>
+            <h3 class="rd-section-title">Contact {{ lister_word }}</h3>
           </div>
 
           {% if user.is_authenticated %}
@@ -203,22 +203,26 @@
           {% with owner_profile=room.owner|profile %}
           <a href="{% url 'landlord_profile' room.owner.id %}" class="landlord-card rd-landlord-card">
             <div class="landlord-avatar rd-landlord-avatar {% if not owner_profile.is_verified_landlord %}rd-landlord-avatar-unverified{% endif %}">
-              {{ room.owner.first_name|default:"L"|slice:":1"|upper }}
+              {% if owner_profile.is_agency and owner_profile.business_name %}{{ owner_profile.business_name|slice:":1"|upper }}{% else %}{{ room.owner.first_name|default:"L"|slice:":1"|upper }}{% endif %}
             </div>
 
             <div>
-              <strong class="rd-landlord-name">{{ room.owner.first_name }} {{ room.owner.last_name }}</strong>
+              <strong class="rd-landlord-name">{% if owner_profile %}{{ owner_profile.lister_display_name }}{% else %}{{ room.owner.first_name }} {{ room.owner.last_name }}{% endif %}</strong>
               <div class="landlord-status rd-landlord-status {% if not owner_profile.is_verified_landlord %}rd-landlord-status-unverified{% endif %}">
                 {% if owner_profile.is_verified_landlord %}
-                  ★ Verified landlord
+                  ★ Verified {{ lister_word }}
                 {% else %}
-                  Landlord · not yet verified
+                  {{ lister_word|capfirst }} · not yet verified
                 {% endif %}
                 · View profile →
               </div>
-              {% if owner_profile.is_email_verified or owner_profile.response_time_label or room.owner.membership.is_founding %}
+              {% if owner_profile.is_email_verified or owner_profile.response_time_label or room.owner.membership.is_founding or owner_profile.is_agent_or_agency %}
               <div class="rd-landlord-checks">
-                {% if room.owner.membership.is_founding %}<span class="rd-check-chip rd-check-chip-founding">🏅 Founding Landlord</span>{% endif %}
+                {% if owner_profile.is_agent_or_agency %}
+                  <span class="rd-check-chip">{% if owner_profile.is_agency %}🏢 Letting agency{% else %}👤 Letting agent{% endif %}</span>
+                  {% if owner_profile.is_verified_landlord and owner_profile.ppra_number %}<span class="rd-check-chip rd-check-chip-ppra" title="We checked this number on the PPRA's public register">✓ PPRA no. {{ owner_profile.ppra_number }}</span>{% endif %}
+                {% endif %}
+                {% if room.owner.membership.is_founding %}<span class="rd-check-chip rd-check-chip-founding">🏅 Founding {% if owner_profile.is_agent_or_agency %}Partner{% else %}Landlord{% endif %}</span>{% endif %}
                 {% if owner_profile.is_email_verified %}<span class="rd-check-chip">✉️ Email verified</span>{% endif %}
                 {% if owner_profile.response_time_label %}
                   <span class="rd-check-chip {% if owner_profile.is_fast_responder %}rd-check-chip-fast{% endif %}">
@@ -233,13 +237,13 @@
 
           {% if request.user.id != room.owner_id %}
           {% if has_shown_interest %}
-          <p class="rd-interest-done">✅ You've told the landlord you're interested. Their reply will show up in your <a href="{% url 'inbox' %}">messages</a>.</p>
+          <p class="rd-interest-done">✅ You've told the {{ lister_word }} you're interested. Their reply will show up in your <a href="{% url 'inbox' %}">messages</a>.</p>
           {% else %}
           <form method="post" action="{% url 'conversation_thread' room.id room.owner.id %}" class="rd-interest-form">
             {% csrf_token %}
             <input type="hidden" name="body" value="Hi, I'm interested in this room. Is it still available, and when could I come and see it?">
             <button class="btn-primary rd-contact-btn rd-interest-btn">👋 I'm interested</button>
-            <p class="rd-interest-hint">Sends the landlord a quick message so they know you're keen. You'll only hear from us about rooms you've done this for.</p>
+            <p class="rd-interest-hint">Sends the {{ lister_word }} a quick message so they know you're keen. You'll only hear from us about rooms you've done this for.</p>
           </form>
           {% endif %}
           {% endif %}
@@ -247,25 +251,25 @@
           <div class="contact-actions rd-contact-actions">
 
             {% if room.contact_phone %}
-            <a class="btn-primary rd-contact-btn" href="{% url 'track_contact' room.id 'phone' %}" title="Opens your phone's dialer with the landlord's number">📞 Call Landlord</a>
+            <a class="btn-primary rd-contact-btn" href="{% url 'track_contact' room.id 'phone' %}" title="Opens your phone's dialer with the {{ lister_word }}'s number">📞 Call {{ lister_word|capfirst }}</a>
             {% endif %}
 
             {% if room.contact_whatsapp or room.contact_phone %}
-            <a class="btn-primary whatsapp-btn rd-contact-btn rd-contact-btn-whatsapp" href="{% url 'track_contact' room.id 'whatsapp' %}" title="Opens a WhatsApp chat with the landlord">
-              <i class="fa-brands fa-whatsapp"></i> WhatsApp Landlord
+            <a class="btn-primary whatsapp-btn rd-contact-btn rd-contact-btn-whatsapp" href="{% url 'track_contact' room.id 'whatsapp' %}" title="Opens a WhatsApp chat with the {{ lister_word }}">
+              <i class="fa-brands fa-whatsapp"></i> WhatsApp {{ lister_word|capfirst }}
             </a>
             {% endif %}
 
             {% if room.owner.email or room.contact_email %}
-            <a class="btn-primary rd-contact-btn" href="{% url 'track_contact' room.id 'email' %}" title="Opens your email app, addressed to the landlord">
-              📧 Email Landlord
+            <a class="btn-primary rd-contact-btn" href="{% url 'track_contact' room.id 'email' %}" title="Opens your email app, addressed to the {{ lister_word }}">
+              📧 Email {{ lister_word|capfirst }}
             </a>
             {% endif %}
 
           </div>
 
           <p class="rd-contact-hint">
-            These go straight to {{ room.owner.first_name|default:"the landlord" }}: <strong>Call</strong> and <strong>WhatsApp</strong>
+            These go straight to {{ lister_short_name }}: <strong>Call</strong> and <strong>WhatsApp</strong>
             open on your phone with their number. Prefer to keep it in the app? Use the chat below.
           </p>
 
@@ -276,7 +280,7 @@
           <form method="post" action="{% url 'conversation_thread' room.id room.owner.id %}" class="message-form rd-message-form">
             {% csrf_token %}
             <textarea name="body" class="input textarea rd-textarea" placeholder="Hi, I’m interested in this room..." required></textarea>
-            <button class="btn-primary rd-send-btn">Message Landlord</button>
+            <button class="btn-primary rd-send-btn">Message {{ lister_word|capfirst }}</button>
           </form>
 
           <form method="post" action="{% url 'mark_success' room.id %}" class="success-form rd-success-form">
@@ -287,15 +291,15 @@
           {% else %}
 
           {% url 'room_detail' room.id as room_url %}
-          {% with contact_next=room_url|add:"#contact-landlord" landlord_name=room.owner.first_name|default:"the landlord" %}
+          {% with contact_next=room_url|add:"#contact-landlord" landlord_name=lister_short_name %}
           <div class="rd-gate">
             <div class="rd-gate-head">
               <span class="rd-gate-lock" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
               <div>
                 <p class="rd-gate-title">Sign in to contact {{ landlord_name }}</p>
                 <p class="rd-gate-text">
-                  Only Rooms4You members can see a landlord's number, WhatsApp and chat.
-                  It's free, takes about a minute, and lets landlords know who they're talking to.
+                  Only Rooms4You members can see contact numbers, WhatsApp and chat.
+                  It's free, takes about a minute, and lets the {{ lister_word }} know who they're talking to.
                 </p>
               </div>
             </div>
@@ -321,7 +325,7 @@
           <p class="rd-support-note">
             Stuck, or something wrong with this listing?
             <a href="{% support_whatsapp_url %}" target="_blank" rel="noopener noreferrer">Ask Rooms4You support</a>
-            (this goes to our team, not the landlord).
+            (this goes to our team, not the {{ lister_word }}).
           </p>
 
         </section>
@@ -429,12 +433,12 @@
   </div>
 </section>
 
-<!-- MOBILE STICKY CONTACT BAR - keeps "Contact Landlord" one tap away
+<!-- MOBILE STICKY CONTACT BAR - keeps the contact button one tap away
      while scrolling, instead of relying on visitors to scroll all the
      way down to the contact section. Desktop already has the quick-jump
      button in the actions row up top, so this is mobile-only. -->
 <a href="#contact-landlord" class="rd-sticky-contact-bar">
-  {% if user.is_authenticated %}💬 Contact Landlord{% else %}🔒 Contact landlord · free sign-up{% endif %}
+  {% if user.is_authenticated %}💬 Contact {{ lister_word|capfirst }}{% else %}🔒 Contact {{ lister_word }} · free sign-up{% endif %}
 </a>
 
 <style>
@@ -643,7 +647,7 @@
   }
 
   /* Mobile sticky contact bar - hidden on desktop, where the quick-jump
-     button above already puts "Contact Landlord" one click from the top
+     button above already puts the contact button one click from the top
      of the page. On mobile it stays pinned while scrolling so contact
      is never more than a tap away, even deep in reviews/report. */
   .rd-sticky-contact-bar {
@@ -782,6 +786,10 @@
   .rd-check-chip-founding {
     background: var(--dm-bg-fef3c7, #fef3c7);
     color: var(--dm-fg-78350f, #78350f);
+  }
+  .rd-check-chip-ppra {
+    background: var(--dm-bg-dcfce7, #dcfce7);
+    color: var(--dm-fg-166534, #166534);
   }
 
   .rd-contact-actions {

@@ -11,18 +11,53 @@
     <h2 class="auth-title">List your room on Rooms4You</h2>
     <p class="auth-hint bl-intro">
       Your account is set up as a <strong>tenant</strong>. To list rooms, switch it to a
-      <strong>landlord</strong> account. Listing is free. We just need a few details to verify
-      landlords, and we never show your home address publicly.
+      landlord, agent or agency account. Listing is free. We just need a few details to verify
+      you, and we never show your address publicly.
     </p>
 
-    <form method="post" class="auth-form bl-form">
+    <form method="post" class="auth-form bl-form" id="becomeLandlordForm">
       {% csrf_token %}
       {{ form.non_field_errors }}
 
+      <fieldset class="bl-field bl-types">
+        <legend>I'm listing as</legend>
+        <div class="bl-type-grid">
+          {% for choice in form.account_type %}
+            <label class="bl-type" for="{{ choice.id_for_label }}">
+              {{ choice.tag }}
+              <span class="bl-type-icon" aria-hidden="true">{% if choice.data.value == "agent" %}👤{% elif choice.data.value == "agency" %}🏢{% else %}🔑{% endif %}</span>
+              <span class="bl-type-label">{{ choice.choice_label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+        {% if form.account_type.errors %}<div class="bl-error" role="alert">{{ form.account_type.errors.0 }}</div>{% endif %}
+      </fieldset>
+
+      <div id="blAgentFields" class="bl-agent-fields">
+        <div class="bl-field">
+          <label for="{{ form.business_name.id_for_label }}"
+            data-text-agent="Agency you work with (optional)" data-text-agency="Agency name">Agency name</label>
+          {{ form.business_name }}
+          {% if form.business_name.errors %}<div class="bl-error" role="alert">{{ form.business_name.errors.0 }}</div>{% endif %}
+          <small class="bl-hint">Shown on your listings.</small>
+        </div>
+        <div class="bl-field">
+          <label for="{{ form.ppra_number.id_for_label }}">PPRA or FFC number <span class="bl-optional">(optional)</span></label>
+          {{ form.ppra_number }}
+          {% if form.ppra_number.errors %}<div class="bl-error" role="alert">{{ form.ppra_number.errors.0 }}</div>{% endif %}
+          <small class="bl-hint">
+            Your PPRA registration or Fidelity Fund Certificate number. You can add it later, but we
+            check it on the public PPRA register before your account gets the Verified badge.
+          </small>
+        </div>
+      </div>
+
       <div class="bl-field">
-        <label for="{{ form.home_address.id_for_label }}">Home address</label>
+        <label for="{{ form.home_address.id_for_label }}"
+          data-text-agent="Business address" data-text-agency="Business address">Home address</label>
         {{ form.home_address }}
         {% if form.home_address.errors %}<div class="bl-error" role="alert">{{ form.home_address.errors.0 }}</div>{% endif %}
+        <small class="bl-hint">Only used to verify you. Never shown publicly.</small>
       </div>
 
       <div class="bl-field">
@@ -50,7 +85,7 @@
         {% if form.terms_accepted.errors %}<div class="bl-error" role="alert">{{ form.terms_accepted.errors.0 }}</div>{% endif %}
       </div>
 
-      <button class="btn-primary bl-submit" type="submit">Switch to landlord and list my room</button>
+      <button class="btn-primary bl-submit" type="submit" id="blSubmit">Switch my account and list a room</button>
     </form>
 
   </div>
@@ -98,6 +133,57 @@
   .bl-submit {
     width: 100%;
   }
+  .bl-types { border: 0; margin: 0; padding: 0; }
+  .bl-types legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+  .bl-type-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .bl-type {
+    position: relative;
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin: 0 !important;
+    padding: 12px 6px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: var(--card-sunken);
+    text-align: center;
+    cursor: pointer;
+  }
+  .bl-type input { position: absolute; opacity: 0; pointer-events: none; }
+  .bl-type:has(input:checked) { border-color: #0B6FBF; background: var(--dm-bg-eef2ff, #eef2ff); }
+  .bl-type:has(input:focus-visible) { outline: 3px solid rgba(11, 111, 191, 0.45); outline-offset: 2px; }
+  .bl-type-icon { font-size: 1.4rem; }
+  .bl-type-label { font-weight: 700; font-size: 0.86rem; line-height: 1.2; }
+  .bl-hint { display: block; margin-top: 5px; color: var(--text-muted); font-size: 0.8rem; }
+  .bl-optional { font-weight: 400; color: var(--text-muted); }
+  .bl-agent-fields { display: flex; flex-direction: column; gap: 14px; }
+  .bl-agent-fields[hidden] { display: none; }
 </style>
+
+<script>
+  // Agency name and PPRA number only for agents and agencies; a few
+  // labels read differently for them.
+  (function () {
+    var form = document.getElementById("becomeLandlordForm");
+    if (!form) return;
+    var agentFields = document.getElementById("blAgentFields");
+    var swaps = form.querySelectorAll("[data-text-agent]");
+    swaps.forEach(function (el) { el.dataset.textDefault = el.textContent; });
+    var address = form.querySelector("[data-placeholder-agent]");
+    if (address) address.dataset.placeholderDefault = address.placeholder;
+    function update() {
+      var picked = form.querySelector('input[name="account_type"]:checked');
+      var type = picked ? picked.value : "landlord";
+      agentFields.hidden = type === "landlord";
+      swaps.forEach(function (el) {
+        el.textContent = type === "agency" ? el.dataset.textAgency : type === "agent" ? el.dataset.textAgent : el.dataset.textDefault;
+      });
+      if (address) address.placeholder = type === "landlord" ? address.dataset.placeholderDefault : address.dataset.placeholderAgent;
+    }
+    form.addEventListener("change", update);
+    update();
+  })();
+</script>
 
 {% endblock %}
