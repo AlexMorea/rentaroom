@@ -1,24 +1,17 @@
 {% extends "emails/base_email.html" %}
-
+{% block eyebrow %}Account security{% endblock %}
+{% block preheader %}Confirm {{ new_email }} for your Rooms4You account with code {{ otp }}.{% endblock %}
 {% block content %}
-
 <h1>Confirm your new email address</h1>
-
 <p>Hello {{ user.first_name|default:"there" }},</p>
-
 <p>
-You asked to use this address, {{ new_email }}, for your Rooms4You account. Enter this code on Rooms4You to
-confirm the change:
+  You asked to use <strong>{{ new_email }}</strong> for your Rooms4You account. Enter this code on
+  Rooms4You to confirm the change:
 </p>
-
 <div class="otp-box">{{ otp }}</div>
-
-<p>The code stays valid for 15 minutes.</p>
-
+<p>It expires in 15 minutes.</p>
 <div class="info-card">
-  <p style="margin:0;">
-    If you didn't ask for this, you can ignore this email. Nothing will change unless the code is entered.
-  </p>
+  <p style="margin:0;">Didn't ask for this? Ignore this email. Nothing changes unless the code is entered.</p>
 </div>
-
 {% endblock %}
+{% block why %}This is a security email about your Rooms4You account.{% endblock %}

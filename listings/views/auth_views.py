@@ -35,8 +35,9 @@ from ..forms import (
     GoogleCompleteProfileForm,
     UserRegisterForm,
 )
-from ..models import PhoneOTP, Profile
+from ..models import PhoneOTP, Profile, Room
 from ..utils import (
+    clear_room_list_cache,
     generate_otp,
     send_new_device_otp_email,
     send_new_device_otp_whatsapp,
@@ -641,7 +642,18 @@ def resend_device_otp(request):
 @require_POST
 @never_cache
 def user_logout(request):
+    # The automatic sign-out after inactivity (static/js/idle.js) says why,
+    # and offers the way straight back to the page the person was on.
+    idle = request.POST.get("reason") == "idle"
+    next_url = _safe_next_url(request, request.POST.get("next", "")) if idle else ""
     logout(request)
+    if idle:
+        messages.info(
+            request,
+            "For your security, we signed you out after 15 minutes without activity. "
+            "Sign in to pick up where you left off."
+        )
+        return _redirect_to_login(next_url)
     messages.success(request, "You’ve been logged out.")
     return redirect("room_list")
 
@@ -754,6 +766,7 @@ def confirm_email_change(request):
             if old_email and old_email != pending_email:
                 try:
                     send_template_email(
+                        essential=True,
                         subject="Your Rooms4You email address was changed",
                         to_email=old_email,
                         template="emails/confirm_email_change.html",
@@ -842,6 +855,7 @@ def change_email(request):
         # quietly move the account to an attacker's address).
         try:
             send_template_email(
+                essential=True,
                 subject="Your code to confirm your new email address",
                 to_email=new_email,
                 template="emails/change_email.html",
@@ -974,7 +988,12 @@ def delete_account(request):
             logout(request)
             user.is_active = False
             user.save(update_fields=["is_active"])
+            # Their rooms used to stay on Browse, so tenants kept
+            # contacting someone who could never answer.
+            hidden = Room.objects.filter(owner=user, is_available=True).update(is_available=False)
 
+        if hidden:
+            clear_room_list_cache(user.id)
         messages.success(request, "Your account has been deactivated.")
         return redirect("room_list")
 

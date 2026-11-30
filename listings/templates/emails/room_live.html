@@ -1,32 +1,26 @@
 {% extends "emails/base_email.html" %}
-
+{% block eyebrow %}Your listing{% endblock %}
+{% block preheader %}Tenants searching in {{ room.location }} can now find "{{ room.title }}" and contact you.{% endblock %}
 {% block content %}
-
-<h1>Your listing is live</h1>
-
+<h1>Your room is live</h1>
 <p>Hello {{ room.owner.first_name|default:"there" }},</p>
-
 <p>
-"{{ room.title }}" is now on Rooms4You, and tenants searching in {{ room.location }} can find it and contact you.
+  <strong>{{ room.title }}</strong> is now on Rooms4You. Tenants searching in {{ room.location }} can find it
+  and contact you straight away.
 </p>
-
 <div class="info-card">
-  <p><strong>Listing:</strong> {{ room.title }}</p>
   <p><strong>Area:</strong> {{ room.location }}</p>
   <p><strong>Rent:</strong> R{{ room.price|floatformat:0 }} a month</p>
   <p style="margin:0;"><strong>Status:</strong> {{ room.availability_badge_text }}</p>
 </div>
-
-<p>
-To get the most enquiries, make sure the listing has at least four clear photos and a description that says
-what's included, such as electricity, Wi-Fi or parking. When someone gets in touch, you'll see it on your
-dashboard and we'll let you know.
-</p>
-
 <p style="text-align:center;">
-  <a href="https://www.rooms4you.co.za/rooms/{{ room.id }}/" class="btn">See your listing</a>
+  <a href="{{ site_url }}/rooms/{{ room.id }}/" class="btn">View your listing</a>
 </p>
-
+<h2>Get more enquiries</h2>
+<ul class="steps">
+  <li>Add at least four clear photos: the room, the bathroom and the entrance.</li>
+  <li>Say what's included, such as electricity, Wi-Fi or parking.</li>
+  <li>Reply quickly. Fast replies earn a "Fast responder" badge on your listings.</li>
+</ul>
 <p class="muted">You can edit the listing, add photos or mark the room as occupied at any time from your dashboard.</p>
-
 {% endblock %}

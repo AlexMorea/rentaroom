@@ -49,8 +49,9 @@ class Command(BaseCommand):
         # promising anything a tenant could act on, so it's never nudged
         # or hidden for going quiet.
         candidates = Room.objects.filter(
-            is_available=True, available_units__gt=0, last_confirmed_at__lte=stale_cutoff
-        ).select_related("owner", "owner__profile")
+            is_available=True, available_units__gt=0, last_confirmed_at__lte=stale_cutoff,
+            owner__is_active=True,
+        ).exclude(owner__membership__status="suspended").select_related("owner", "owner__profile")
 
         # Never hide a room without warning: it must be unconfirmed for
         # LISTING_AUTO_HIDE_DAYS *and* have ignored a nudge for at least

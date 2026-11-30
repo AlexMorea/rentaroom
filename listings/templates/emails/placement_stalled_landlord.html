@@ -1,4 +1,6 @@
 {% extends "emails/base_email.html" %}
+{% block eyebrow %}Your enquiries{% endblock %}
+{% block preheader %}{% if placements|length == 1 %}A tenant is{% else %}Tenants are{% endif %} waiting to hear back from you.{% endblock %}
 
 {% block content %}
 

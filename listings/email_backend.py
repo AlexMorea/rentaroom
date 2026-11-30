@@ -6,6 +6,7 @@ import urllib.error
 import urllib.request
 from email.utils import parseaddr
 
+from django.conf import settings
 from django.core.mail.backends.base import BaseEmailBackend
 
 from utils import background
@@ -103,9 +104,20 @@ class BrevoEmailBackend(BaseEmailBackend):
         }
         if html_body:
             payload["htmlContent"] = html_body
-        reply_to = [addr for addr in (getattr(m, "reply_to", None) or []) if addr]
-        if reply_to:
-            payload["replyTo"] = {"email": reply_to[0]}
+        # Reply-To: the message's own (the contact form sets the visitor's
+        # address, so staff can answer them), else support, so a reply to
+        # any automatic email reaches a person instead of the sender.
+        reply_name, reply_email = "", ""
+        for addr in getattr(m, "reply_to", None) or []:
+            reply_name, reply_email = parseaddr(addr)
+            if reply_email:
+                break
+        if not reply_email:
+            reply_name, reply_email = parseaddr(getattr(settings, "DEFAULT_REPLY_TO_EMAIL", "") or "")
+        if reply_email:
+            payload["replyTo"] = {"email": reply_email}
+            if reply_name:
+                payload["replyTo"]["name"] = reply_name
         return payload
 
 

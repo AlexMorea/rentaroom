@@ -39,7 +39,7 @@ class Command(BaseCommand):
             user__date_joined__lte=cutoff,
             user__is_active=True,
             user__rooms__isnull=True,
-        ).select_related("user")
+        ).exclude(user__membership__status="suspended").select_related("user")
 
         self.stdout.write(f"{candidates.count()} landlord(s) to nudge.")
 

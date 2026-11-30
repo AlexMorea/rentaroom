@@ -42,6 +42,7 @@ def company_details(request):
             "support_email": settings.COMPANY_SUPPORT_EMAIL,
             "billing_email": settings.COMPANY_BILLING_EMAIL,
             "privacy_email": settings.COMPANY_PRIVACY_EMAIL,
+            "safety_email": settings.SAFETY_TEAM_EMAIL,
             "support_hours": settings.COMPANY_SUPPORT_HOURS,
             "website": settings.COMPANY_WEBSITE,
             "legal_last_updated": settings.LEGAL_LAST_UPDATED,

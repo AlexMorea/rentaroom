@@ -109,6 +109,11 @@ def notify_user(user, *, title: str, body: str, url: str = "/") -> int:
     if not (settings.VAPID_PRIVATE_KEY_PEM and settings.VAPID_PUBLIC_KEY):
         return 0
 
+    from .contactability import is_suspended
+
+    if is_suspended(user):
+        return 0
+
     subscriptions = list(PushSubscription.objects.filter(user=user))
     if not subscriptions:
         return 0

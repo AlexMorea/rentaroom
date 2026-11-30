@@ -20,7 +20,7 @@ from utils import ratelimit
 from ..models import Contact, Profile, Review, Room, RoomStat
 from .auth_views import _client_ip
 
-CONTACT_RECIPIENT_EMAIL = "hello@rooms4you.co.za"
+CONTACT_RECIPIENT_EMAIL = settings.COMPANY_EMAIL
 
 # Contact form throttle, mirroring the signup one in auth_views: counts
 # every POST from a network, so a script can't flood the inbox.
