@@ -18,11 +18,12 @@
     <form method="post" class="auth-form gcp-form" id="googleProfileForm">
       {% csrf_token %}
       {{ form.non_field_errors }}
+      {% form_legend %}
 
       {% include "listings/partials/_signup_role_cards.html" %}
 
       <div class="pr-field">
-        <label>Phone Number</label>
+        <label for="{{ form.phone_number.id_for_label }}">Phone number {% mark form.phone_number %}</label>
         <div class="pr-phone-row">
           <div class="pr-phone-code">{{ form.country_code }}</div>
           <div class="pr-phone-number">{{ form.phone_number }}</div>
@@ -32,7 +33,7 @@
 
       <div id="tenantFields">
         <div class="pr-field">
-          <label>Persona</label>
+          <label for="{{ form.persona.id_for_label }}">Persona {% mark required=True %}</label>
           {{ form.persona }}
           {{ form.persona.errors }}
         </div>
@@ -42,17 +43,18 @@
 
       <div id="landlordFields" class="pr-hidden-fields">
         <div class="pr-field">
-          <label>Alternative number</label>
+          <label for="{{ form.alt_no.id_for_label }}">Alternative number {% mark form.alt_no %}</label>
           {{ form.alt_no }}
+          {{ form.alt_no.errors }}
         </div>
         <div class="pr-field">
-          <label for="{{ form.home_address.id_for_label }}" data-text-agent="Business address" data-text-agency="Business address">Home address</label>
+          <label for="{{ form.home_address.id_for_label }}"><span data-text-agent="Business address" data-text-agency="Business address">Home address</span> {% mark required=True %}</label>
           {{ form.home_address }}
           {{ form.home_address.errors }}
           <small class="pr-hint">Only used to verify you. Never shown publicly.</small>
         </div>
         <div class="pr-field">
-          <label>Postal code</label>
+          <label for="{{ form.postal_code.id_for_label }}">Postal code {% mark required=True %}</label>
           {{ form.postal_code }}
           {{ form.postal_code.errors }}
         </div>
@@ -65,7 +67,7 @@
               <a href="{% url 'terms' %}" target="_blank" class="pr-inline-link">Terms of Service</a>
               and
               <a href="{% url 'privacy' %}" target="_blank" class="pr-inline-link">Privacy Policy</a>
-              and consent to the processing of my personal information under POPIA.
+              and consent to the processing of my personal information under POPIA.{% mark required=True %}
             </span>
           </label>
           {{ form.terms_accepted.errors }}

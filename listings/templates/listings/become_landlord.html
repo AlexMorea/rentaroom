@@ -18,9 +18,10 @@
     <form method="post" class="auth-form bl-form" id="becomeLandlordForm">
       {% csrf_token %}
       {{ form.non_field_errors }}
+      {% form_legend %}
 
       <fieldset class="bl-field bl-types">
-        <legend>I'm listing as</legend>
+        <legend>I'm listing as {% mark required=True %}</legend>
         <div class="bl-type-grid">
           {% for choice in form.account_type %}
             <label class="bl-type" for="{{ choice.id_for_label }}">
@@ -35,14 +36,15 @@
 
       <div id="blAgentFields" class="bl-agent-fields">
         <div class="bl-field">
-          <label for="{{ form.business_name.id_for_label }}"
-            data-text-agent="Agency you work with (optional)" data-text-agency="Agency name">Agency name</label>
+          <label for="{{ form.business_name.id_for_label }}"><span
+            data-text-agent="Agency you work with" data-text-agency="Agency name">Agency name</span>
+            <span data-show-for="agency">{% mark required=True %}</span><span data-show-for="agent" hidden>{% mark required=False %}</span></label>
           {{ form.business_name }}
           {% if form.business_name.errors %}<div class="bl-error" role="alert">{{ form.business_name.errors.0 }}</div>{% endif %}
           <small class="bl-hint">Shown on your listings.</small>
         </div>
         <div class="bl-field">
-          <label for="{{ form.ppra_number.id_for_label }}">PPRA or FFC number <span class="bl-optional">(optional)</span></label>
+          <label for="{{ form.ppra_number.id_for_label }}">PPRA or FFC number {% mark form.ppra_number %}</label>
           {{ form.ppra_number }}
           {% if form.ppra_number.errors %}<div class="bl-error" role="alert">{{ form.ppra_number.errors.0 }}</div>{% endif %}
           <small class="bl-hint">
@@ -53,22 +55,23 @@
       </div>
 
       <div class="bl-field">
-        <label for="{{ form.home_address.id_for_label }}"
-          data-text-agent="Business address" data-text-agency="Business address">Home address</label>
+        <label for="{{ form.home_address.id_for_label }}"><span
+          data-text-agent="Business address" data-text-agency="Business address">Home address</span> {% mark form.home_address %}</label>
         {{ form.home_address }}
         {% if form.home_address.errors %}<div class="bl-error" role="alert">{{ form.home_address.errors.0 }}</div>{% endif %}
         <small class="bl-hint">Only used to verify you. Never shown publicly.</small>
       </div>
 
       <div class="bl-field">
-        <label for="{{ form.postal_code.id_for_label }}">Postal code</label>
+        <label for="{{ form.postal_code.id_for_label }}">Postal code {% mark form.postal_code %}</label>
         {{ form.postal_code }}
         {% if form.postal_code.errors %}<div class="bl-error" role="alert">{{ form.postal_code.errors.0 }}</div>{% endif %}
       </div>
 
       <div class="bl-field">
-        <label for="{{ form.alt_no.id_for_label }}">Alternative number</label>
+        <label for="{{ form.alt_no.id_for_label }}">Alternative number {% mark form.alt_no %}</label>
         {{ form.alt_no }}
+        {% if form.alt_no.errors %}<div class="bl-error" role="alert">{{ form.alt_no.errors.0 }}</div>{% endif %}
       </div>
 
       <div class="bl-field">
@@ -79,7 +82,7 @@
             <a href="{% url 'terms' %}" target="_blank">Terms of Service</a>
             and
             <a href="{% url 'privacy' %}" target="_blank">Privacy Policy</a>
-            and consent to the processing of my personal information under POPIA.
+            and consent to the processing of my personal information under POPIA.{% mark required=True %}
           </span>
         </label>
         {% if form.terms_accepted.errors %}<div class="bl-error" role="alert">{{ form.terms_accepted.errors.0 }}</div>{% endif %}
@@ -156,7 +159,6 @@
   .bl-type-icon { font-size: 1.4rem; }
   .bl-type-label { font-weight: 700; font-size: 0.86rem; line-height: 1.2; }
   .bl-hint { display: block; margin-top: 5px; color: var(--text-muted); font-size: 0.8rem; }
-  .bl-optional { font-weight: 400; color: var(--text-muted); }
   .bl-agent-fields { display: flex; flex-direction: column; gap: 14px; }
   .bl-agent-fields[hidden] { display: none; }
 </style>
@@ -171,6 +173,7 @@
     var swaps = form.querySelectorAll("[data-text-agent]");
     swaps.forEach(function (el) { el.dataset.textDefault = el.textContent; });
     var address = form.querySelector("[data-placeholder-agent]");
+    var byType = form.querySelectorAll("[data-show-for]");
     if (address) address.dataset.placeholderDefault = address.placeholder;
     function update() {
       var picked = form.querySelector('input[name="account_type"]:checked');
@@ -180,6 +183,7 @@
         el.textContent = type === "agency" ? el.dataset.textAgency : type === "agent" ? el.dataset.textAgent : el.dataset.textDefault;
       });
       if (address) address.placeholder = type === "landlord" ? address.dataset.placeholderDefault : address.dataset.placeholderAgent;
+      byType.forEach(function (el) { el.hidden = el.dataset.showFor !== type; });
     }
     form.addEventListener("change", update);
     update();

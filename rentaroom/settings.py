@@ -164,6 +164,9 @@ TEMPLATES = [
                 "listings.context_processors.company_details",
                 "listings.context_processors.unread_messages",
             ],
+            # {% mark form.field %} / {% form_legend %}: required and
+            # optional markers on every form, without a {% load %}.
+            "builtins": ["listings.templatetags.form_marks"],
         },
     },
 ]

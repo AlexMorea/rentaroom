@@ -334,10 +334,17 @@ class Review(models.Model):
 
 
 class Profile(models.Model):
+    # "driver" is set by the Bakkie4You driver signup (services app). It
+    # used to be missing here, so saving a driver's profile in admin
+    # failed with "not a valid choice". Agents and agencies are landlords
+    # (see lister_type), not roles of their own.
     ROLE_CHOICES: ClassVar[list[tuple[str, str]]] = [
         ("tenant", "Tenant"),
-        ("landlord", "Landlord"),    
+        ("landlord", "Landlord"),
+        ("driver", "Driver partner"),
     ]
+    VALID_ROLES: ClassVar[tuple[str, ...]] = ("tenant", "landlord", "driver")
+    VALID_LISTER_TYPES: ClassVar[tuple[str, ...]] = ("private", "agent", "agency")
 
     PERSONA_CHOICES: ClassVar[list[tuple[str, str]]] = [
         ("student", "Student"),
@@ -570,6 +577,35 @@ class Profile(models.Model):
         if self.is_agent_or_agency and business and person:
             return f"{person} · {business}"
         return person or business
+
+    class Meta:
+        # The database itself refuses a role or account type the app
+        # doesn't know, so nothing (a script, a bad admin edit, a bug) can
+        # leave an account in a state no page handles.
+        constraints = (
+            models.CheckConstraint(
+                condition=models.Q(role__in=("tenant", "landlord", "driver")),
+                name="profile_role_valid",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(lister_type__in=("private", "agent", "agency")),
+                name="profile_lister_type_valid",
+            ),
+        )
+
+    def clean(self):
+        """Admin's (and any ModelForm's) checks before saving."""
+        super().clean()
+        errors = {}
+        if self.role != "landlord" and self.lister_type != self.LISTER_PRIVATE:
+            errors["lister_type"] = (
+                "Only landlord accounts can be agents or agencies. "
+                "Set the account type to Private landlord, or the role to Landlord."
+            )
+        if self.role == "landlord" and self.lister_type == self.LISTER_AGENCY and not (self.business_name or "").strip():
+            errors["business_name"] = "An agency account needs the agency's name."
+        if errors:
+            raise ValidationError(errors)
 
     def __str__(self):
         display_name = (self.user.first_name or "").strip() or (self.user.email or "").strip()

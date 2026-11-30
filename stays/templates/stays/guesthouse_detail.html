@@ -84,19 +84,19 @@
           <h3 class="gh-booking-title">Request to book</h3>
 
           <div class="form-field">
-            <label>Check-in</label>
+            <label for="{{ form.check_in.id_for_label }}">Check-in {% mark form.check_in %}</label>
             {{ form.check_in }}
           </div>
           <div class="form-field">
-            <label>Check-out</label>
+            <label for="{{ form.check_out.id_for_label }}">Check-out {% mark form.check_out %}</label>
             {{ form.check_out }}
           </div>
           <div class="form-field">
-            <label>Guests</label>
+            <label for="{{ form.num_guests.id_for_label }}">Guests {% mark form.num_guests %}</label>
             {{ form.num_guests }}
           </div>
           <div class="form-field">
-            <label>Message to host (optional)</label>
+            <label for="{{ form.message.id_for_label }}">Message to host {% mark form.message %}</label>
             {{ form.message }}
           </div>
 

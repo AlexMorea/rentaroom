@@ -5,9 +5,10 @@
 {% endcomment %}
 <div id="agentFields" class="pr-hidden-fields">
   <div class="pr-field">
-    <label for="{{ form.business_name.id_for_label }}"
-      data-text-agent="Agency you work with (optional)"
-      data-text-agency="Agency name">Agency name</label>
+    <label for="{{ form.business_name.id_for_label }}"><span
+      data-text-agent="Agency you work with"
+      data-text-agency="Agency name">Agency name</span>
+      <span data-show-for="agency">{% mark required=True %}</span><span data-show-for="agent" hidden>{% mark required=False %}</span></label>
     {{ form.business_name }}
     {% if form.business_name.errors %}<div class="pr-field-error" role="alert">{{ form.business_name.errors.0 }}</div>{% endif %}
     <small class="pr-hint"
@@ -15,7 +16,7 @@
       data-text-agency="Shown on your listings, so tenants know who they're dealing with.">Shown on your listings.</small>
   </div>
   <div class="pr-field">
-    <label for="{{ form.ppra_number.id_for_label }}">PPRA or FFC number <span class="pr-optional">(optional)</span></label>
+    <label for="{{ form.ppra_number.id_for_label }}">PPRA or FFC number {% mark form.ppra_number %}</label>
     {{ form.ppra_number }}
     {% if form.ppra_number.errors %}<div class="pr-field-error" role="alert">{{ form.ppra_number.errors.0 }}</div>{% endif %}
     <small class="pr-hint">
@@ -24,6 +25,3 @@
     </small>
   </div>
 </div>
-<style>
-  .pr-optional { font-weight: 400; color: var(--text-muted); }
-</style>

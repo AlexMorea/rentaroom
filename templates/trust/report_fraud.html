@@ -172,25 +172,27 @@
                 <div class="alert alert-error">{{ form.non_field_errors }}</div>
             {% endif %}
 
+            {% form_legend %}
+
             <div>
-                <label for="{{ form.category.id_for_label }}"><strong>{{ form.category.label }}</strong></label>
+                <label for="{{ form.category.id_for_label }}"><strong>{{ form.category.label }}</strong> {% mark form.category %}</label>
                 {{ form.category }}
                 {% if form.category.errors %}<p class="field-error">{{ form.category.errors|join:", " }}</p>{% endif %}
             </div>
 
             <div>
-                <label for="{{ form.listing_reference.id_for_label }}"><strong>{{ form.listing_reference.label }}</strong></label>
+                <label for="{{ form.listing_reference.id_for_label }}"><strong>{{ form.listing_reference.label }}</strong> {% mark form.listing_reference %}</label>
                 {{ form.listing_reference }}
             </div>
 
             <div>
-                <label for="{{ form.detail.id_for_label }}"><strong>{{ form.detail.label }}</strong></label>
+                <label for="{{ form.detail.id_for_label }}"><strong>{{ form.detail.label }}</strong> {% mark form.detail %}</label>
                 {{ form.detail }}
                 {% if form.detail.errors %}<p class="field-error">{{ form.detail.errors|join:", " }}</p>{% endif %}
             </div>
 
             <div>
-                <label for="{{ form.reporter_contact.id_for_label }}"><strong>{{ form.reporter_contact.label }}</strong></label>
+                <label for="{{ form.reporter_contact.id_for_label }}"><strong>{{ form.reporter_contact.label }}</strong> {% mark form.reporter_contact %}</label>
                 {{ form.reporter_contact }}
             </div>
 

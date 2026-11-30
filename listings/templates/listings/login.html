@@ -47,8 +47,9 @@
           {{ form.non_field_errors }}
 
           <div class="pr-field">
-            <label>Email</label>
+            <label for="loginEmail">Email {% mark required=True %}</label>
             <input
+              id="loginEmail"
               class="input"
               type="email"
               name="email"
@@ -58,7 +59,7 @@
           </div>
 
           <div class="pr-field">
-            <label>Password</label>
+            <label for="loginPassword">Password {% mark required=True %}</label>
             <div class="pr-pw-wrap">
               <input
                 id="loginPassword"

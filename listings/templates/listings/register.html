@@ -45,6 +45,7 @@
       <div class="pr-form-inner">
         <h2 class="pr-form-title">Create your account</h2>
         <p class="pr-form-sub">Takes less than a minute.</p>
+        {% form_legend %}
 
         <form method="post" class="pr-form" id="registerForm">
           {% csrf_token %}
@@ -71,17 +72,17 @@
           <!-- BASIC INFO -->
           <div class="pr-row">
             <div class="pr-field">
-              <label>First name</label>
+              <label for="{{ form.first_name.id_for_label }}">First name {% mark form.first_name %}</label>
               {{ form.first_name }}{% if form.first_name.errors %}<div class="pr-field-error" role="alert">{{ form.first_name.errors.0 }}</div>{% endif %}
             </div>
             <div class="pr-field">
-              <label>Last name</label>
+              <label for="{{ form.last_name.id_for_label }}">Last name {% mark form.last_name %}</label>
               {{ form.last_name }}{% if form.last_name.errors %}<div class="pr-field-error" role="alert">{{ form.last_name.errors.0 }}</div>{% endif %}
             </div>
           </div>
 
           <div class="pr-field">
-            <label>Email</label>
+            <label for="{{ form.email.id_for_label }}">Email {% mark form.email %}</label>
             {{ form.email }}{% if form.email.errors %}<div class="pr-field-error" role="alert">{{ form.email.errors.0 }}</div>{% endif %}
             <small class="pr-hint"
               >📧 We'll send a verification code here</small
@@ -98,7 +99,7 @@
           </small>
 
           <div class="pr-field">
-            <label>Phone Number</label>
+            <label for="{{ form.phone_number.id_for_label }}">Phone number {% mark form.phone_number %}</label>
             <div class="pr-phone-row">
               <div class="pr-phone-code">{{ form.country_code }}</div>
               <div class="pr-phone-number">{{ form.phone_number }}{% if form.phone_number.errors %}<div class="pr-field-error" role="alert">{{ form.phone_number.errors.0 }}</div>{% endif %}</div>
@@ -106,14 +107,14 @@
           </div>
 
           <div class="pr-field">
-            <label>WhatsApp Number (optional)</label>
+            <label for="{{ form.whatsapp_number.id_for_label }}">WhatsApp number {% mark form.whatsapp_number %}</label>
             {{ form.whatsapp_number }}{% if form.whatsapp_number.errors %}<div class="pr-field-error" role="alert">{{ form.whatsapp_number.errors.0 }}</div>{% endif %}
           </div>
 
           <!-- TENANT ONLY -->
           <div id="tenantFields">
             <div class="pr-field">
-              <label>Persona</label>
+              <label for="{{ form.persona.id_for_label }}">Persona {% mark required=True %}</label>
               {{ form.persona }}{% if form.persona.errors %}<div class="pr-field-error" role="alert">{{ form.persona.errors.0 }}</div>{% endif %}
             </div>
           </div>
@@ -124,23 +125,23 @@
           <!-- LANDLORD, AGENT AND AGENCY -->
           <div id="landlordFields" class="pr-hidden-fields">
             <div class="pr-field">
-              <label>Alternative number</label>
+              <label for="{{ form.alt_no.id_for_label }}">Alternative number {% mark form.alt_no %}</label>
               {{ form.alt_no }}{% if form.alt_no.errors %}<div class="pr-field-error" role="alert">{{ form.alt_no.errors.0 }}</div>{% endif %}
             </div>
             <div class="pr-field">
-              <label for="{{ form.home_address.id_for_label }}" data-text-agent="Business address" data-text-agency="Business address">Home address</label>
+              <label for="{{ form.home_address.id_for_label }}"><span data-text-agent="Business address" data-text-agency="Business address">Home address</span> {% mark required=True %}</label>
               {{ form.home_address }}{% if form.home_address.errors %}<div class="pr-field-error" role="alert">{{ form.home_address.errors.0 }}</div>{% endif %}
               <small class="pr-hint">Only used to verify you. Never shown publicly.</small>
             </div>
             <div class="pr-field">
-              <label>Postal code</label>
+              <label for="{{ form.postal_code.id_for_label }}">Postal code {% mark required=True %}</label>
               {{ form.postal_code }}{% if form.postal_code.errors %}<div class="pr-field-error" role="alert">{{ form.postal_code.errors.0 }}</div>{% endif %}
             </div>
           </div>
 
           <!-- PASSWORD -->
           <div class="pr-field">
-            <label>Password</label>
+            <label for="{{ form.password1.id_for_label }}">Password {% mark form.password1 %}</label>
             <div class="pr-pw-wrap">
               {{ form.password1 }}
               <button
@@ -188,7 +189,7 @@
           </div>
 
           <div class="pr-field">
-            <label>Repeat Password</label>
+            <label for="{{ form.password2.id_for_label }}">Repeat password {% mark form.password2 %}</label>
             <div class="pr-pw-wrap">
               {{ form.password2 }}
               <button
@@ -224,7 +225,7 @@
                   >Privacy Policy</a
                 >
                 and consent to the processing of my personal information under
-                POPIA.
+                POPIA.{% mark required=True %}
               </span>
             </label>
             {{ form.terms_accepted.errors }}

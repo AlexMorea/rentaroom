@@ -527,9 +527,22 @@ class UserUpdateForm(forms.ModelForm):
         model = User
         fields = ("first_name", "last_name")
         widgets: ClassVar[dict] = {
-            "first_name": forms.TextInput(attrs={"class": "input"}),
-            "last_name": forms.TextInput(attrs={"class": "input"}),
+            "first_name": forms.TextInput(attrs={"class": "input", "autocomplete": "given-name"}),
+            "last_name": forms.TextInput(attrs={"class": "input", "autocomplete": "family-name"}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Signup asks for both, and listings, messages and verification
+        # show them - so they can't be blanked here later.
+        self.fields["first_name"].required = True
+        self.fields["last_name"].required = True
+
+    def clean_first_name(self):
+        return " ".join((self.cleaned_data.get("first_name") or "").split())
+
+    def clean_last_name(self):
+        return " ".join((self.cleaned_data.get("last_name") or "").split())
 
     def clean_email(self):
         email = (self.cleaned_data.get("email") or "").strip().lower()

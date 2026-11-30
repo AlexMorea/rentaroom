@@ -42,52 +42,52 @@
         <div class="form-grid">
 
             <div>
-                <label>Full Name</label>
+                <label for="{{ form.full_name.id_for_label }}">Full Name {% mark form.full_name %}</label>
                 {{ form.full_name }}
             </div>
 
             <div>
-                <label>Email Address</label>
+                <label for="{{ form.email.id_for_label }}">Email Address {% mark form.email %}</label>
                 {{ form.email }}
             </div>
 
             <div>
-                <label>Phone Number</label>
+                <label for="{{ form.phone_number.id_for_label }}">Phone Number {% mark form.phone_number %}</label>
                 {{ form.phone_number }}
             </div>
 
             <div>
-                <label>Vehicle Type</label>
+                <label for="{{ form.vehicle_type.id_for_label }}">Vehicle Type {% mark form.vehicle_type %}</label>
                 {{ form.vehicle_type }}
             </div>
 
             <div>
-                <label>Vehicle Registration</label>
+                <label for="{{ form.vehicle_registration.id_for_label }}">Vehicle Registration {% mark form.vehicle_registration %}</label>
                 {{ form.vehicle_registration }}
             </div>
 
             <div>
-                <label>City</label>
+                <label for="{{ form.city.id_for_label }}">City {% mark form.city %}</label>
                 {{ form.city }}
             </div>
 
             <div>
-                <label>Province</label>
+                <label for="{{ form.province.id_for_label }}">Province {% mark form.province %}</label>
                 {{ form.province }}
             </div>
 
             <div class="form-full">
-                <label>Address</label>
+                <label for="{{ form.address.id_for_label }}">Address {% mark form.address %}</label>
                 {{ form.address }}
             </div>
 
             <div>
-                <label>Vehicle Image</label>
+                <label for="{{ form.vehicle_image.id_for_label }}">Vehicle Image {% mark form.vehicle_image %}</label>
                 {{ form.vehicle_image }}
             </div>
 
             <div>
-                <label>Driver Licence</label>
+                <label for="{{ form.licence_image.id_for_label }}">Driver Licence {% mark form.licence_image %}</label>
                 {{ form.licence_image }}
             </div>
 
