@@ -16,15 +16,21 @@ from utils.whatsapp import send_whatsapp_template
 def clear_room_list_cache(owner_id="*"):
     """Invalidate cached room-list pages after anything changes what
     they'd show - a room created/edited, or an account getting suspended
-    and its listings hidden. `owner_id` narrows the owner-scoped pattern;
-    left as "*" it clears every owner's cached view (used when the actor
-    isn't the room's own owner, e.g. a staff moderation action)."""
-    for pattern in (f"room_list:{owner_id}*", "room_list_ids:*"):
-        try:
-            cache.delete_pattern(pattern)
-        except (AttributeError, TypeError):
-            # delete_pattern not available on all cache backends
-            pass
+    and its listings hidden.
+
+    Bumps the version number every room-list cache key includes (see
+    listings.views.room_views.room_list_cache_keys), so all of them miss
+    at once. This replaced cache.delete_pattern(), which on Redis SCANs
+    the whole keyspace on every room edit and on the local-memory cache
+    didn't exist at all (so nothing was ever cleared). `owner_id` is kept
+    for callers; every viewer's pages are affected by a room change."""
+    import time
+
+    try:
+        cache.incr("room_list_version")
+    except ValueError:
+        # Not set yet (or evicted): any fresh timestamp is a new version.
+        cache.set("room_list_version", time.time_ns(), None)
 
 
 # A short list of common disposable/burner email providers used to spin

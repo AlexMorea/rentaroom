@@ -51,11 +51,35 @@
     setTimeout(function () { toast.remove(); }, 12000);
   }
 
+  // Self-scheduling poll with jitter and exponential backoff. A fixed
+  // setInterval kept every open tab hitting the server at full rate even
+  // while it was answering 429/5xx - during an incident that is a
+  // self-inflicted flood. Backs off up to 5 minutes, honours Retry-After.
+  const MAX_BACKOFF_MS = 300000;
+  let delay = POLL_MS;
+  let timer = null;
+
+  function schedule(ms) {
+    clearTimeout(timer);
+    const jitter = ms * (0.8 + Math.random() * 0.4);
+    timer = setTimeout(run, jitter);
+  }
+
+  async function run() {
+    const ok = await check();
+    delay = ok ? POLL_MS : Math.min(delay * 2, MAX_BACKOFF_MS);
+    schedule(delay);
+  }
+
   async function check() {
-    if (document.hidden) return;
+    if (document.hidden) return true;
     try {
       const res = await fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } });
-      if (!res.ok) return;
+      if (!res.ok) {
+        const retry = parseInt(res.headers.get("Retry-After") || "", 10);
+        if (retry > 0) delay = Math.min(retry * 1000, MAX_BACKOFF_MS) / 2;
+        return false;
+      }
       const data = await res.json();
       setBadges(data.count || 0);
       if (data.latest) {
@@ -70,14 +94,15 @@
           popup(data.latest);
         }
       }
+      return true;
     } catch (e) {
       /* offline for a moment */
+      return false;
     }
   }
 
-  check();
-  setInterval(check, POLL_MS);
+  run();
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) check();
+    if (!document.hidden && delay === POLL_MS) schedule(0);
   });
 })();

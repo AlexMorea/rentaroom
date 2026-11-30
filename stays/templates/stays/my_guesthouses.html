@@ -1,4 +1,4 @@
-{% extends "listings/base.html" %} {% load static %} {% load humanize %}
+{% extends "listings/base.html" %} {% load image_tags %} {% load static %} {% load humanize %}
 {% block title %}My Guest Houses | Rooms4You{% endblock %}
 {% block content %}
 
@@ -20,7 +20,7 @@
     <div class="mgh-row-media">
       {% with img=guesthouse.images.first %}
         {% if img %}
-          <img src="{{ img.image.url }}" alt="{{ guesthouse.name }}">
+          <img src="{{ img.image|cl_url:'thumb' }}" loading="lazy" alt="{{ guesthouse.name }}">
         {% else %}
           <div class="mgh-row-media-placeholder">🏡</div>
         {% endif %}

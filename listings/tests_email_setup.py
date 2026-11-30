@@ -2,9 +2,6 @@
 Email set-up: replies reach a person, and the Trust pages list only the
 addresses Rooms4You actually uses.
 """
-import json
-from unittest.mock import MagicMock, patch
-
 from django.core.mail import EmailMessage
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -13,13 +10,11 @@ from listings.email_backend import BrevoEmailBackend
 
 
 def sent_payload(message):
-    response = MagicMock(status=201)
-    response.read.return_value = b"{}"
-    response.__enter__.return_value = response
-    with patch.dict("os.environ", {"BREVO_API_KEY": "test-key"}), \
-            patch("listings.email_backend.urllib.request.urlopen", return_value=response) as urlopen:
-        BrevoEmailBackend().send_messages([message])
-    return json.loads(urlopen.call_args.args[0].data)
+    # The connector sends on a background thread; what it would send is
+    # built synchronously, so check that.
+    payload = BrevoEmailBackend._build_payload(message)
+    assert payload is not None
+    return payload
 
 
 @override_settings(DEFAULT_FROM_EMAIL="Rooms4You <no-reply@rooms4you.co.za>", DEFAULT_REPLY_TO_EMAIL="support@rooms4you.co.za")

@@ -1,5 +1,7 @@
 import logging
 import os
+from functools import lru_cache
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib import messages
@@ -13,6 +15,8 @@ from billing import pricing
 from placements.models import Placement
 
 from ..forms import ContactMessageForm
+from utils import ratelimit
+
 from ..models import Contact, Profile, Review, Room, RoomStat
 from .auth_views import _client_ip
 
@@ -22,6 +26,20 @@ CONTACT_RECIPIENT_EMAIL = settings.COMPANY_EMAIL
 # every POST from a network, so a script can't flood the inbox.
 CONTACT_MAX_ATTEMPTS = 5
 CONTACT_WINDOW_SECONDS = 3600
+
+# Site-wide counters on the home/services pages. They were four to five
+# COUNT(*) queries on every hit - full scans of the rooms, contacts,
+# reviews and profiles tables, on the page a viral link sends everyone
+# to. Nobody needs them to the second.
+SITE_STATS_CACHE_SECONDS = 300
+
+
+def _cached_counts(key, compute):
+    data = cache.get(key)
+    if data is None:
+        data = compute()
+        cache.set(key, data, SITE_STATS_CACHE_SECONDS)
+    return data
 
 logger = logging.getLogger(__name__)
 
@@ -33,18 +51,11 @@ def home(request):
 
     # redirect search to room list
     if request.GET.get("go") == "1":
-        params = []
-
-        if q:
-            params.append(f"q={q}")
-
-        if location:
-            params.append(f"location={location}")
-
-        if room_type:
-            params.append(f"type={room_type}")
-
-        querystring = "&".join(params)
+        # urlencode: raw values used to be pasted in, so "&" or "#" in a
+        # search broke it and a newline (%0A) crashed the redirect (500).
+        querystring = urlencode(
+            [(k, v) for k, v in (("q", q), ("location", location), ("type", room_type)) if v]
+        )
 
         return redirect(
             f"/rooms/?{querystring}"
@@ -52,13 +63,15 @@ def home(request):
             else "/rooms/"
         )
 
-    context = {
+    stats = _cached_counts("site_stats:home:v1", lambda: {
         "room_count": Room.objects.count(),
         "contact_count": Contact.objects.count(),
         "review_count": Review.objects.count(),
-        "landlord_count": Profile.objects.filter(
-            role="landlord"
-        ).count(),
+        "landlord_count": Profile.objects.filter(role="landlord").count(),
+    })
+
+    context = {
+        **stats,
 
         "values": {
             "q": q,
@@ -116,7 +129,7 @@ def safety(request):
 
 
 def services(request):
-    context = {
+    stats = _cached_counts("site_stats:services:v1", lambda: {
         "rooms_available": Room.objects.filter(is_available=True).count(),
         "total_rooms": Room.objects.count(),
         "contacts_made": RoomStat.objects.filter(stat_type__startswith="contact").count(),
@@ -125,6 +138,9 @@ def services(request):
         "move_ins": Placement.objects.filter(
             status__in=[Placement.STATUS_MOVED_IN, Placement.STATUS_SUCCESS_FEE_DUE, Placement.STATUS_PAID]
         ).count(),
+    })
+    context = {
+        **stats,
         "pro_from": pricing.PRO_BANDS[0].monthly_price,
         "boost_from": pricing.BOOST_OPTIONS[0].price,
     }
@@ -141,9 +157,8 @@ def contact(request):
 
     if request.method == "POST":
         contact_key = f"contact_attempts:{_client_ip(request)}"
-        attempts = cache.get(contact_key, 0)
 
-        if attempts >= CONTACT_MAX_ATTEMPTS:
+        if ratelimit.hit(contact_key, CONTACT_MAX_ATTEMPTS, CONTACT_WINDOW_SECONDS):
             messages.error(
                 request,
                 "Too many messages from this network. Please try again later, or email "
@@ -151,7 +166,6 @@ def contact(request):
             )
             return render(request, "listings/contact.html", {"form": ContactMessageForm(request.POST)})
 
-        cache.set(contact_key, attempts + 1, timeout=CONTACT_WINDOW_SECONDS)
         form = ContactMessageForm(request.POST)
 
         if form.is_valid():
@@ -205,10 +219,16 @@ def service_worker_view(request):
     /static/js/*, not the actual site pages. Serving it via a root-level
     view sidesteps needing a Service-Worker-Allowed header on WhiteNoise.
     """
+    return HttpResponse(_service_worker_source(), content_type="application/javascript")
+
+
+@lru_cache(maxsize=1)
+def _service_worker_source():
+    # Read once per process instead of from disk on every request; the
+    # file only changes with a deploy, which restarts the process.
     sw_path = os.path.join(settings.BASE_DIR, "static", "js", "service-worker.js")
     with open(sw_path, "r", encoding="utf-8") as f:
-        content = f.read()
-    return HttpResponse(content, content_type="application/javascript")
+        return f.read()
 
 
 def robots_txt(request):

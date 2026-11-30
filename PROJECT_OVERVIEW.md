@@ -280,15 +280,20 @@ and defensively in middleware).
 The middleware order in `settings.MIDDLEWARE` is load-bearing. A request passes
 through these in order:
 
+0. **HealthCheckMiddleware** — answers `GET /healthz` (Render's health check)
+   before host validation, redirects or sessions; `/healthz?db=1` also runs
+   `SELECT 1`.
 1. **SecurityMiddleware** — HSTS, SSL redirect (production only; skipped under
    `manage.py test`), nosniff, referrer policy.
 2. **WhiteNoiseMiddleware** — serves hashed static assets directly.
+2b. **GZipMiddleware** — compresses HTML/JSON (a room-list page is ~120 KB raw,
+   ~22 KB gzipped).
 3. **WWWRedirectMiddleware** — 301s any non-canonical host to
    `https://www.rooms4you.co.za`; no-ops for localhost, `testserver`, and
    `*.onrender.com`.
 4. Sessions → Common → CSRF → Authentication → Messages (session-backed storage).
-5. **MembershipMiddleware** — guarantees a `Profile` exists, and deactivates
-   landlords whose trial has expired.
+5. **MembershipMiddleware** — guarantees a `Profile` exists (one query, cached
+   on `request.user`), and lapses landlords whose Pro period has expired.
 6. Clickjacking (`X-Frame-Options: DENY`).
 7. **DisableCacheMiddleware** — sets `Cache-Control: public, max-age=60` on
    anonymous cookie-less GET/HEAD responses (matching the server-side cache TTL),
@@ -297,21 +302,36 @@ through these in order:
 ### Caching strategy
 
 The room list (`room_list` view) is the most-hit page — every first visit,
-social click and Google crawl. It caches *matching room IDs*, not rendered HTML,
-for 60 seconds, because the navbar carries a session-bound CSRF logout form and
-caching HTML would risk cross-session token bleed. The queryset is rebuilt from
-cached IDs so pagination still works normally. "Popular" room IDs and the
-distinct-locations list are cached separately (5 min / 1 hour). AJAX filter
-refreshes have their own 60s JSON-payload cache. Cache backend is Redis when
-`REDIS_URL` is set, otherwise per-process LocMem (so multi-worker deployments
-should run Redis for a shared cache).
+social click and Google crawl. It caches *matching room IDs* (the first 1,000 in
+display order, plus the total), not rendered HTML, for 60 seconds, because the
+navbar carries a session-bound CSRF logout form and caching HTML would risk
+cross-session token bleed. Each request paginates the cached ids in Python and
+loads only that page's 8 cards (`_room_cards`: 3 queries with owner profile,
+photos and ratings); pages past the cached ids are served by a live query. The
+cache key is built from the recognised filter params only (junk params can't
+bust it) and includes a version number that `clear_room_list_cache()` bumps
+whenever a room changes. "Popular" room IDs and the distinct-locations list are
+cached separately (5 min / 1 hour); search-suggestion counts per place (5 min);
+home/services counters (5 min). AJAX "Browse more" refreshes have their own 60s
+JSON-payload cache (shared by all anonymous visitors, per user otherwise). Cache
+backend is Redis when `REDIS_URL` is set (with short socket timeouts and
+fail-open), otherwise per-process LocMem (so multi-worker deployments should run
+Redis for a shared cache). See `docs/scaling_runbook.md`.
 
 ### Analytics writes
 
-`room_detail` increments a denormalised `Room.hits` counter with an `F()`
-expression, and writes a `RoomStat` "view" row off the request path — via a
-Celery task if a broker is configured, otherwise a daemon thread deferred to
-`transaction.on_commit` so it can't deadlock against an open test transaction.
+`room_detail` calls `listings.analytics.record_room_view`: at most once per
+visitor per room per 30 minutes (and never for crawlers or link-preview bots),
+it increments the denormalised `Room.hits` counter with an `F()` expression and
+writes a `RoomStat` "view" row, in one small transaction on the request's own
+connection. (The old daemon-thread-per-view opened a new database connection
+for every page view.)
+
+### Slow third-party calls
+
+Brevo email, Web Push and WhatsApp sends run on a small per-process thread pool
+after the transaction commits (`utils/background.py`), never inside the request.
+Under tests (`BACKGROUND_TASKS_ENABLED=False`) they run inline.
 
 ---
 
@@ -590,7 +610,7 @@ environment variables; `python-dotenv` loads a local `.env` in development.
 
 | Aspect | Detail |
 |--------|--------|
-| Server | gunicorn → `rentaroom.wsgi:application` |
+| Server | gunicorn → `rentaroom.wsgi:application`, configured by `gunicorn.conf.py` (gthread workers; see `docs/scaling_runbook.md`) |
 | Static | `collectstatic` → WhiteNoise compressed manifest storage (checked-in `staticfiles/`) |
 | DB     | Postgres via `DATABASE_URL` (SSL required, `conn_max_age=60`, health checks on); SQLite file when unset |
 | Hosts  | `rooms4you.co.za`, `www.rooms4you.co.za`, `*.onrender.com`, plus `ALLOWED_HOSTS` extras |

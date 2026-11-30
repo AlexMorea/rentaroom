@@ -4,7 +4,7 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from django.db.models import Q
+from django.db.models import Case, Count, F, Max, Q, When
 from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -44,6 +44,8 @@ def send_message(request, room_id):
 
 MAX_MESSAGE_LENGTH = 2000
 MESSAGES_PER_MINUTE = 5
+# Conversations listed in the inbox (newest first).
+INBOX_MAX_CONVERSATIONS = 200
 
 
 def _thread_parties(request, room_id, other_user_id):
@@ -258,8 +260,11 @@ def unread_summary(request):
     """Unread count and the newest unread message, for the badges and
     the 'new message' pop-up shown on every page."""
     unread = Message.objects.filter(recipient=request.user, is_read=False)
-    latest = unread.select_related("sender", "room").order_by("-created_at").first()
-    data = {"count": unread.count(), "latest": None}
+    count = unread.count()
+    # Polled every 30s by every signed-in tab: the common answer ("0") is
+    # one indexed count, no second query.
+    latest = unread.select_related("sender", "room").order_by("-created_at").first() if count else None
+    data = {"count": count, "latest": None}
     if latest:
         data["latest"] = {
             "id": latest.id,
@@ -330,33 +335,37 @@ def inbox(request):
     (room, other person), showing the latest message and an unread count -
     a normal "conversation list" rather than a flat message log.
     """
-    msgs = (
-        Message.objects.filter(Q(sender=request.user) | Q(recipient=request.user))
-        .select_related("room", "sender", "recipient")
-        .order_by("-created_at")
+    # Grouped in the database: one row per (room, other person) with the
+    # newest message id and unread count. This used to load EVERY message
+    # the user had ever sent or received into Python on every inbox view
+    # (a busy landlord's inbox grows without limit).
+    me = request.user.id
+    rows = list(
+        Message.objects.filter(Q(sender_id=me) | Q(recipient_id=me))
+        .annotate(other_id=Case(When(sender_id=me, then=F("recipient_id")), default=F("sender_id")))
+        .values("room_id", "other_id")
+        .annotate(
+            last_at=Max("created_at"),
+            last_id=Max("id"),
+            unread_count=Count("id", filter=Q(recipient_id=me, is_read=False)),
+        )
+        .order_by("-last_at", "-last_id")[:INBOX_MAX_CONVERSATIONS]
+    )
+    last_messages = Message.objects.select_related("room", "sender", "recipient").in_bulk(
+        [row["last_id"] for row in rows]
     )
 
-    conversations = {}
-    for m in msgs:
-        other = m.recipient if m.sender_id == request.user.id else m.sender
-        key = (m.room_id, other.id)
-
-        if key not in conversations:
-            conversations[key] = {
-                "room": m.room,
-                "other_user": other,
-                "last_message": m,
-                "unread_count": 0,
-            }
-
-        if m.recipient_id == request.user.id and not m.is_read:
-            conversations[key]["unread_count"] += 1
-
-    conversation_list = sorted(
-        conversations.values(),
-        key=lambda c: c["last_message"].created_at,
-        reverse=True,
-    )
+    conversation_list = []
+    for row in rows:
+        last = last_messages.get(row["last_id"])
+        if last is None:
+            continue
+        conversation_list.append({
+            "room": last.room,
+            "other_user": last.recipient if last.sender_id == me else last.sender,
+            "last_message": last,
+            "unread_count": row["unread_count"],
+        })
 
     return render(request, "listings/inbox.html", {
         "conversations": conversation_list,

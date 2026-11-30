@@ -40,6 +40,13 @@ class Room(models.Model):
             # Composite index to speed up queries that filter by availability
             # and order by materialized score + created_at (used for default ordering)
             models.Index(fields=["is_available", "score", "created_at"], name="room_avail_score_created_idx"),
+            # Browse filters: type and budget always come with is_available.
+            models.Index(fields=["is_available", "room_type"], name="room_avail_type_idx"),
+            models.Index(fields=["is_available", "price"], name="room_avail_price_idx"),
+            # A landlord's own rooms, newest first (dashboard, landlord pages).
+            models.Index(fields=["owner", "created_at"], name="room_owner_created_idx"),
+            # Text search (icontains on title/description/places) gets
+            # trigram GIN indexes on Postgres - see migration 0031.
         ]
         
     ROOM_TYPES: ClassVar[list[tuple[str, str]]] = [
@@ -104,8 +111,11 @@ class Room(models.Model):
 
     is_available = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
-    # denormalized hit counter (kept small and indexed for fast ordering)
-    hits = models.PositiveIntegerField(default=0, db_index=True)
+    # Denormalized view counter, bumped on (de-duplicated) room views.
+    # Deliberately NOT indexed: nothing filters or sorts on it alone, and
+    # an index here turned every view-counter UPDATE into a full row
+    # rewrite touching every index on the table (no HOT updates).
+    hits = models.PositiveIntegerField(default=0)
     # materialized composite score (optional performance optimization)
     score = models.PositiveIntegerField(default=0, db_index=True)
 
@@ -337,7 +347,9 @@ class Profile(models.Model):
 
     user = models.OneToOneField(User, on_delete=models.CASCADE)
 
-    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default="tenant")
+    # Indexed: landlords are a small slice of all profiles and are looked
+    # up on their own (counts, digests, response-time stats).
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default="tenant", db_index=True)
 
     pending_email = models.EmailField(blank=True, null=True)
     email_change_token = models.UUIDField(null=True, blank=True)
@@ -518,6 +530,8 @@ class Message(models.Model):
         indexes = (
             models.Index(fields=["recipient"]),
             models.Index(fields=["sender"]),
+            # The unread badge/poll on every signed-in page.
+            models.Index(fields=["recipient", "is_read"], name="msg_recipient_unread_idx"),
         )
 
     room = models.ForeignKey(
@@ -581,7 +595,19 @@ class RoomImage(models.Model):
         db_index=True
     )
 
-    image = CloudinaryField("image")
+    # Incoming transformation: Cloudinary stores at most 1600px on the
+    # long side (the largest size the site ever shows), so a 4000px phone
+    # original from a browser without the client-side resize
+    # (static/js/image-compress.js) doesn't sit in storage at full size.
+    # timeout: the upload is an HTTPS call made inside the request; without
+    # one, a hung connection to Cloudinary held a server thread forever
+    # (gunicorn's own timeout doesn't cut off a single request in a
+    # threaded worker).
+    image = CloudinaryField(
+        "image",
+        transformation=[{"width": 1600, "height": 1600, "crop": "limit", "quality": "auto:good"}],
+        timeout=45,
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
 

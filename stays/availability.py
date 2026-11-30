@@ -17,9 +17,10 @@ duplicate the conflict-checking query elsewhere.
 
 from datetime import timedelta
 
+from django.db import transaction
 from django.utils import timezone
 
-from .models import BlockedDate, Booking, BookingInvoice
+from .models import BlockedDate, Booking, BookingInvoice, GuestHouse
 
 
 def get_conflicting_bookings(guesthouse, check_in, check_out, exclude_booking_id=None):
@@ -92,6 +93,18 @@ def confirm_booking(booking):
 
     Returns (success: bool, error_message: str | None).
     """
+    with transaction.atomic():
+        # Lock the guest house row: confirmations for the same guest house
+        # now run one at a time. Without it, a host accepting two
+        # overlapping requests at once (double-click, two tabs) had both
+        # pass the availability check below - a real double booking.
+        GuestHouse.objects.select_for_update().filter(pk=booking.guesthouse_id).values_list("pk", flat=True).first()
+        # Re-read under the lock, in case it was decided meanwhile.
+        booking.refresh_from_db(fields=["status"])
+        return _confirm_locked(booking)
+
+
+def _confirm_locked(booking):
     if booking.status != Booking.STATUS_REQUESTED:
         return False, "This booking has already been accepted or declined."
 

@@ -1168,7 +1168,7 @@
       if (query.length < 2) { items = []; close(); return; }
       if (query === lastQuery && items.length) { render(); return; }
       lastQuery = query;
-      timer = setTimeout(function () { load(query); }, 160);
+      timer = setTimeout(function () { load(query); }, 250);
     });
 
     input.addEventListener("keydown", function (e) {

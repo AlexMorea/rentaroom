@@ -4,7 +4,7 @@ from django.db.models import Count, Q, Sum
 from django.utils import timezone
 
 from accounts.models import Membership
-from listings.models import Room
+from listings.models import Favorite, Room, RoomStat
 
 
 # Head start for brand-new listings (see below). 40 points is roughly ten
@@ -56,21 +56,24 @@ class Command(BaseCommand):
             )
         }
 
-        qs = (
-            Room.objects.all()
-            .annotate(
-                views_count=Count(
-                    "roomstat",
-                    filter=Q(roomstat__stat_type="view"),
-                    distinct=True,
-                ),
-                contacts_count=Count(
-                    "roomstat",
-                    filter=Q(roomstat__stat_type__startswith="contact"),
-                    distinct=True,
-                ),
-                favorites_count=Count("favorited_by", distinct=True),
+        # One GROUP BY per table. This used to be a single query joining
+        # rooms -> roomstats -> roomstats -> favourites with COUNT(DISTINCT):
+        # the join fans out to views x contacts x favourites rows per room,
+        # and RoomStat gains a row on every page view, so the hourly run
+        # (inside the web process) got slower with every visitor.
+        stat_counts = {
+            row["room_id"]: row
+            for row in RoomStat.objects.values("room_id").annotate(
+                views=Count("id", filter=Q(stat_type="view")),
+                contacts=Count("id", filter=Q(stat_type__startswith="contact")),
             )
+        }
+        favorite_counts = dict(
+            Favorite.objects.values("room_id").annotate(n=Count("id")).values_list("room_id", "n")
+        )
+
+        qs = Room.objects.only(
+            "id", "owner_id", "hits", "score", "created_at", "is_available", "last_confirmed_at"
         )
 
         pro_owner_ids = {
@@ -83,7 +86,11 @@ class Command(BaseCommand):
         processed = 0
         stale_count = 0
 
-        for room in qs.iterator():
+        for room in qs.iterator(chunk_size=2000):
+            stats = stat_counts.get(room.id, {})
+            room.views_count = stats.get("views", 0)
+            room.contacts_count = stats.get("contacts", 0)
+            room.favorites_count = favorite_counts.get(room.id, 0)
             review_row = review_stats.get(room.id, {})
             reviews_count = review_row.get("reviews_count") or 0
             reviews_rating_sum = review_row.get("reviews_rating_sum") or 0
@@ -134,12 +141,13 @@ class Command(BaseCommand):
             score = max(0, score)
 
             if room.score != score:
-                to_update.append((room.id, score))
+                room.score = score
+                to_update.append(room)
 
             if len(to_update) >= batch_size:
                 if force:
-                    for rid, sc in to_update:
-                        Room.objects.filter(pk=rid).update(score=sc)
+                    # One UPDATE per batch, not one per room.
+                    Room.objects.bulk_update(to_update, ["score"], batch_size=batch_size)
                     processed += len(to_update)
                     self.stdout.write(f"Applied {processed} updates so far...")
                 else:
@@ -148,8 +156,7 @@ class Command(BaseCommand):
 
         if to_update:
             if force:
-                for rid, sc in to_update:
-                    Room.objects.filter(pk=rid).update(score=sc)
+                Room.objects.bulk_update(to_update, ["score"], batch_size=batch_size)
                 processed += len(to_update)
                 self.stdout.write(f"Applied {processed} updates in total.")
             else:

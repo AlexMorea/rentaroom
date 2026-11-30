@@ -87,18 +87,60 @@
     seen.hidden = !(read && newestIsMine && newest && parseInt(newest.dataset.msgId, 10) === lastMineId);
   }
 
+  // Adaptive polling: every POLL_MS while the conversation is active,
+  // easing off to IDLE_POLL_MS when nothing new has arrived for a while,
+  // and backing off exponentially (up to 5 min, honouring Retry-After)
+  // when the server is struggling - instead of a fixed 6s from every
+  // open chat no matter what.
+  const IDLE_POLL_MS = 20000;
+  const MAX_BACKOFF_MS = 300000;
+  let delay = POLL_MS;
+  let quietPolls = 0;
+  let pollTimer = null;
+
+  function schedulePoll(ms) {
+    clearTimeout(pollTimer);
+    pollTimer = setTimeout(runPoll, ms * (0.85 + Math.random() * 0.3));
+  }
+
+  function wakePolling() {
+    quietPolls = 0;
+    delay = POLL_MS;
+    schedulePoll(POLL_MS);
+  }
+
+  async function runPoll() {
+    const result = await poll();
+    if (result === "error") {
+      delay = Math.min(Math.max(delay, POLL_MS) * 2, MAX_BACKOFF_MS);
+    } else if (result === "new") {
+      quietPolls = 0;
+      delay = POLL_MS;
+    } else {
+      quietPolls += 1;
+      delay = quietPolls >= 5 ? IDLE_POLL_MS : POLL_MS;
+    }
+    schedulePoll(delay);
+  }
+
   async function poll() {
-    if (document.hidden) return;
+    if (document.hidden) return "quiet";
     try {
       const res = await fetch(pollUrl + "?after=" + lastId(), { headers: { "X-Requested-With": "XMLHttpRequest" } });
-      if (!res.ok) return;
+      if (!res.ok) {
+        const retry = parseInt(res.headers.get("Retry-After") || "", 10);
+        if (retry > 0) delay = Math.min(retry * 1000, MAX_BACKOFF_MS) / 2;
+        return "error";
+      }
       const data = await res.json();
       const stick = nearBottom();
       (data.messages || []).forEach(addMessage);
       setSeen(data.last_mine_id, data.last_mine_read);
       if (stick && data.messages && data.messages.length) scrollToEnd();
+      return data.messages && data.messages.length ? "new" : "quiet";
     } catch (e) {
       /* offline for a moment - try again next tick */
+      return "error";
     }
   }
 
@@ -175,8 +217,12 @@
     });
   }
 
-  setInterval(poll, POLL_MS);
+  schedulePoll(POLL_MS);
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) poll();
+    if (!document.hidden) wakePolling();
+  });
+  // Typing or sending means the conversation is live again.
+  if (textarea) textarea.addEventListener("input", function () {
+    if (quietPolls >= 5) wakePolling();
   });
 })();

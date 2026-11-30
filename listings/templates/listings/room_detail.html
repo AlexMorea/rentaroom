@@ -1,4 +1,5 @@
 {% extends "listings/base.html" %}
+{% load image_tags %}
 {% load static %}
 {% load humanize %}
 {% load profile_extras %}
@@ -14,11 +15,11 @@
 {% block og_type %}product{% endblock %}
 {% block og_title %}{{ room.title }} - R{{ room.price|floatformat:0|intcomma }}/month{% endblock %}
 {% block og_description %}{{ room.location }} · {{ room.get_room_type_display }} · {{ room.description|striptags|truncatechars:120 }}{% endblock %}
-{% block og_image %}{% if room.images.first %}{{ room.images.first.image.url }}{% else %}https://www.rooms4you.co.za{% static 'images/logo-social.png' %}{% endif %}{% endblock %}
+{% block og_image %}{% if room.images.first %}{{ room.images.first.image|cl_url:'og' }}{% else %}https://www.rooms4you.co.za{% static 'images/logo-social.png' %}{% endif %}{% endblock %}
 
 {% block twitter_title %}{{ room.title }} - R{{ room.price|floatformat:0|intcomma }}/month{% endblock %}
 {% block twitter_description %}{{ room.location }} · {{ room.get_room_type_display }}{% endblock %}
-{% block twitter_image %}{% if room.images.first %}{{ room.images.first.image.url }}{% else %}https://www.rooms4you.co.za{% static 'images/logo-social.png' %}{% endif %}{% endblock %}
+{% block twitter_image %}{% if room.images.first %}{{ room.images.first.image|cl_url:'og' }}{% else %}https://www.rooms4you.co.za{% static 'images/logo-social.png' %}{% endif %}{% endblock %}
 
 {% block structured_data %}
 <script type="application/ld+json">{{ product_ld_json }}</script>
@@ -44,7 +45,7 @@
 
             {% for img in room.images.all|slice:":10" %}
               <img
-                src="{{ img.image.url|add:'?f_auto,q_auto,w=1200,c_fill' }}"
+                src="{{ img.image|cl_url:'detail' }}" srcset="{{ img.image|cl_srcset:'detail' }}" sizes="(max-width: 900px) 100vw, 900px"
                 alt="{{ room.title }}"
                 loading="lazy"
                 class="rd-img"
@@ -333,11 +334,11 @@
 
             <div class="rating-box rd-rating-box">
               <div class="rating-score rd-rating-score">
-                ⭐ {{ room.avg_rating|default:"0.0"|floatformat:1 }}
+                ⭐ {{ room_avg_rating|default:"0.0"|floatformat:1 }}
               </div>
 
               <div class="rating-meta rd-rating-meta">
-                {{ room.review_count|default:"0" }} reviews
+                {{ room_review_count|default:"0" }} reviews
               </div>
             </div>
           </div>
