@@ -1,311 +1,248 @@
-{% load static %}
+{% load static support_tags %}
+{% comment %}
+  Site footer. Desktop: brand panel + four link columns, a trust strip,
+  popular areas and a legal bar. Phone: the same content in a compact
+  two-column grid, with room at the bottom so the floating Help button
+  never covers the legal text. Uses its own "ft-" classes; the old
+  .site-footer styles in base.css don't apply.
+{% endcomment %}
+<footer class="ft" role="contentinfo">
+  <div class="ft-inner">
 
-<footer class="site-footer">
+    <div class="ft-top">
+      <div class="ft-brand">
+        <a href="{% url 'home' %}" class="ft-logo-link" aria-label="Rooms4You home">
+          <img src="{% static 'images/logo-reversed.png' %}" alt="Rooms4You" class="ft-logo" width="150" height="58" loading="lazy">
+        </a>
+        <p class="ft-tagline">Connecting spaces to faces.</p>
+        <p class="ft-about">
+          South Africa's trusted way to find a room, or find your next tenant: verified landlords,
+          real listings and no middleman.
+        </p>
 
-  <!-- Brand -->
+        <ul class="ft-contact">
+          <li><i class="fa-regular fa-envelope" aria-hidden="true"></i> <a href="mailto:{{ COMPANY.support_email }}">{{ COMPANY.support_email }}</a></li>
+          <li><i class="fa-regular fa-paper-plane" aria-hidden="true"></i> <a href="mailto:{{ COMPANY.email }}">{{ COMPANY.email }}</a></li>
+          <li><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <a href="{% support_whatsapp_url %}" target="_blank" rel="noopener noreferrer">WhatsApp support</a></li>
+          {% if COMPANY.phone %}<li><i class="fa-solid fa-phone" aria-hidden="true"></i> <a href="tel:{{ COMPANY.phone|cut:' ' }}">{{ COMPANY.phone }}</a></li>{% endif %}
+        </ul>
 
-  <div style="margin-bottom:18px;text-align:center;">
+        <div class="ft-social">
+          <a href="https://instagram.com/rooms4youza" target="_blank" rel="noopener noreferrer" aria-label="Rooms4You on Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+          <a href="https://facebook.com/rooms4youza" target="_blank" rel="noopener noreferrer" aria-label="Rooms4You on Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+          <a href="https://x.com/rooms4youza" target="_blank" rel="noopener noreferrer" aria-label="Rooms4You on X"><i class="fab fa-x-twitter" aria-hidden="true"></i></a>
+          <a href="https://tiktok.com/@rooms4youza" target="_blank" rel="noopener noreferrer" aria-label="Rooms4You on TikTok"><i class="fab fa-tiktok" aria-hidden="true"></i></a>
+        </div>
 
-<a href="{% url 'home' %}">
-  <img
-    src="{% static 'images/logo-reversed.png' %}"
-    alt="Rooms4You"
-    style="
-      height:56px;
-      width:auto;
-      margin-bottom:12px;
-    "
-  >
-</a>
+        <div class="ft-apps">
+          <span class="ft-app"><i class="fab fa-google-play" aria-hidden="true"></i> Android app <em>soon</em></span>
+          <span class="ft-app"><i class="fab fa-apple" aria-hidden="true"></i> iPhone app <em>soon</em></span>
+        </div>
+      </div>
 
-<p
-  style="
-    margin:0;
-    font-weight:800;
-    font-size:17px;
-    color:#1FA6F0;
-    letter-spacing:.5px;
-  "
->
-  Connecting Spaces To Faces.
-</p>
-
-<p style="margin-top:8px;opacity:.85;">
-  Rooms4You helps South Africans discover rooms,
-  connect with verified landlords, and rent with confidence.
-</p>
-
-  </div>
-
-  <!-- Footer Columns -->
-
-  <div class="footer-columns">
-
-    <div class="footer-col">
-      <h4>Company</h4>
-      <a href="{% url 'about' %}">About</a>
-      <a href="{% url 'about' %}#mission">Mission</a>
-      <a href="{% url 'about' %}">Vision</a>
-      <span class="footer-soon">Careers (Coming Soon)</span>
+      <nav class="ft-links" aria-label="Footer">
+        <div class="ft-col">
+          <h2 class="ft-h">Explore</h2>
+          <ul>
+            <li><a href="{% url 'room_list' %}">Browse rooms</a></li>
+            <li><a href="{% url 'stays:guesthouse_list' %}">Guest houses &amp; BnBs</a></li>
+            <li><a href="{% url 'register' %}?role=landlord">List your property</a></li>
+            <li><a href="{% url 'login' %}">Bakkie4You</a></li>
+            <li><a href="{% url 'login' %}">Guardian4You</a></li>
+          </ul>
+        </div>
+        <div class="ft-col">
+          <h2 class="ft-h">Company</h2>
+          <ul>
+            <li><a href="{% url 'about' %}">About us</a></li>
+            <li><a href="{% url 'about' %}#mission">Our mission</a></li>
+            <li><a href="{% url 'contact' %}">Contact us</a></li>
+            <li><span class="ft-soon">Careers <em>soon</em></span></li>
+          </ul>
+        </div>
+        <div class="ft-col">
+          <h2 class="ft-h">Help &amp; safety</h2>
+          <ul>
+            <li><a href="{% url 'support' %}">Help Centre</a></li>
+            <li><a href="{% url 'trust:stay_safe' %}">Safety Centre</a></li>
+            <li><a href="{% url 'trust:home' %}">Trust Centre</a></li>
+            <li><a href="{% url 'trust:report_fraud' %}">Report a listing</a></li>
+          </ul>
+        </div>
+        <div class="ft-col">
+          <h2 class="ft-h">Legal</h2>
+          <ul>
+            <li><a href="{% url 'terms' %}">Terms of Service</a></li>
+            <li><a href="{% url 'privacy' %}">Privacy Policy</a></li>
+            <li><a href="{% url 'pricing_refunds' %}">Pricing &amp; Refunds</a></li>
+            <li><a href="{% url 'privacy' %}#cookies">Cookies</a></li>
+          </ul>
+        </div>
+      </nav>
     </div>
 
-    <div class="footer-col">
-      <h4>Platform</h4>
-      <a href="{% url 'room_list' %}">Browse Rooms</a>
-      <a href="{% url 'stays:guesthouse_list' %}">Browse Guest Houses</a>
-      <a href="{% url 'register' %}?role=landlord">List Property</a>
-      <a href="{% url 'login' %}">Bakkie4You</a>
-      <a href="{% url 'login' %}">Guardian4You</a>
+    <ul class="ft-trust">
+      <li>
+        <span class="ft-trust-icon" aria-hidden="true">🛡</span>
+        <span><strong>Every report investigated.</strong> Our team reviews suspicious listings and checks landlords.</span>
+      </li>
+      <li>
+        <span class="ft-trust-icon" aria-hidden="true">🔒</span>
+        <span><strong>Secure payments by PayFast.</strong> We never see or store your card details.</span>
+      </li>
+      <li>
+        <span class="ft-trust-icon" aria-hidden="true">✋</span>
+        <span><strong>We never take deposits.</strong> Pay your landlord directly, and only after a viewing.</span>
+      </li>
+    </ul>
+
+    <div class="ft-areas">
+      <span class="ft-areas-label">Popular areas</span>
+      {% url 'room_list' as rooms_url %}
+      <a href="{{ rooms_url }}?q=Pretoria">Pretoria</a>
+      <a href="{{ rooms_url }}?q=Mamelodi">Mamelodi</a>
+      <a href="{{ rooms_url }}?q=Soshanguve">Soshanguve</a>
+      <a href="{{ rooms_url }}?q=Mabopane">Mabopane</a>
+      <a href="{{ rooms_url }}?q=Ga-Rankuwa">Ga-Rankuwa</a>
+      <a href="{{ rooms_url }}?q=Hammanskraal">Hammanskraal</a>
+      <a href="{{ rooms_url }}?q=Atteridgeville">Atteridgeville</a>
+      <a href="{{ rooms_url }}?q=Midrand">Midrand</a>
     </div>
 
-    <div class="footer-col">
-      <h4>Legal</h4>
-      <a href="{% url 'privacy' %}">Privacy Policy</a>
-      <a href="{% url 'terms' %}">Terms of Service</a>
-      <a href="{% url 'pricing_refunds' %}">Pricing &amp; Refunds</a>
-      <a href="{% url 'privacy' %}#cookies">Cookies</a>
-      <a href="{% url 'trust:home' %}">Community Guidelines</a>
-    </div>
-
-    <div class="footer-col">
-      <h4>Support</h4>
-      <a href="{% url 'contact' %}">Contact Us</a>
-      <a href="{% url 'support' %}">Help Centre</a>
-      <a href="{% url 'trust:report_fraud' %}">Report a Listing</a>
-      <a href="{% url 'trust:stay_safe' %}">Safety Centre</a>
-    </div>
-
-    <div class="footer-col">
-      <h4>Contact</h4>
-      <a href="mailto:hello@rooms4you.co.za">hello@rooms4you.co.za</a>
-      <a href="mailto:support@rooms4you.co.za">support@rooms4you.co.za</a>
-      {% if COMPANY.phone %}<a href="tel:{{ COMPANY.phone|cut:' ' }}">{{ COMPANY.phone }}</a>{% endif %}
-      <a href="https://rooms4you.co.za">rooms4you.co.za</a>
+    <div class="ft-bottom">
+      <div class="ft-legal">
+        <p>
+          &copy; {% now "Y" %} Rooms4You&trade;. Owned and operated by <strong>{{ COMPANY.legal_name }}</strong>{% if COMPANY.reg_number %} · Reg. no. {{ COMPANY.reg_number }}{% endif %}{% if COMPANY.vat_number %} · VAT no. {{ COMPANY.vat_number }}{% endif %}.
+        </p>
+        {% if COMPANY.address %}<p>{{ COMPANY.address }}</p>{% endif %}
+        <p>Founded by Alex Thabiso "MathMetiX" Morea.</p>
+      </div>
+      <div class="ft-badges">
+        <span>🇿🇦 Proudly South African</span>
+        <span class="ft-beta">Public beta · v1.0</span>
+      </div>
     </div>
 
   </div>
-
-  <hr class="footer-divider">
-
-  <!-- Social -->
-
-  <div
-    style="
-      display:flex;
-      justify-content:center;
-      gap:18px;
-      margin:22px 0;
-    "
-  >
-    <a href="https://instagram.com/rooms4youza" target="_blank" rel="noopener noreferrer" aria-label="Instagram" style="color:inherit;font-size:22px;">
-      <i class="fab fa-instagram"></i>
-    </a>
-
-<a href="https://facebook.com/rooms4youza" target="_blank" rel="noopener noreferrer" aria-label="Facebook" style="color:inherit;font-size:22px;">
-  <i class="fab fa-facebook"></i>
-</a>
-
-<a href="https://x.com/rooms4youza" target="_blank" rel="noopener noreferrer" aria-label="X" style="color:inherit;font-size:22px;">
-  <i class="fab fa-x-twitter"></i>
-</a>
-
-<a href="https://tiktok.com/@rooms4youza" target="_blank" rel="noopener noreferrer" aria-label="TikTok" style="color:inherit;font-size:22px;">
-  <i class="fab fa-tiktok"></i>
-</a>
-
-  </div>
-
-  <!-- Trust Statement -->
-
-  <!-- Mobile Apps -->
-
-  <div
-  style="
-  display:flex;
-  justify-content:center;
-  gap:16px;
-  flex-wrap:wrap;
-  margin:28px 0;
-  ">
-
-  <div
-  style="
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:14px 20px;
-  border:1px solid rgba(255,255,255,.18);
-  border-radius:12px;
-  min-width:220px;
-  ">
-
-  <i class="fab fa-google-play" style="font-size:30px;color:#34a853;"></i>
-
-  <div>
-
-  <strong>Google Play</strong>
-
-  <br>
-
-  <small style="opacity:.8;">Coming Soon</small>
-
-  </div>
-
-  </div>
-
-  <div
-  style="
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:14px 20px;
-  border:1px solid rgba(255,255,255,.18);
-  border-radius:12px;
-  min-width:220px;
-  ">
-
-  <i class="fab fa-apple" style="font-size:32px;"></i>
-
-  <div>
-
-  <strong>Apple App Store</strong>
-
-  <br>
-
-  <small style="opacity:.8;">Coming Soon</small>
-
-  </div>
-
-  </div>
-
-  </div>
-
-  <!-- Trust Promise -->
-
-  <div
-  style="
-  max-width:760px;
-  margin:24px auto;
-  padding:18px;
-  background:rgba(255,255,255,.05);
-  border-radius:14px;
-  border:1px solid rgba(255,255,255,.08);
-  ">
-
-  <h4 style="margin-top:0;">
-
-  🛡 Our Trust Promise
-
-  </h4>
-
-  <p style="margin-bottom:0;">
-
-  Rooms4You actively investigates fraud reports,
-  reviews suspicious listings,
-  verifies landlords where possible,
-  and continuously improves platform safety.
-
-  <strong>
-
-  We never ask tenants to send rental deposits directly to Rooms4You.
-
-  </strong>
-
-  </p>
-
-  </div>
-
-
-
-  <!-- Coverage -->
-
-  <p style="opacity:.8;">
-    Serving Pretoria, Mamelodi, Soshanguve, Mabopane,
-    Ga-Rankuwa, Hammanskraal, Atteridgeville,
-    and communities across South Africa.
-  </p>
-
-  <!-- Mission -->
-
-  <div
-  style="
-  max-width:760px;
-  margin:24px auto;
-  padding:18px;
-  background:rgba(255,255,255,.05);
-  border-radius:14px;
-  ">
-
-  <h4 style="margin-top:0;">
-
-  ❤️ Our Mission
-
-  </h4>
-
-  <p style="margin-bottom:0;">
-
-  We're building South Africa's most trusted rental marketplace by combining technology,
-  transparency,
-  and community.
-
-  Every verified landlord,
-  every honest tenant,
-  and every reported scam helps create a safer renting experience.
-
-  </p>
-
-  </div>
-
-  <!-- Company -->
-
-  <div style="margin-top:24px;">
-
-  <p style="opacity:.9;">
-
-  Owned and operated by
-
-  <strong>{{ COMPANY.legal_name }}</strong>{% if COMPANY.reg_number %} · Reg. no. {{ COMPANY.reg_number }}{% endif %}{% if COMPANY.vat_number %} · VAT no. {{ COMPANY.vat_number }}{% endif %}
-
-  </p>
-
-  {% if COMPANY.address %}
-  <p style="opacity:.8;">{{ COMPANY.address }}</p>
-  {% endif %}
-
-  <p style="opacity:.8;">
-
-  🔒 Secure payments by PayFast. We never see or store your card details.
-
-  </p>
-
-  <p style="opacity:.9;">
-
-  Founded by
-
-  <strong>Alex Thabiso "MathMetiX" Morea</strong>
-
-  </p>
-
-  <p style="opacity:.8;">
-
-  🇿🇦 Proudly built with ❤️ in South Africa.
-
-  </p>
-
-  </div>
-
-  <!-- Copyright -->
-
-  <p>
-    © {% now "Y" %} Rooms4You™. All rights reserved.
-  </p>
-
-  <!-- Beta Badge -->
-
-  <span class="beta-badge">
-    Public Beta • Version 1.0 • 2026
-  </span>
-
 </footer>
+
+<style>
+  .ft {
+    margin-top: 72px;
+    padding: 0;
+    background: #061a33;
+    background-image: linear-gradient(180deg, #072247 0%, #04142a 100%);
+    color: #c3cfdf;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    text-align: left;
+    border-top: 3px solid #0B6FBF;
+  }
+  .ft a { color: #c3cfdf; text-decoration: none; }
+  .ft a:hover, .ft a:focus-visible { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
+  .ft ul { list-style: none; margin: 0; padding: 0; }
+  .ft p { margin: 0; }
+  /* Bottom space so the floating Help button never covers the legal bar. */
+  .ft-inner { max-width: 1160px; margin: 0 auto; padding: 56px 24px 96px; }
+
+  .ft-top {
+    display: grid;
+    grid-template-columns: minmax(260px, 1.15fr) 3fr;
+    gap: 48px;
+    padding-bottom: 36px;
+  }
+  /* The light logo file has its own brand-blue background: shown as a badge. */
+  .ft-logo { display: block; height: 52px; width: auto; border-radius: 12px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
+  .ft-tagline { margin-top: 12px !important; color: #4cb8f5; font-weight: 800; letter-spacing: 0.02em; }
+  .ft-about { margin-top: 8px !important; max-width: 340px; }
+  .ft-contact { margin-top: 18px !important; display: grid; gap: 8px; }
+  .ft-contact li { display: flex; align-items: center; gap: 10px; }
+  .ft-contact i { width: 18px; text-align: center; color: #7fa3c9; }
+  .ft-contact .fa-whatsapp { color: #25d366; }
+
+  .ft-social { display: flex; gap: 10px; margin-top: 20px; }
+  .ft-social a {
+    display: grid; place-items: center;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 1rem;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .ft-social a:hover { background: #0B6FBF; border-color: #0B6FBF; color: #fff; text-decoration: none; }
+
+  .ft-apps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .ft-app, .ft-beta {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 0.78rem;
+    color: #aebcd0;
+  }
+  .ft-app em, .ft-soon em { font-style: normal; color: #f7a440; font-weight: 600; }
+
+  .ft-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+  .ft-h {
+    margin: 0 0 14px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+  .ft-col li + li { margin-top: 10px; }
+  .ft-soon { color: #8394ab; }
+
+  .ft-trust {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    padding: 22px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  .ft-trust li {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 0.86rem;
+  }
+  .ft-trust strong { color: #ffffff; }
+  .ft-trust-icon { font-size: 1.15rem; line-height: 1.3; }
+
+  .ft-areas {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+    padding: 18px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    font-size: 0.85rem;
+  }
+  .ft-areas-label { color: #ffffff; font-weight: 700; margin-right: 4px; }
+
+  .ft-bottom {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 18px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    font-size: 0.8rem;
+    color: #8fa1b8;
+  }
+  .ft-legal p + p { margin-top: 4px; }
+  .ft-legal strong { color: #c3cfdf; font-weight: 600; }
+  .ft-badges { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: flex-end; flex-shrink: 0; }
+
+  @media (max-width: 960px) {
+    .ft-top { grid-template-columns: 1fr; gap: 32px; }
+    .ft-about { max-width: none; }
+  }
+  @media (max-width: 720px) {
+    .ft-inner { padding: 40px 18px 96px; }
+    .ft-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 18px; }
+    .ft-trust { grid-template-columns: 1fr; gap: 10px; }
+    .ft-bottom { flex-direction: column; }
+    .ft-badges { justify-content: flex-start; }
+  }
+</style>
 
 {% include "listings/partials/_support_help.html" %}
