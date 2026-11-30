@@ -10,6 +10,7 @@
 
   <nav class="legal-toc" aria-label="On this page">
     <span class="legal-toc-label">On this page</span>
+    <a href="#money">How we make money</a>
     <a href="#free">Free for everyone</a>
     <a href="#pro">Pro membership</a>
     <a href="#boosts">Boosts</a>
@@ -20,14 +21,38 @@
     <a href="#contact">Billing questions</a>
   </nav>
 
+  <section id="money" class="form-card legal-section pr-money">
+    <h2>How Rooms4You makes money</h2>
+    <p class="pr-money-lead">
+      <strong>Right now, Rooms4You charges nothing.</strong> Tenants never pay, listing is free forever,
+      and there's no commission and no move-in fee.
+    </p>
+    <p>We earn only from two optional extras that landlords and agents can choose to buy:</p>
+    <ol class="pr-money-list">
+      <li>
+        <strong>Boosts</strong>, from R{{ boost_from|intcomma }} once-off: a listing shows near the top of matching searches, labelled "Featured".
+        {% if BOOSTS_ENABLED %}Available now.{% else %}Not on sale yet: Boosts open when the app opens to tenants on 4 January 2027.{% endif %}
+      </li>
+      <li>
+        <strong>Pro membership</strong>, from R{{ pro_from|intcomma }} a month. Everyone who signs up by
+        {{ founding_signup_deadline|date:"j F Y" }} is a Founding Landlord or partner and gets Pro free until
+        {{ founding_free_until|date:"j F Y" }}. Founding members aren't charged for Pro before then, and Pro is always optional.
+      </li>
+    </ol>
+    <p>
+      That's all. We never collect rent or deposits, we don't take a cut when a tenant moves in, and guest house
+      hosts list and take bookings free. Bakkie4You and Guardian4You are on hold, so there's nothing to pay for them.
+    </p>
+  </section>
+
   <section id="free" class="form-card legal-section">
     <h2>1. Free for everyone</h2>
     <ul>
       <li><strong>Tenants never pay</strong> to search, view listings or contact a landlord on Rooms4You.</li>
       <li><strong>Landlords list for free</strong>, with no limit on the number of rooms.</li>
-      <li>We do <strong>not</strong> charge a success fee, placement fee or commission on rent, and we never collect rent or deposits.</li>
+      <li>We don't charge commission or a move-in fee, and we never collect rent or deposits.</li>
     </ul>
-    <p>The paid services below are optional extras for verified landlords who want to fill rooms faster. Only landlords who have passed our free verification can buy them, so scammers can't pay to be seen.</p>
+    <p>The paid services below are optional extras for verified landlords and agents who want more people to see their listings. Only accounts that have passed our free verification can buy them, so scammers can't pay to be seen.</p>
   </section>
 
   <section id="pro" class="form-card legal-section">
@@ -136,4 +161,10 @@
     <p class="legal-links">See also our <a href="{% url 'terms' %}">Terms of Service</a> and <a href="{% url 'privacy' %}">Privacy Policy</a>.</p>
   </section>
 </div>
+<style>
+  .pr-money { border: 2px solid var(--link); }
+  .pr-money-lead { font-size: 1.05rem; }
+  .pr-money-list { padding-left: 20px; line-height: 1.7; }
+  .pr-money-list li { margin-bottom: 8px; }
+</style>
 {% endblock %}

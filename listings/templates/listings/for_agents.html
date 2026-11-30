@@ -8,31 +8,41 @@
 
   <!-- HERO -->
   <section class="ag-hero">
-    <p class="ag-kicker">For letting agents &amp; agencies</p>
-    <h1 class="ag-title">List your rentals on Rooms4You, free</h1>
-    <p class="ag-lead">
-      Rooms4You is a South African room and rental app. Tenants search for a place, then contact you
-      directly by call, WhatsApp or in-app message. We're not an agency, and we don't come between you
-      and your tenants.
-    </p>
+    <span class="ag-glow ag-glow-a" aria-hidden="true"></span>
+    <span class="ag-glow ag-glow-b" aria-hidden="true"></span>
 
-    <div class="ag-cta-row">
-      {% if not user.is_authenticated %}
-        <a class="btn-primary ag-btn" href="{% url 'register' %}?role=agency">Create an agency account</a>
-        <a class="btn-secondary ag-btn" href="{% url 'register' %}?role=agent">I'm an individual agent</a>
-      {% elif viewer_role == "tenant" %}
-        <a class="btn-primary ag-btn" href="{% url 'become_landlord' %}?as=agency">Switch to an agency account</a>
-        <a class="btn-secondary ag-btn" href="{% url 'become_landlord' %}?as=agent">Switch to an agent account</a>
-      {% elif viewer_role == "landlord" %}
-        <a class="btn-primary ag-btn" href="{% url 'create_room' %}">Post a listing</a>
-        {% if not viewer_profile.is_agent_or_agency %}
-          <a class="btn-secondary ag-btn" href="{% url 'edit_profile' %}">Change my account to agent or agency</a>
+    <div class="ag-hero-inner">
+      <p class="ag-kicker"><span aria-hidden="true">🏢</span> For letting agents &amp; agencies</p>
+      <h1 class="ag-title">List your rentals on Rooms4You, <span class="ag-title-accent">free</span></h1>
+      <p class="ag-lead">
+        Tenants search for a room, then contact you directly by call, WhatsApp or in-app message.
+        We're a listing platform, not an agency, so we never come between you and your tenants.
+      </p>
+
+      <ul class="ag-hero-points" aria-label="At a glance">
+        <li><span aria-hidden="true">✓</span> Free forever</li>
+        <li><span aria-hidden="true">✓</span> No commission</li>
+        <li><span aria-hidden="true">✓</span> Your agency's name on every listing</li>
+      </ul>
+
+      <div class="ag-cta-row">
+        {% if not user.is_authenticated %}
+          <a class="ag-btn ag-btn-light" href="{% url 'register' %}?role=agency">Create an agency account</a>
+          <a class="ag-btn ag-btn-ghost" href="{% url 'register' %}?role=agent">I'm an individual agent</a>
+        {% elif viewer_role == "tenant" %}
+          <a class="ag-btn ag-btn-light" href="{% url 'become_landlord' %}?as=agency">Switch to an agency account</a>
+          <a class="ag-btn ag-btn-ghost" href="{% url 'become_landlord' %}?as=agent">Switch to an agent account</a>
+        {% elif viewer_role == "landlord" %}
+          <a class="ag-btn ag-btn-light" href="{% url 'create_room' %}">Post a listing</a>
+          {% if not viewer_profile.is_agent_or_agency %}
+            <a class="ag-btn ag-btn-ghost" href="{% url 'edit_profile' %}">Change my account to agent or agency</a>
+          {% endif %}
         {% endif %}
+      </div>
+      {% if not user.is_authenticated %}
+        <p class="ag-signin">Already have an account? <a href="{% url 'login' %}?next={% url 'for_agents' %}">Log in</a></p>
       {% endif %}
     </div>
-    {% if not user.is_authenticated %}
-      <p class="ag-signin">Already have an account? <a href="{% url 'login' %}?next={% url 'for_agents' %}">Log in</a></p>
-    {% endif %}
   </section>
 
   <!-- PRICING -->
@@ -46,7 +56,10 @@
       {% endif %}
       <li><span class="ag-tick" aria-hidden="true">✓</span> <span><strong>Tenants never pay</strong></span></li>
     </ul>
-    <p class="ag-note">Pro tools and Boosts are optional. <a href="{% url 'pricing_refunds' %}">See pricing</a>.</p>
+    <p class="ag-note">
+      We make money only from optional <strong>Boosts</strong> and <strong>Pro</strong>,
+      never from your rent or your tenants. <a href="{% url 'pricing_refunds' %}#money">See pricing</a>.
+    </p>
   </section>
 
   <!-- WHO -->
@@ -142,25 +155,79 @@
 
 <style>
   .ag-wrap { max-width: 880px; margin: 0 auto; padding: 8px 16px 48px; }
-  .ag-hero { padding: 28px 0 8px; text-align: center; }
+  .ag-hero {
+    position: relative;
+    overflow: hidden;
+    margin-top: 12px;
+    padding: 40px 32px 34px;
+    border-radius: 24px;
+    background: linear-gradient(150deg, #002A5C 0%, #064C8D 40%, #0B6FBF 75%, #1FA6F0 100%);
+    color: #fff;
+    text-align: center;
+    box-shadow: 0 24px 50px rgba(0, 42, 92, 0.28);
+  }
+  .ag-glow { position: absolute; border-radius: 50%; pointer-events: none; }
+  .ag-glow-a { top: -120px; left: -90px; width: 320px; height: 320px; background: radial-gradient(circle, rgba(31, 166, 240, 0.5), transparent 70%); }
+  .ag-glow-b { bottom: -110px; right: -80px; width: 300px; height: 300px; background: radial-gradient(circle, rgba(255, 128, 0, 0.38), transparent 70%); }
+  .ag-hero-inner { position: relative; max-width: 760px; margin: 0 auto; }
   .ag-kicker {
-    display: inline-block;
-    margin: 0 0 10px;
-    padding: 4px 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 14px;
+    padding: 6px 14px;
     border-radius: 999px;
-    background: var(--card-sunken);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    font-size: 0.8rem;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    font-size: 0.82rem;
     font-weight: 700;
     letter-spacing: 0.02em;
   }
-  .ag-title { margin: 0 0 12px; font-size: clamp(1.6rem, 4.5vw, 2.4rem); line-height: 1.15; font-weight: 800; color: var(--text); }
-  .ag-lead { max-width: 640px; margin: 0 auto 20px; color: var(--text-muted); font-size: 1.02rem; line-height: 1.6; }
+  .ag-title { margin: 0 0 14px; font-size: clamp(1.75rem, 5vw, 2.6rem); line-height: 1.12; font-weight: 800; color: #fff; }
+  .ag-title-accent {
+    background: linear-gradient(90deg, #FFB25C, #FF8000);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .ag-lead { margin: 0 auto 18px; color: rgba(255, 255, 255, 0.88); font-size: 1.02rem; line-height: 1.6; }
+  .ag-hero-points {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 0 22px;
+    padding: 0;
+    list-style: none;
+  }
+  .ag-hero-points li {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+  .ag-hero-points span { color: #86efac; font-weight: 800; margin-right: 2px; }
   .ag-cta-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .ag-btn { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: 0 22px; }
-  .ag-signin { margin: 12px 0 0; font-size: 0.9rem; color: var(--text-muted); }
-  .ag-signin a, .ag-note a { color: var(--link); font-weight: 600; }
+  .ag-btn {
+    min-height: 50px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 24px;
+    border-radius: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ag-btn:hover { transform: translateY(-1px); }
+  .ag-btn:focus-visible { outline: 3px solid #FFB25C; outline-offset: 2px; }
+  .ag-btn-light { background: #fff; color: #002A5C; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18); }
+  .ag-btn-ghost { background: transparent; color: #fff; border: 2px solid rgba(255, 255, 255, 0.55); }
+  .ag-signin { margin: 14px 0 0; font-size: 0.9rem; color: rgba(255, 255, 255, 0.8); }
+  .ag-signin a { color: #fff; font-weight: 700; text-decoration: underline; }
+  .ag-note a { color: var(--link); font-weight: 600; }
+  .ag-end .ag-cta-row .btn-primary, .ag-end .ag-cta-row .btn-secondary { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: 0 22px; }
 
   .ag-card {
     background: var(--card);
@@ -242,8 +309,8 @@
   .ag-end { text-align: center; }
 
   @media (max-width: 560px) {
-    .ag-hero { text-align: left; padding-top: 16px; }
-    .ag-lead { margin-left: 0; }
+    .ag-hero { padding: 28px 20px 24px; border-radius: 20px; text-align: left; }
+    .ag-hero-points { justify-content: flex-start; }
     .ag-cta-row { flex-direction: column; align-items: stretch; }
     .ag-who { grid-template-columns: 1fr; }
     .ag-card { padding: 18px 16px; }

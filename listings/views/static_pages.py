@@ -139,10 +139,14 @@ def services(request):
             status__in=[Placement.STATUS_MOVED_IN, Placement.STATUS_SUCCESS_FEE_DUE, Placement.STATUS_PAID]
         ).count(),
     })
+    from accounts import founding
+
     context = {
         **stats,
         "pro_from": pricing.PRO_BANDS[0].monthly_price,
         "boost_from": pricing.BOOST_OPTIONS[0].price,
+        "founding_open": founding.programme_open(),
+        "founding_free_until": founding.free_until(),
     }
     return render(request, "listings/services.html", context)
 
@@ -301,7 +305,11 @@ def pricing_refunds(request):
         "founding_grace_days": pricing.FOUNDING_LOCK_GRACE_DAYS,
         "founding_discount_months": pricing.FOUNDING_DISCOUNT_MONTHS,
         "founding_discount_until": founding.discount_until(),
+        "founding_signup_deadline": founding.signup_deadline(),
+        "founding_free_until": founding.free_until(),
         "annual_months_charged": pricing.ANNUAL_MONTHS_CHARGED,
+        "pro_from": min(pricing.pro_price(band, pricing.CYCLE_MONTHLY) for band in pricing.PRO_BANDS),
+        "boost_from": min(option.price for option in pricing.BOOST_OPTIONS),
     })
 
 

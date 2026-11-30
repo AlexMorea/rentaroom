@@ -1,6 +1,7 @@
 import logging
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.models import User
 from django.core.paginator import Paginator
@@ -308,7 +309,7 @@ def dashboard(request):
     fees_due_count = Placement.objects.filter(
         landlord=request.user,
         status=Placement.STATUS_SUCCESS_FEE_DUE,
-    ).count()
+    ).count() if settings.PLACEMENT_SUCCESS_FEE_ENABLED else 0
 
     attention, week_views, week_contacts = _dashboard_attention(request.user, rooms)
 

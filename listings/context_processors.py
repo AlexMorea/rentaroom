@@ -30,6 +30,12 @@ def company_details(request):
     plus the site-wide feature switches templates need."""
     return {
         "BOOSTS_ENABLED": settings.BOOSTS_ENABLED,
+        "BAKKIE4YOU_OPEN": settings.BAKKIE4YOU_OPEN,
+        # Fees that are switched off must not show anywhere, including
+        # old invoices from before they were.
+        "PLACEMENT_SUCCESS_FEE_ENABLED": settings.PLACEMENT_SUCCESS_FEE_ENABLED,
+        "STAY_BOOKING_FEE_ENABLED": settings.STAY_BOOKING_FEE_ENABLED,
+        "GUARDIAN4YOU_OPEN": settings.GUARDIAN4YOU_OPEN,
         "COMPANY": {
             "legal_name": settings.COMPANY_LEGAL_NAME,
             "trading_name": settings.COMPANY_TRADING_NAME,

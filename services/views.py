@@ -1,9 +1,11 @@
 import json
 import logging
+from functools import wraps
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import redirect_to_login
 from django.contrib.auth.models import User
 from django.core.mail import send_mail
 from django.db import transaction
@@ -35,6 +37,31 @@ from .models import (
 DRIVER_SIGNUP_MAX_PER_HOUR = 10
 
 
+def _service_on_hold(setting, home_url, message):
+    """Pages that start something (driver signup, a booking, a Guardian
+    session) send people to the service's info page while it's on hold
+    (settings.BAKKIE4YOU_OPEN / GUARDIAN4YOU_OPEN)."""
+    def decorator(view):
+        @wraps(view)
+        def wrapped(request, *args, **kwargs):
+            if not getattr(settings, setting):
+                messages.info(request, message)
+                return redirect(home_url)
+            return view(request, *args, **kwargs)
+        return wrapped
+    return decorator
+
+
+bakkie_on_hold = _service_on_hold(
+    "BAKKIE4YOU_OPEN", "services:bakkie_home",
+    "Bakkie4You is on hold for now, so we're not taking driver sign-ups or bookings.",
+)
+guardian_on_hold = _service_on_hold(
+    "GUARDIAN4YOU_OPEN", "services:guardian_home",
+    "Guardian4You is on hold for now, so sessions can't be started.",
+)
+
+
 def _coords_from_body(request):
     """(lat, lng) as floats from a JSON body, or (None, None). Bad JSON or
     a non-number used to raise (a 500) - for the panic button that meant
@@ -51,8 +78,12 @@ def _coords_from_body(request):
 
 
 # GUARDIAN HOME
-@login_required
 def guardian_home(request):
+    # On hold: anyone can read what it is, nobody can start a session.
+    if not settings.GUARDIAN4YOU_OPEN:
+        return render(request, "services/guardian/on_hold.html")
+    if not request.user.is_authenticated:
+        return redirect_to_login(request.get_full_path())
 
     active_session = GuardianSession.objects.filter(
         user=request.user,
@@ -68,6 +99,7 @@ def guardian_home(request):
 
 
 # START SESSION
+@guardian_on_hold
 @login_required
 def start_guardian_session(request):
 
@@ -209,8 +241,12 @@ def end_guardian_session(request, session_id):
 
 
 # BAKKIE HOME
-@login_required
 def bakkie_home(request):
+    # On hold: anyone can read what it is; no drivers, sign-ups or bookings.
+    if not settings.BAKKIE4YOU_OPEN:
+        return render(request, "services/bakkie/on_hold.html")
+    if not request.user.is_authenticated:
+        return redirect_to_login(request.get_full_path())
 
     drivers = BakkieDriver.objects.filter(
         is_verified=True
@@ -221,6 +257,7 @@ def bakkie_home(request):
     })
 
 # REGISTER DRIVER
+@bakkie_on_hold
 def register_bakkie_driver(request):
 
     if request.method == "POST" and ratelimit.hit(
@@ -402,6 +439,7 @@ def toggle_driver_availability(request):
     })
 
 
+@bakkie_on_hold
 def driver_profile(request, driver_id):
 
     driver = get_object_or_404(
@@ -423,6 +461,7 @@ def driver_profile(request, driver_id):
         "driver": driver
     })
 
+@bakkie_on_hold
 @login_required
 def create_booking(request, driver_id):
 

@@ -76,7 +76,7 @@
       {% endif %}
       <p class="bd-contact-hint">Reach out directly to sort out payment and check-in.</p>
     </div>
-    {% if is_host and booking.invoice %}
+    {% if is_host and booking.invoice and STAY_BOOKING_FEE_ENABLED %}
     <div class="bd-fee-notice">
       <strong>Rooms4You success fee: R{{ booking.invoice.amount|floatformat:0 }}</strong>
       <span>({{ booking.invoice.get_status_display }})</span>

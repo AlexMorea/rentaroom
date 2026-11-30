@@ -89,6 +89,7 @@
             >
           </div>
 
+          {% if BAKKIE4YOU_OPEN %}
           <small class="pr-driver-note">
             Want to become a driver?
             <a
@@ -97,6 +98,7 @@
               >Apply here</a
             >
           </small>
+          {% endif %}
 
           <div class="pr-field">
             <label for="{{ form.phone_number.id_for_label }}">Phone number {% mark form.phone_number %}</label>
