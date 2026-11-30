@@ -164,6 +164,9 @@ TEMPLATES = [
                 "listings.context_processors.company_details",
                 "listings.context_processors.unread_messages",
             ],
+            # {% mark form.field %} / {% form_legend %}: required and
+            # optional markers on every form, without a {% load %}.
+            "builtins": ["listings.templatetags.form_marks"],
         },
     },
 ]
@@ -598,7 +601,7 @@ DEFAULT_REPLY_TO_EMAIL = os.environ.get("DEFAULT_REPLY_TO_EMAIL", COMPANY_SUPPOR
 COMPANY_SUPPORT_HOURS = os.environ.get("COMPANY_SUPPORT_HOURS", "Monday to Friday, 08:00-17:00 (SAST)").strip()
 COMPANY_WEBSITE = os.environ.get("COMPANY_WEBSITE", "https://www.rooms4you.co.za").strip()
 # Bump when Terms / Pricing & Refunds / Privacy change materially.
-LEGAL_LAST_UPDATED = date.fromisoformat(os.environ.get("LEGAL_LAST_UPDATED", "2026-11-17"))
+LEGAL_LAST_UPDATED = date.fromisoformat(os.environ.get("LEGAL_LAST_UPDATED", "2026-11-30"))
 
 # ----------------- In-process scheduled jobs -----------------
 # Runs the recurring jobs from inside the web app - see
@@ -619,6 +622,19 @@ SCHEDULED_EMAIL_JOBS_ENABLED = env_bool("SCHEDULED_EMAIL_JOBS_ENABLED", "True")
 # confirmed move-in (that's the traction number), they just never raise
 # an invoice. Only set this to 1 if the business model changes back.
 PLACEMENT_SUCCESS_FEE_ENABLED = env_bool("PLACEMENT_SUCCESS_FEE_ENABLED", "False")
+# Same for guest houses: a confirmed booking used to raise an 8% fee
+# invoice for the host. Off - hosts list and take bookings free.
+STAY_BOOKING_FEE_ENABLED = env_bool("STAY_BOOKING_FEE_ENABLED", "False")
+
+# Bakkie4You (moving help) and Guardian4You (viewing safety) are ON HOLD
+# while we finish the legal and safety work needed to offer them
+# properly: their pages explain them, but nobody can sign up as a
+# driver, book a move or start a Guardian session. Guardian's "SOS"
+# only records an alert - it doesn't reach anyone yet - so it must not
+# be offered as a safety tool until it does. Set to 1 only once each
+# service is ready.
+BAKKIE4YOU_OPEN = env_bool("BAKKIE4YOU_OPEN", "False")
+GUARDIAN4YOU_OPEN = env_bool("GUARDIAN4YOU_OPEN", "False")
 
 # Boosts (paid "Featured" placement in search) stay off until tenants
 # launch - selling visibility before there's an audience isn't fair.

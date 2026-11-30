@@ -3760,3 +3760,39 @@ display: none;
   font: inherit;
   cursor: pointer;
 }
+
+/* ===== Required / optional field markers (templatetags/form_marks.py) =====
+   Same on every form: a red asterisk after a required field's label,
+   a quiet "(optional)" after the rest. */
+.f-req {
+  margin-left: 3px;
+  color: #dc2626;
+  font-weight: 800;
+}
+:root[data-theme="dark"] .f-req { color: #f87171; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .f-req { color: #f87171; }
+}
+.f-opt {
+  margin-left: 4px;
+  color: var(--text-muted);
+  font-weight: 400;
+  font-size: 0.86em;
+}
+.f-legend {
+  margin: 0 0 4px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+.f-legend .f-req { margin: 0 2px 0 0; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

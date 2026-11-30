@@ -151,25 +151,27 @@
       </div>
       {% endif %}
 
+      {% form_legend %}
+
       <div class="ct-grid-2">
         <div class="ct-field">
-          <label>Name</label>
+          <label for="{{ form.name.id_for_label }}">Name {% mark form.name %}</label>
           {{ form.name }} {{ form.name.errors }}
         </div>
 
         <div class="ct-field">
-          <label>Email</label>
+          <label for="{{ form.email.id_for_label }}">Email {% mark form.email %}</label>
           {{ form.email }} {{ form.email.errors }}
         </div>
       </div>
 
       <div class="ct-field">
-        <label>Reason</label>
+        <label for="{{ form.reason.id_for_label }}">Reason {% mark form.reason %}</label>
         {{ form.reason }} {{ form.reason.errors }}
       </div>
 
       <div class="ct-field">
-        <label>Message</label>
+        <label for="{{ form.message.id_for_label }}">Message {% mark form.message %}</label>
         {{ form.message }} {{ form.message.errors }}
       </div>
 

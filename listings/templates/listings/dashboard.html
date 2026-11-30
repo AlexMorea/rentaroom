@@ -137,7 +137,7 @@ Dashboard | Rooms4You
     <div>
       <h3>🏅 You're a Founding Landlord</h3>
       <p>
-        Thank you for joining Rooms4You early. Listing is free forever, with no success fee.
+        Thank you for joining Rooms4You early. Listing is free forever, with no commission and no move-in fee.
         {% if membership.on_pro_trial %}You have <strong>Pro free until {{ membership.trial_end|date:"j F Y" }}</strong>,
         then {% else %}You get {% endif %}<strong>{{ membership.founding_discount_percent }}% off Pro until {{ membership.founding_discount_ends_at|date:"j F Y" }}</strong>
         while you stay subscribed.
@@ -171,7 +171,7 @@ Dashboard | Rooms4You
     <div class="ld-placements-header">
       <div>
         <h3 class="ld-placements-title">🤝 Placements</h3>
-        <p class="ld-placements-sub">Track every enquiry through to a confirmed move-in. No success fee, ever.</p>
+        <p class="ld-placements-sub">Track every enquiry through to a confirmed move-in.</p>
       </div>
       <span class="ld-placements-count">{{ active_placements_count }} active →</span>
     </div>

@@ -12,17 +12,17 @@
     {% csrf_token %}
 
     <div style="margin-bottom:16px;">
-      <label class="auth-label">Status</label>
+      <label class="auth-label" for="{{ form.status.id_for_label }}">Status {% mark form.status %}</label>
       {{ form.status }}
     </div>
 
     <div style="margin-bottom:16px;">
-      <label class="auth-label">Viewing Date &amp; Time</label>
+      <label class="auth-label" for="{{ form.viewing_date.id_for_label }}">Viewing Date &amp; Time {% mark form.viewing_date %}</label>
       {{ form.viewing_date }}
     </div>
 
     <div style="margin-bottom:20px;">
-      <label class="auth-label">Move-in Date</label>
+      <label class="auth-label" for="{{ form.move_in_date.id_for_label }}">Move-in Date {% mark form.move_in_date %}</label>
       {{ form.move_in_date }}
     </div>
 

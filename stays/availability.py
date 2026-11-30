@@ -17,6 +17,7 @@ duplicate the conflict-checking query elsewhere.
 
 from datetime import timedelta
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
@@ -121,14 +122,15 @@ def _confirm_locked(booking):
     booking.decided_at = timezone.now()
     booking.save(update_fields=["status", "decided_at"])
 
-    # Generate the success fee invoice now - confirming a booking IS
-    # the success signal for a stay (unlike a room placement, which
-    # needs a separate move-in confirmation weeks later since a lease
-    # start is ambiguous in a way a booked check-in date isn't).
-    BookingInvoice.objects.get_or_create(
-        booking=booking,
-        defaults={"amount": booking.expected_success_fee},
-    )
+    # The booking success fee is switched off (settings.
+    # STAY_BOOKING_FEE_ENABLED): hosts list and take bookings free. When
+    # on, confirming a booking is the success signal for a stay, so the
+    # invoice would be raised here.
+    if settings.STAY_BOOKING_FEE_ENABLED:
+        BookingInvoice.objects.get_or_create(
+            booking=booking,
+            defaults={"amount": booking.expected_success_fee},
+        )
 
     overlapping_requests = Booking.objects.filter(
         guesthouse=booking.guesthouse,

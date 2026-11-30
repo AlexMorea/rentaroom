@@ -1,0 +1,47 @@
+{% extends "services/shared/services_base.html" %}
+
+{% block title %}Guardian4You (on hold) | Rooms4You{% endblock %}
+{% block meta_description %}Guardian4You, a viewing safety tool, is on hold until it can alert your contacts reliably. Here's how to stay safe at viewings meanwhile.{% endblock %}
+
+{% block services_content %}
+
+{% include "services/shared/service_hero.html" with badge="🛡 Guardian4You · On hold" title="Viewing safety tool, coming later" description="Guardian4You will let you share your live location with someone you trust while you go to a viewing. It's on hold until it can alert your contacts reliably." %}
+
+<div class="service-card oh-notice" role="status">
+  <h2>What's happening now</h2>
+  <p>
+    You can't start a Guardian session at the moment. We won't offer it as a safety tool until it can
+    actually reach the people you choose in an emergency.
+  </p>
+</div>
+
+<div class="service-card">
+  <h2>Until then, stay safe at viewings</h2>
+  <ul class="oh-list">
+    <li><strong>Share your live location</strong> with someone you trust on WhatsApp (in a chat, tap the attach button, then <em>Location</em>, then <em>Share live location</em>).</li>
+    <li><strong>Tell someone</strong> where you're going and when you expect to be back.</li>
+    <li><strong>Go in daylight</strong>, and take someone with you if you can.</li>
+    <li><strong>Never pay a deposit</strong> before you've seen the room and met the landlord or agent.</li>
+    <li>Something feels wrong? <a href="{% url 'trust:report_fraud' %}">Report the listing</a>.</li>
+  </ul>
+  <p class="oh-emergency">
+    In an emergency, call <a href="tel:10111"><strong>10111</strong></a> (police) or
+    <a href="tel:112"><strong>112</strong></a> from any cell phone.
+  </p>
+</div>
+
+<div class="service-card oh-cta">
+  <h2>More safety advice</h2>
+  <a class="btn-primary" href="{% url 'safety' %}">Read our safety tips</a>
+  <a class="btn-secondary" href="{% url 'room_list' %}">Browse rooms</a>
+</div>
+
+<style>
+  .oh-notice { border-left: 4px solid #f59e0b; }
+  .oh-list { margin: 0; padding-left: 20px; line-height: 1.8; }
+  .oh-list a, .oh-emergency a { color: var(--link); font-weight: 600; }
+  .oh-emergency { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--card-sunken); border: 1px solid var(--border); }
+  .oh-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .oh-cta h2 { flex-basis: 100%; margin: 0 0 6px; }
+</style>
+{% endblock %}

@@ -14,7 +14,7 @@
 
   <div class="pl-fee-body">
     <p class="pl-fee-copy">
-      Rooms4You doesn't charge a success fee or any commission on your rent when a tenant moves in.
+      Rooms4You doesn't charge commission or a move-in fee when a tenant moves in.
       Listing is free forever. We make our money from optional tools that help you fill
       rooms faster: <a href="{% url 'membership' %}">Pro and Boosts</a>.
     </p>
@@ -57,7 +57,7 @@
       {% endif %}
     </div>
 
-    {% if placement.status == "success_fee_due" or placement.status == "paid" %}
+    {% if PLACEMENT_SUCCESS_FEE_ENABLED and placement.status == "success_fee_due" or PLACEMENT_SUCCESS_FEE_ENABLED and placement.status == "paid" %}
       <div class="pl-fee-chip">
         {% if placement.invoice.waiver_reason %}
         <strong>Success Fee:</strong> <s>R{{ placement.invoice.amount }}</s> Free

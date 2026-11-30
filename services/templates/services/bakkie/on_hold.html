@@ -1,0 +1,53 @@
+{% extends "services/shared/services_base.html" %}
+{% load support_tags %}
+
+{% block title %}Bakkie4You (on hold) | Rooms4You{% endblock %}
+{% block meta_description %}Bakkie4You, moving help for tenants, is on hold for now. We're not taking driver sign-ups or move bookings yet.{% endblock %}
+
+{% block services_content %}
+
+{% include "services/shared/service_hero.html" with badge="🚚 Bakkie4You · On hold" title="Moving help for tenants, coming later" description="Bakkie4You will help tenants find a bakkie and driver for moving day. It's on hold while we finish the legal and safety work needed to offer it properly." %}
+
+<div class="service-card oh-notice" role="status">
+  <h2>What's happening now</h2>
+  <ul class="oh-list">
+    <li>We're <strong>not taking driver sign-ups</strong> right now.</li>
+    <li>You <strong>can't book or pay for a move</strong> through Rooms4You yet.</li>
+    <li>Nobody from Rooms4You will contact you to arrange a move. If someone does, it isn't us: <a href="{% url 'trust:report_fraud' %}">report it</a>.</li>
+  </ul>
+</div>
+
+<div class="service-card">
+  <h2>What it will be</h2>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <h3>For tenants</h3>
+      <p>Find a checked local driver with a bakkie to move your things into your new room.</p>
+    </div>
+    <div class="feature-card">
+      <h3>For drivers</h3>
+      <p>Earn by helping people move. Every driver will be checked before they can take bookings.</p>
+    </div>
+    <div class="feature-card">
+      <h3>Before it opens</h3>
+      <p>We'll explain exactly how it works and what it costs before anyone signs up or books.</p>
+    </div>
+  </div>
+</div>
+
+<div class="service-card oh-cta">
+  <h2>Want to hear when it opens?</h2>
+  <p>Message our support team and we'll let you know.</p>
+  <a class="btn-primary" href="{% support_whatsapp_url %}" target="_blank" rel="noopener noreferrer">WhatsApp support</a>
+  <a class="btn-secondary" href="{% url 'room_list' %}">Browse rooms</a>
+</div>
+
+<style>
+  .oh-notice { border-left: 4px solid #f59e0b; }
+  .oh-list { margin: 0; padding-left: 20px; line-height: 1.8; }
+  .oh-list a { color: var(--link); font-weight: 600; }
+  .oh-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .oh-cta h2, .oh-cta p { flex-basis: 100%; margin: 0; }
+  .oh-cta p { margin-bottom: 6px; color: var(--text-muted); }
+</style>
+{% endblock %}

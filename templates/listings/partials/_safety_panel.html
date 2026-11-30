@@ -27,14 +27,14 @@
   </div>
 
   <h2 class="sp-title" id="safetyTitle">Safety &amp; Services</h2>
-  <p class="sp-intro">Tools to keep you safe at viewings and help you move in.</p>
+  <p class="sp-intro">Staying safe at viewings, and what's coming next.</p>
 
   <nav class="sp-cards" aria-label="Safety and services">
     <a class="sp-card" href="{% url 'services:guardian_home' %}">
       <span class="sp-card-icon" aria-hidden="true">🛡</span>
       <span class="sp-card-text">
-        <strong>Guardian4You</strong>
-        <small>Going to a viewing? Share your live location with someone you trust, with a panic button if you need it.</small>
+        <strong>Guardian4You{% if not GUARDIAN4YOU_OPEN %} · on hold{% endif %}</strong>
+        <small>{% if GUARDIAN4YOU_OPEN %}Going to a viewing? Share your live location with someone you trust.{% else %}On hold for now. See how to stay safe at viewings meanwhile.{% endif %}</small>
       </span>
     </a>
 
@@ -50,8 +50,8 @@
       <a class="sp-card" href="{% url 'services:bakkie_home' %}">
         <span class="sp-card-icon" aria-hidden="true">🚚</span>
         <span class="sp-card-text">
-          <strong>Bakkie4You</strong>
-          <small>Book a bakkie and a driver to move your things into your new room.</small>
+          <strong>Bakkie4You{% if not BAKKIE4YOU_OPEN %} · on hold{% endif %}</strong>
+          <small>{% if BAKKIE4YOU_OPEN %}Book a bakkie and a driver to move your things into your new room.{% else %}Moving help, on hold for now. No bookings yet.{% endif %}</small>
         </span>
       </a>
     {% endif %}

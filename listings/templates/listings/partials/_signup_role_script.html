@@ -24,6 +24,9 @@
     var swaps = document.querySelectorAll("[data-text-agent], [data-text-agency]");
     swaps.forEach(function (el) { el.dataset.textDefault = el.textContent; });
     var placeholders = document.querySelectorAll("[data-placeholder-agent]");
+    // Markers that differ by type, e.g. agency name: required for an
+    // agency, optional for an individual agent.
+    var byType = document.querySelectorAll("[data-show-for]");
     placeholders.forEach(function (el) { el.dataset.placeholderDefault = el.placeholder; });
 
     function toggle() {
@@ -52,6 +55,9 @@
       });
       placeholders.forEach(function (el) {
         el.placeholder = isAgent(role) ? el.dataset.placeholderAgent : el.dataset.placeholderDefault;
+      });
+      byType.forEach(function (el) {
+        el.hidden = el.dataset.showFor.split(" ").indexOf(role) === -1;
       });
     }
 

@@ -6,11 +6,13 @@
 
     <button data-url="{% url 'register' %}" class="auth-option">Sign up</button>
 
+    {% if BAKKIE4YOU_OPEN %}
     <button
       data-url="{% url 'services:register_bakkie_driver' %}"
       class="auth-option driver"
     >
       🚚 Become a Driver
     </button>
+    {% endif %}
   </div>
 </div>

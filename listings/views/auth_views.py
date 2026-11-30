@@ -400,9 +400,7 @@ def user_login(request):
     profile = user.profile
 
     # SAFETY ROLE FIX (prevents corruption)
-    VALID_ROLES = ["driver", "tenant", "landlord"]
-
-    if profile.role not in VALID_ROLES:
+    if profile.role not in Profile.VALID_ROLES:
         logger.error(
             "invalid_role_detected",
             extra={

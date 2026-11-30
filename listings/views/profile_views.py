@@ -218,10 +218,15 @@ def edit_profile(request):
     if profile.role == "tenant":
         for field in landlord_only:
             p_form.fields.pop(field, None)
+        p_form.fields["persona"].required = True
 
     # hide tenant-only field for landlords
     elif profile.role == "landlord":
         p_form.fields.pop("persona", None)
+        # Signup requires these to verify landlords; they can't be
+        # cleared afterwards.
+        p_form.fields["home_address"].required = True
+        p_form.fields["postal_code"].required = True
 
     # neither tenant nor landlord role-specific fields apply (e.g. driver)
     else:

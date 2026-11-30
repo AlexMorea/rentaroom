@@ -28,7 +28,7 @@
         </form>
       {% elif booking.status == "confirmed" %}
         <span class="availability-badge available">Confirmed</span>
-        {% if booking.invoice %}
+        {% if booking.invoice and STAY_BOOKING_FEE_ENABLED %}
           <div class="hb-fee-due">Success fee: R{{ booking.invoice.amount|floatformat:0 }} ({{ booking.invoice.get_status_display }})</div>
         {% endif %}
       {% elif booking.status == "declined" %}

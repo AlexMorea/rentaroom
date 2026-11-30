@@ -14,21 +14,21 @@
 
         <div class="form-group">
             <label for="{{ form.destination.id_for_label }}">
-                Destination
+                Destination {% mark form.destination %}
             </label>
             {{ form.destination }}
         </div>
 
         <div class="form-group">
             <label for="{{ form.emergency_contact_name.id_for_label }}">
-                Emergency Contact Name
+                Emergency Contact Name {% mark form.emergency_contact_name %}
             </label>
             {{ form.emergency_contact_name }}
         </div>
 
         <div class="form-group">
             <label for="{{ form.emergency_contact_phone.id_for_label }}">
-                Emergency Contact Number
+                Emergency Contact Number {% mark form.emergency_contact_phone %}
             </label>
             {{ form.emergency_contact_phone }}
         </div>

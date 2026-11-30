@@ -23,16 +23,16 @@
 
     {% csrf_token %}
 
-    <label>Pickup Location</label>
+    <label for="{{ form.pickup_location.id_for_label }}">Pickup Location {% mark form.pickup_location %}</label>
     {{ form.pickup_location }}
 
-    <label>Drop-off Location</label>
+    <label for="{{ form.dropoff_location.id_for_label }}">Drop-off Location {% mark form.dropoff_location %}</label>
     {{ form.dropoff_location }}
 
-    <label>Move Date & Time</label>
+    <label for="{{ form.scheduled_time.id_for_label }}">Move Date & Time {% mark form.scheduled_time %}</label>
     {{ form.scheduled_time }}
 
-    <label>Additional Notes</label>
+    <label for="{{ form.notes.id_for_label }}">Additional Notes {% mark form.notes %}</label>
     {{ form.notes }}
 
     <button

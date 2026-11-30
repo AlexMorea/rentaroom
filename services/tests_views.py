@@ -1,10 +1,11 @@
 from django.contrib.auth.models import User
-from django.test import Client, TestCase
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from services.models import BakkieDriver, ServiceAnalyticsEvent
 
 
+@override_settings(BAKKIE4YOU_OPEN=True)
 class DriverProfileAnalyticsTests(TestCase):
     def setUp(self):
         self.client = Client()

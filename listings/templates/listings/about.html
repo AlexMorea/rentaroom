@@ -1,7 +1,7 @@
 {% extends "listings/base.html" %} 
 
 {% block title %}About Rooms4You{% endblock %}
-{% block meta_description %}Rooms4You connects tenants with verified landlords across South Africa, making it easy to find a room to rent or find your next tenant.{% endblock %}
+{% block meta_description %}Rooms4You is a South African room and rental app. Tenants find rooms and contact landlords and agents directly. Free for tenants, free to list, no commission.{% endblock %}
 
 {% block content %}
 
@@ -30,14 +30,39 @@
       safer, quicker and more transparent for everyone.
     </p>
 
-    <h3 style="margin-top: 18px">How we build trust</h3>
-    <ul style="line-height: 1.8; padding-left: 18px">
-      <li>Verified landlord profiles reviewed by our admin team</li>
-      <li>Landlord identity vetting before trusted badges are awarded</li>
-      <li>Verified listing badges to help tenants avoid scams</li>
-      <li>Tenant safety tools like Guardian4You for added peace of mind</li>
-      <li>Reviews and ratings that create accountability</li>
+    <h3 style="margin-top: 18px">What we do</h3>
+    <p>
+      Rooms4You is a listing platform, <strong>not an agency</strong>. Private landlords, letting agents and
+      agencies list rooms. Tenants search, then contact them directly by call, WhatsApp or in-app message.
+      We don't sign leases, collect rent or hold deposits, and we don't come between tenants and landlords.
+    </p>
+
+    <h3 style="margin-top: 18px">What we offer today</h3>
+    <ul class="ab-list">
+      <li><strong>Room rentals</strong> <span class="ab-live">Live</span>: free for tenants, free to list for landlords, agents and agencies.</li>
+      <li><strong>Guest houses &amp; BnBs</strong> <span class="ab-live">Live</span>: hosts list free; guests request dates and pay the host directly.</li>
+      <li><strong>Bakkie4You</strong> {% if BAKKIE4YOU_OPEN %}<span class="ab-live">Live</span>: moving help for tenants.{% else %}<span class="ab-hold">On hold</span>: moving help for tenants. We're finishing the legal work first, so there are no driver sign-ups or bookings yet.{% endif %}</li>
+      <li><strong>Guardian4You</strong> {% if GUARDIAN4YOU_OPEN %}<span class="ab-live">Live</span>: live location sharing during viewings.{% else %}<span class="ab-hold">On hold</span>: a viewing-safety tool. It stays on hold until it can alert your contacts reliably.{% endif %}</li>
     </ul>
+
+    <h3 style="margin-top: 18px">How we build trust</h3>
+    <ul class="ab-list">
+      <li>Every account confirms its email address with a one-time code.</li>
+      <li>Our team checks landlords before giving them the <strong>Verified</strong> badge: their name, address,
+        a fresh photo of the property and its location. Agents and agencies also give their PPRA number,
+        which we check on the public PPRA register. The badge can't be bought.</li>
+      <li>Anyone can report a listing or user, and our team reviews every report.</li>
+      <li>Reviews, ratings and real response times help tenants judge a landlord.</li>
+    </ul>
+
+    <h3 style="margin-top: 18px">How we make money</h3>
+    <p>
+      Tenants never pay. Listing is free forever, with no commission and no move-in fee. We earn only from two
+      optional extras for landlords and agents: <strong>Boosts</strong> (paid visibility for a listing) and
+      <strong>Pro</strong> (a monthly membership). Boosts go on sale when the app opens to tenants on
+      4 January 2027, and Founding members get Pro free until 30 April 2027.
+      <a class="auth-link" href="{% url 'pricing_refunds' %}#money">See pricing</a>.
+    </p>
 
     <h3 style="margin-top: 18px">What we believe</h3>
     <p>
@@ -81,12 +106,9 @@
       </p>
 
       <p>
-        Under his leadership, Rooms4You has evolved beyond a rental listings
-        platform into a growing ecosystem focused on trust and accessibility. From
-        accommodation discovery and verification to tenant safety initiatives such as
-        <strong>Guardian4You</strong> and future mobility services through
-        <strong>Bakkie4You</strong>, the company is creating technology that removes
-        friction from everyday living.
+        Rooms4You starts with room rentals and guest houses, with more planned:
+        <strong>Guardian4You</strong> for safer viewings and <strong>Bakkie4You</strong>
+        for moving day, both on hold until they can be offered properly.
       </p>
 
       <p>
@@ -111,4 +133,10 @@
   </div>
 </div>
 
+<style>
+  .ab-list { line-height: 1.8; padding-left: 18px; }
+  .ab-live, .ab-hold { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+  .ab-live { background: var(--dm-bg-dcfce7, #dcfce7); color: var(--dm-fg-166534, #166534); }
+  .ab-hold { background: var(--dm-bg-fef3c7, #fef3c7); color: var(--dm-fg-78350f, #78350f); }
+</style>
 {% endblock %}
