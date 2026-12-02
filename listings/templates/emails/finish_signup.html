@@ -1,0 +1,27 @@
+{% extends "emails/base_email.html" %}
+{% block eyebrow %}Almost there{% endblock %}
+{% block preheader %}One tap and your Rooms4You account is ready.{% endblock %}
+
+{% block content %}
+<h1>Finish creating your account</h1>
+
+<p>
+Hi {{ user.first_name|default:"there" }}, you started creating a Rooms4You account but didn't get to
+verify your email. It only takes one tap.
+</p>
+
+<p style="text-align:center;">
+  <a href="{{ resume_url }}" class="btn">Finish creating my account</a>
+</p>
+
+<p>
+The button works for {{ link_days }} days, on any phone or computer. Once it's done, you can contact
+landlords and save rooms straight away.
+</p>
+
+<div class="info-card">
+  <p style="margin:0 0 8px;"><strong>Prefer a code?</strong> Log in with your email and password, and we'll email
+  you a new 6-digit code.</p>
+  <p style="margin:0;">Didn't sign up for Rooms4You? You can ignore this email and nothing will happen.</p>
+</div>
+{% endblock %}

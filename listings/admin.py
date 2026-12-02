@@ -233,6 +233,24 @@ def verify_signup_manually(modeladmin, request, queryset):
         modeladmin.message_user(request, f"{skipped} suspended account(s) skipped.", messages.WARNING)
 
 
+@admin.action(description="Email a 'finish creating your account' link now (unverified sign-ups)")
+def email_finish_signup_link(modeladmin, request, queryset):
+    from .management.commands.remind_unfinished_signups import send_finish_signup_email
+
+    sent = skipped = 0
+    for profile in queryset.select_related("user"):
+        if profile.is_email_verified or not profile.user.email:
+            skipped += 1
+            continue
+        if send_finish_signup_email(profile):
+            sent += 1
+        else:
+            skipped += 1
+    modeladmin.message_user(request, f"Sent {sent} finish-signup link(s).", messages.SUCCESS)
+    if skipped:
+        modeladmin.message_user(request, f"{skipped} skipped (already verified, suspended or no email).", messages.WARNING)
+
+
 @admin.action(description="Suspend account (deactivate + hide all listings + pause billing)")
 def suspend_selected_accounts(modeladmin, request, queryset):
     deactivated = 0
@@ -345,11 +363,12 @@ class ProfileAdmin(admin.ModelAdmin):
         "ppra_number",
     )
 
-    actions = (verify_signup_manually, suspend_selected_accounts)
+    actions = (email_finish_signup_link, verify_signup_manually, suspend_selected_accounts)
 
     readonly_fields = (
         "other_accounts_on_phone", "other_accounts_on_device", "ppra_check",
         "verification_reminders_sent", "last_verification_reminder_at",
+        "signup_reminders_sent", "last_signup_reminder_at",
     )
 
     def _device_mates(self, obj):

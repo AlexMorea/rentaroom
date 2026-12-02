@@ -402,6 +402,11 @@ class Profile(models.Model):
     # "Get your Verified badge" reminders for unverified landlords with a
     # listing (see remind_unverified_landlords): how many, and the last.
     verification_reminders_sent = models.PositiveSmallIntegerField(default=0)
+
+    # "Finish creating your account" emails to people who signed up but
+    # never entered their code (see remind_unfinished_signups).
+    signup_reminders_sent = models.PositiveSmallIntegerField(default=0)
+    last_signup_reminder_at = models.DateTimeField(null=True, blank=True)
     last_verification_reminder_at = models.DateTimeField(null=True, blank=True)
 
     # keep old for compatibility

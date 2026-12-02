@@ -256,7 +256,7 @@ def mask_email(email):
     if not domain:
         return email or ""
     shown = local[:2] if len(local) > 3 else local[:1]
-    return f"{shown}{'•' * max(2, len(local) - len(shown))}@{domain}"
+    return f"{shown}{'•' * min(4, max(2, len(local) - len(shown)))}@{domain}"
 
 
 def _verify_page(request, user):
@@ -323,6 +323,56 @@ def change_pending_email(request):
     set_otp_cooldown(user.id)
     messages.success(request, f"Done. We've sent a new code to {new_email}.")
     return redirect("verify_account")
+
+
+@never_cache
+def finish_signup(request, token):
+    """The button in the "finish creating your account" email. GET shows a
+    one-button page; the POST verifies the email and signs them in. (A
+    plain GET mustn't do it: email security scanners open links before
+    the person does.)"""
+    from ..signup_resume import read_token
+
+    user = read_token(token)
+    if user is None:
+        messages.info(
+            request,
+            "That link has expired. Log in with your email and password and we'll send you a new code.",
+        )
+        return redirect("login")
+
+    profile, _ = Profile.objects.get_or_create(user=user)
+    membership = getattr(user, "membership", None)
+    if not user.is_active or (membership is not None and membership.status == "suspended"):
+        messages.error(request, "This account can't be used. Please contact our support team.")
+        return redirect("login")
+    if profile.is_email_verified:
+        if request.user.is_authenticated and request.user.pk == user.pk:
+            return redirect(get_user_state(user)["next_route"])
+        messages.info(request, "Your account is already verified. Log in to continue.")
+        return redirect("login")
+
+    if request.method != "POST":
+        return render(request, "listings/finish_signup.html", {
+            "first_name": user.first_name, "masked_email": mask_email(user.email),
+        })
+
+    profile.is_email_verified = True
+    profile.is_phone_verified = True
+    profile.save(update_fields=["is_email_verified", "is_phone_verified"])
+    PhoneOTP.objects.filter(user=user).delete()
+    try:
+        send_welcome_email(user)
+    except Exception:
+        logger.exception("Failed to send welcome email for user %s", user.pk)
+    send_welcome_whatsapp(user)
+
+    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    request.session.pop("pending_user_id", None)
+    messages.success(request, "You're in. Your account is verified 🎉")
+    response = redirect(get_user_state(user)["next_route"])
+    remember_device(response, request, user)
+    return response
 
 
 def _otp_timer_context(user, purpose=None):
