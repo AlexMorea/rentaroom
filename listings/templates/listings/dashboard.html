@@ -128,9 +128,9 @@ Dashboard | Rooms4You
         <form method="post" action="{% url 'toggle_room_vacancy' room.id %}" class="vacancy-toggle-form ld-vacancy-form">
           {% csrf_token %}
           {% if room.is_available and room.available_units > 0 %}
-            <button type="submit" class="vacancy-toggle-btn mark-occupied ld-vacancy-btn ld-vacancy-btn-occupied">Mark Occupied</button>
+            <button type="submit" class="vacancy-toggle-btn mark-occupied ld-vacancy-btn">Mark Occupied</button>
           {% else %}
-            <button type="submit" class="vacancy-toggle-btn mark-available ld-vacancy-btn ld-vacancy-btn-available">Mark Available</button>
+            <button type="submit" class="vacancy-toggle-btn mark-available ld-vacancy-btn">Mark Available</button>
           {% endif %}
         </form>
 
@@ -141,7 +141,7 @@ Dashboard | Rooms4You
           <form method="post" action="{% url 'delete_room' room.id %}" class="inline-delete-form"
                 onsubmit="return confirm('Delete this listing? This can\'t be undone.');">
             {% csrf_token %}
-            <button type="submit" class="danger-link ld-action-link ld-danger-link">Delete</button>
+            <button type="submit" class="danger-link">Delete</button>
           </form>
         </div>
       </div>
@@ -466,7 +466,7 @@ Dashboard | Rooms4You
     white-space: nowrap;
   }
   .ld-unread {
-    color: #dc2626;
+    color: var(--danger);
   }
   .ld-fees-due-banner {
     margin-top: 14px;
@@ -623,23 +623,6 @@ Dashboard | Rooms4You
   .ld-vacancy-form {
     margin: 0;
   }
-  .ld-vacancy-btn {
-    border: none;
-    border-radius: 10px;
-    padding: 8px 14px;
-    font-size: 0.82rem;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .ld-vacancy-btn-available {
-    background: #16a34a;
-    color: #fff;
-  }
-  .ld-vacancy-btn-occupied {
-    background: var(--card-sunken);
-    color: var(--text);
-  }
   .ld-room-links {
     display: flex;
     gap: 10px;
@@ -650,9 +633,6 @@ Dashboard | Rooms4You
     text-decoration: none;
     font-weight: 600;
     white-space: nowrap;
-  }
-  .ld-danger-link {
-    color: #dc2626 !important;
   }
 
   @media (max-width: 640px) {

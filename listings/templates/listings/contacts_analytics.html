@@ -128,14 +128,16 @@
   .ca-table tbody tr {
     transition: background 0.15s ease;
   }
+  /* Zebra stripes and hover follow the theme; the fixed light greys
+     made the light text vanish in dark mode. */
   .ca-table tbody tr:nth-child(even) {
-    background: #fafbfc;
+    background: var(--card-sunken);
   }
   .ca-table tbody tr:hover {
-    background: #eef4fb;
+    background: var(--dm-bg-eff6ff, #eef4fb);
   }
   .ca-table tbody tr:not(:last-child) td {
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid var(--border);
   }
   .ca-table td {
     padding: 12px 14px;

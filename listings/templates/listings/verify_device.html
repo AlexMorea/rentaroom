@@ -143,12 +143,12 @@ auth-page
     font-variant-numeric: tabular-nums;
     color: var(--text);
   }
-  .va-expiry[data-state="soon"] { color: #d97706; }
-  .va-expiry[data-state="expired"] { color: #dc2626; }
+  .va-expiry[data-state="soon"] { color: var(--warning); }
+  .va-expiry[data-state="expired"] { color: var(--danger); }
   .va-resend-btn:disabled { opacity: 0.7; cursor: not-allowed; }
-  .va-resend-message[data-level="success"] { color: #16a34a; }
-  .va-resend-message[data-level="warning"] { color: #d97706; }
-  .va-resend-message[data-level="error"] { color: #dc2626; }
+  .va-resend-message[data-level="success"] { color: var(--success); }
+  .va-resend-message[data-level="warning"] { color: var(--warning); }
+  .va-resend-message[data-level="error"] { color: var(--danger); }
   .va-resend-message {
     margin-top: 12px;
     text-align: center;
