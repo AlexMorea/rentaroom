@@ -350,7 +350,8 @@ class SchedulerTests(TestCase):
         self.assertEqual(claim_due_jobs(self.sast(2026, 11, 17, 10, 30)), [])
 
         # Next hour: the hourly quiet jobs only.
-        self.assertEqual(self.names(claim_due_jobs(self.sast(2026, 11, 17, 11, 1))), ["compute_scores", "flag_risky_listings"])
+        self.assertEqual(self.names(claim_due_jobs(self.sast(2026, 11, 17, 11, 1))),
+                         ["compute_scores", "flag_risky_listings", "remind_unfinished_signups"])
 
         # Next morning after 07:15: the daily email jobs run for the first time.
         tomorrow = self.names(claim_due_jobs(self.sast(2026, 11, 18, 7, 20)))

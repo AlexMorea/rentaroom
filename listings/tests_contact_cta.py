@@ -50,14 +50,16 @@ class SupportLinkTests(TestCase):
             f"Room #{self.room.id}: Spacious Single Room in Mamelodi East",
         )
 
-    def test_support_button_opens_a_tagged_chat(self):
+    def test_support_button_opens_our_chat_with_nothing_typed(self):
         resp = self.client.get(reverse("room_list"))
-        self.assertContains(resp, "https://wa.me/27717243852?text=" + quote("[Rooms4You app · Browse rooms]"))
+        # Opens our chat with nothing typed in: people write their own message.
+        self.assertContains(resp, 'href="https://wa.me/27717243852"')
+        self.assertNotContains(resp, "wa.me/27717243852?text=")
         self.assertContains(resp, ">Help<")
 
-    def test_room_page_support_note_names_the_room_and_says_it_is_not_the_landlord(self):
+    def test_room_page_support_note_says_it_is_not_the_landlord(self):
         resp = self.client.get(reverse("room_detail", args=[self.room.id]))
-        self.assertContains(resp, quote(f"Room #{self.room.id}: Spacious Single Room"))
+        self.assertContains(resp, 'href="https://wa.me/27717243852"')
         self.assertContains(resp, "this goes to our team, not the landlord")
 
 

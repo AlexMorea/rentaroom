@@ -40,11 +40,12 @@ logger = logging.getLogger(__name__)
 @require_POST
 def add_review(request, room_id):
     room = get_object_or_404(Room, id=room_id)
+    reviews_url = reverse("room_detail", args=[room.id]) + "#reviews"
 
     # ROLE CHECK (SYSTEM MESSAGE INSTEAD OF RAW ERROR)
     if hasattr(request.user, "profile") and request.user.profile.role != "tenant":
         messages.warning(request, "Only tenants are allowed to review rooms.")
-        return redirect("room_detail", pk=room.id)
+        return redirect(reviews_url)
 
     # Only tenants who've actually reached out about this room can review
     # it - otherwise anyone could review any room sight unseen, and since
@@ -54,10 +55,10 @@ def add_review(request, room_id):
             request,
             "You can review a room after contacting the landlord about it."
         )
-        return redirect("room_detail", pk=room.id)
+        return redirect(reviews_url)
 
     rating = request.POST.get("rating")
-    comment = request.POST.get("comment", "")
+    comment = (request.POST.get("comment") or "").strip()[:1000]
 
     try:
         rating = int(rating)
@@ -65,10 +66,10 @@ def add_review(request, room_id):
         rating = None
 
     if rating is None or not (1 <= rating <= 5):
-        messages.error(request, "Please provide a rating between 1 and 5 stars.")
-        return redirect("room_detail", pk=room.id)
+        messages.error(request, "Please tap a star to choose your rating (1 to 5).")
+        return redirect(reviews_url)
 
-    Review.objects.update_or_create(
+    _review, created = Review.objects.update_or_create(
         room=room,
         user=request.user,
         defaults={
@@ -77,8 +78,8 @@ def add_review(request, room_id):
         }
     )
 
-    messages.success(request, "Your review has been submitted successfully.")
-    return redirect("room_detail", pk=room.id)
+    messages.success(request, "Thanks! Your review is posted." if created else "Your review is updated.")
+    return redirect(reviews_url)
 
 
 VALID_REPORT_REASONS = {choice for choice, _label in FraudReport.CATEGORY_CHOICES}
@@ -88,25 +89,43 @@ VALID_REPORT_REASONS = {choice for choice, _label in FraudReport.CATEGORY_CHOICE
 @require_POST
 def report_room(request, pk):
     room = get_object_or_404(Room, pk=pk)
+    report_url = reverse("room_detail", args=[room.id]) + "#report"
 
     reason = (request.POST.get("reason") or "").strip()
-    detail = (request.POST.get("detail") or "").strip()
+    detail = (request.POST.get("detail") or "").strip()[:1500]
+
+    if room.owner_id == request.user.id:
+        messages.info(request, "You can't report your own listing.")
+        return redirect(report_url)
 
     # reason required
     if not reason:
         messages.error(
             request,
-            "Please select a reason to report this listing."
+            "Please choose what's wrong with this listing."
         )
-        return redirect("room_detail", pk=room.id)
+        return redirect(report_url)
 
     # if "other", require detail
     if reason.lower() == "other" and not detail:
         messages.error(
             request,
-            "Please provide more detail for 'Other'."
+            "Please tell us what happened, so our team knows what to check."
         )
-        return redirect("room_detail", pk=room.id)
+        return redirect(report_url)
+
+    # One open report per person per listing: a second tap shouldn't file
+    # (and email the team about) the same thing twice.
+    existing = FraudReport.objects.filter(
+        reporter=request.user, room=room,
+        status__in=(FraudReport.STATUS_NEW, FraudReport.STATUS_INVESTIGATING),
+    ).first()
+    if existing:
+        messages.info(
+            request,
+            f"You've already reported this listing (ref {existing.reference_code}). Our team is looking into it.",
+        )
+        return redirect(report_url)
 
     logger.info(
         f"ROOM REPORT | room={room.id} | "
@@ -129,11 +148,11 @@ def report_room(request, pk):
 
     messages.success(
         request,
-        f"Thanks! Your report was received ✅ (ref {report.reference_code}). "
-        "Our Trust & Safety team will review this listing."
+        f"Thanks, your report was received (ref {report.reference_code}). "
+        "Our Trust & Safety team will check this listing."
     )
 
-    return redirect("room_detail", pk=room.id)
+    return redirect(report_url)
 
 
 @login_required

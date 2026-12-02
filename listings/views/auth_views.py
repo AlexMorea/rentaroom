@@ -45,6 +45,7 @@ from ..utils import (
     send_otp_whatsapp,
     send_welcome_email,
     send_welcome_whatsapp,
+    is_disposable_email,
     parse_phone,
     unique_username_for,
 )
@@ -222,15 +223,15 @@ def register(request):
                 logger.exception("Failed to send signup OTP email for user %s", user.pk)
                 messages.warning(
                     request,
-                    "Account created, but we couldn't send the OTP email. "
-                    "Use the resend button on the next page to try again."
+                    "Your account is created, but we couldn't email your code just now. "
+                    "Tap \"Send a new code\" below in a minute, or contact our support team."
                 )
             else:
                 set_otp_cooldown(user.id)
 
                 messages.success(
                     request,
-                    "Account created. Enter the OTP sent to your email."
+                    "Account created. Enter the 6-digit code we just emailed you."
                 )
 
             send_otp_whatsapp(user, otp)
@@ -246,6 +247,132 @@ def register(request):
         {"form": form, "next_url": next_url}
     )
 
+
+
+def mask_email(email):
+    """"thandi@gmail.com" -> "th••••@gmail.com": enough to spot a typo,
+    without printing the whole address on the page."""
+    local, _, domain = (email or "").partition("@")
+    if not domain:
+        return email or ""
+    shown = local[:2] if len(local) > 3 else local[:1]
+    return f"{shown}{'•' * min(4, max(2, len(local) - len(shown)))}@{domain}"
+
+
+def _verify_page(request, user):
+    return render(request, "listings/verify_account.html", {
+        **_otp_timer_context(user),
+        "masked_email": mask_email(user.email),
+        "pending_email": user.email,
+    })
+
+
+# Fixing a mistyped address on the verify page: a few tries an hour.
+PENDING_EMAIL_CHANGES_PER_HOUR = 3
+
+
+@require_POST
+def change_pending_email(request):
+    """"Wrong email?" on the verify page. Someone who typed their address
+    wrong at signup never got the code and had no way to fix it - they
+    were stuck. Only for the account waiting for verification in this
+    browser's session, before it's verified."""
+    user_id = request.session.get("pending_user_id")
+    if not user_id:
+        return redirect("login")
+    user = get_object_or_404(User, id=user_id)
+    profile, _ = Profile.objects.get_or_create(user=user)
+    if profile.is_email_verified:
+        return redirect("login")
+
+    new_email = (request.POST.get("email") or "").strip().lower()
+    try:
+        validate_email(new_email)
+    except ValidationError:
+        messages.error(request, "Please enter a valid email address.")
+        return redirect("verify_account")
+    if new_email == (user.email or "").lower():
+        messages.info(request, "That's the address we already have. Check your spam folder, or send a new code.")
+        return redirect("verify_account")
+    if is_disposable_email(new_email):
+        messages.error(request, "Please use an email address you'll keep using, not a temporary inbox.")
+        return redirect("verify_account")
+    if User.objects.filter(email__iexact=new_email).exclude(pk=user.pk).exists():
+        messages.error(request, "That email address already has an account. Try logging in instead.")
+        return redirect("verify_account")
+    if ratelimit.hit(f"pending_email_change_{user.id}", PENDING_EMAIL_CHANGES_PER_HOUR, 3600):
+        messages.error(request, "You've changed your email a few times already. Please try again in an hour, or contact support.")
+        return redirect("verify_account")
+
+    old_email = user.email
+    user.email = new_email
+    if user.username == old_email:
+        user.username = unique_username_for(new_email)
+    user.save(update_fields=["email", "username"])
+
+    otp = generate_otp()
+    PhoneOTP.objects.filter(user=user).delete()
+    PhoneOTP.objects.create(user=user, phone_number="email_verification", otp=otp)
+    cache.delete(f"otp_attempts_{user.id}")
+    try:
+        send_otp_email(user, otp)
+    except Exception:
+        logger.exception("Failed to send OTP after email change for user %s", user.pk)
+        messages.warning(request, f"Email updated to {new_email}, but we couldn't send the code just now. Tap \"Send a new code\" in a minute.")
+        return redirect("verify_account")
+    set_otp_cooldown(user.id)
+    messages.success(request, f"Done. We've sent a new code to {new_email}.")
+    return redirect("verify_account")
+
+
+@never_cache
+def finish_signup(request, token):
+    """The button in the "finish creating your account" email. GET shows a
+    one-button page; the POST verifies the email and signs them in. (A
+    plain GET mustn't do it: email security scanners open links before
+    the person does.)"""
+    from ..signup_resume import read_token
+
+    user = read_token(token)
+    if user is None:
+        messages.info(
+            request,
+            "That link has expired. Log in with your email and password and we'll send you a new code.",
+        )
+        return redirect("login")
+
+    profile, _ = Profile.objects.get_or_create(user=user)
+    membership = getattr(user, "membership", None)
+    if not user.is_active or (membership is not None and membership.status == "suspended"):
+        messages.error(request, "This account can't be used. Please contact our support team.")
+        return redirect("login")
+    if profile.is_email_verified:
+        if request.user.is_authenticated and request.user.pk == user.pk:
+            return redirect(get_user_state(user)["next_route"])
+        messages.info(request, "Your account is already verified. Log in to continue.")
+        return redirect("login")
+
+    if request.method != "POST":
+        return render(request, "listings/finish_signup.html", {
+            "first_name": user.first_name, "masked_email": mask_email(user.email),
+        })
+
+    profile.is_email_verified = True
+    profile.is_phone_verified = True
+    profile.save(update_fields=["is_email_verified", "is_phone_verified"])
+    PhoneOTP.objects.filter(user=user).delete()
+    try:
+        send_welcome_email(user)
+    except Exception:
+        logger.exception("Failed to send welcome email for user %s", user.pk)
+    send_welcome_whatsapp(user)
+
+    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    request.session.pop("pending_user_id", None)
+    messages.success(request, "You're in. Your account is verified 🎉")
+    response = redirect(get_user_state(user)["next_route"])
+    remember_device(response, request, user)
+    return response
 
 
 def _otp_timer_context(user, purpose=None):
@@ -280,12 +407,12 @@ def verify_account(request):
         attempt_key = f"otp_attempts_{user.id}"
 
         if ratelimit.over_limit(attempt_key, OTP_MAX_ATTEMPTS):
-            messages.error(request, "Too many attempts. Try again later.")
-            return render(request, "listings/verify_account.html", _otp_timer_context(user))
+            messages.error(request, "Too many wrong codes. Send yourself a new code below, then try again.")
+            return _verify_page(request, user)
 
         if not otp_input:
-            messages.error(request, "Enter OTP.")
-            return render(request, "listings/verify_account.html", _otp_timer_context(user))
+            messages.error(request, "Enter the 6-digit code from your email.")
+            return _verify_page(request, user)
 
         record = PhoneOTP.objects.filter(
             user=user,
@@ -335,11 +462,11 @@ def verify_account(request):
             remember_device(response, request, user)
             return response
 
-        messages.error(request, "Invalid or expired OTP")
+        messages.error(request, "That code didn't work. Check you typed the newest one (each new code replaces the last), or send a new code.")
 
         ratelimit.incr(attempt_key, OTP_ATTEMPT_WINDOW_SECONDS)
 
-    return render(request, "listings/verify_account.html", _otp_timer_context(user))
+    return _verify_page(request, user)
 
 
 @never_cache
@@ -547,11 +674,11 @@ def verify_device(request):
 
         if ratelimit.over_limit(attempt_key, OTP_MAX_ATTEMPTS):
             messages.error(request, "Too many attempts. Try logging in again later.")
-            return render(request, "listings/verify_device.html", _otp_timer_context(user, DEVICE_OTP_PURPOSE))
+            return render(request, "listings/verify_device.html", {**_otp_timer_context(user, DEVICE_OTP_PURPOSE), "masked_email": mask_email(user.email)})
 
         if not otp_input:
             messages.error(request, "Enter the code.")
-            return render(request, "listings/verify_device.html", _otp_timer_context(user, DEVICE_OTP_PURPOSE))
+            return render(request, "listings/verify_device.html", {**_otp_timer_context(user, DEVICE_OTP_PURPOSE), "masked_email": mask_email(user.email)})
 
         record = PhoneOTP.objects.filter(
             user=user,
@@ -582,7 +709,7 @@ def verify_device(request):
         messages.error(request, "Invalid or expired code.")
         ratelimit.incr(attempt_key, OTP_ATTEMPT_WINDOW_SECONDS)
 
-    return render(request, "listings/verify_device.html", _otp_timer_context(user, DEVICE_OTP_PURPOSE))
+    return render(request, "listings/verify_device.html", {**_otp_timer_context(user, DEVICE_OTP_PURPOSE), "masked_email": mask_email(user.email)})
 
 
 def resend_device_otp(request):
@@ -696,7 +823,7 @@ def resend_account_otp(request):
         logger.exception("Failed to send resend OTP email for user %s", user.pk)
         return JsonResponse({
             "level": "error",
-            "message": "Couldn't send the OTP email. Please try again shortly."
+            "message": "We couldn't send the code just now. Try again in a minute, or WhatsApp our support team."
         }, status=502)
 
     send_otp_whatsapp(user, otp)
@@ -855,6 +982,7 @@ def change_email(request):
         try:
             send_template_email(
                 essential=True,
+                send_now=True,
                 subject="Your code to confirm your new email address",
                 to_email=new_email,
                 template="emails/change_email.html",

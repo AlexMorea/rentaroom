@@ -9,12 +9,8 @@ home address already come from signup.
 from __future__ import annotations
 
 from datetime import timedelta
-from urllib.parse import quote
 
 from django.conf import settings
-from django.urls import reverse
-
-SITE = "https://www.rooms4you.co.za"
 
 # Days between reminders: the first a day after their first listing,
 # then 2, 4 and every 7 days after that, up to MAX_REMINDERS.
@@ -40,19 +36,6 @@ def needed_items(profile) -> list[str]:
 
 
 def whatsapp_url(user) -> str:
-    """Opens a WhatsApp chat with support, with the message started."""
-    profile = getattr(user, "profile", None)
-    room = user.rooms.order_by("created_at").first() if hasattr(user, "rooms") else None
-    name = f"{user.first_name} {user.last_name}".strip() or user.email
-    lines = [
-        "[Rooms4You app · Get verified]",
-        "Hi Rooms4You, I'd like to get my Verified badge.",
-        f"Name: {name}",
-        f"Email: {user.email}",
-    ]
-    if room is not None:
-        lines.append(f"My listing: {SITE}{reverse('room_detail', args=[room.pk])}")
-    if profile is not None and profile.is_agent_or_agency:
-        lines.append(f"PPRA / FFC number: {profile.ppra_number or '(adding it here)'}")
-    lines.append("I'll send a photo of the room taken today and my location pin from the property.")
-    return f"https://wa.me/{settings.SUPPORT_WHATSAPP_NUMBER}?text={quote(chr(10).join(lines))}"
+    """Opens a WhatsApp chat with support - nothing typed in; the
+    landlord writes their own message and sends the photo and pin."""
+    return f"https://wa.me/{settings.SUPPORT_WHATSAPP_NUMBER}"

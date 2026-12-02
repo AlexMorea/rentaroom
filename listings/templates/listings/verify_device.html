@@ -1,5 +1,6 @@
 {% extends "listings/base.html" %}
 {% load static %}
+{% load support_tags %}
 
 {% block title %}
 Verify Device | Rooms4You
@@ -23,8 +24,8 @@ auth-page
 
     <p class="auth-hint va-intro">
       To keep your account safe, we check once on each new phone or browser. We've
-      emailed you a 6-digit code. Enter it below and we'll remember this device for
-      next time.
+      emailed a 6-digit code to <strong>{{ masked_email|default:"your email address" }}</strong>.
+      Enter it below and we'll remember this device for next time.
     </p>
 
     <form method="POST" class="auth-form va-form">
@@ -69,7 +70,8 @@ auth-page
       <p class="va-expiry" data-otp-expiry aria-live="polite"></p>
 
       <p class="auth-hint va-resend-label">
-        Didn't get the email? Check your spam folder, or ask for a new code.
+        Can't find it? Check your <strong>Spam</strong>, <strong>Promotions</strong> or <strong>Updates</strong> folders
+        and search for <strong>Rooms4You</strong>. Each new code replaces the last one.
       </p>
 
       <button type="button" class="btn-secondary va-resend-btn" data-otp-resend>
@@ -77,6 +79,10 @@ auth-page
       </button>
 
       <div class="va-resend-message" data-otp-message aria-live="polite"></div>
+      <p class="va-support">
+        No longer use that email, or still stuck?
+        <a href="{% support_whatsapp_url %}" target="_blank" rel="noopener noreferrer">WhatsApp our support team</a>.
+      </p>
 
     </div>
 
@@ -130,6 +136,8 @@ auth-page
     padding-top: 20px;
     border-top: 1px solid var(--border);
   }
+  .va-support { margin: 16px 0 0; font-size: 0.86rem; color: var(--text-muted); }
+  .va-support a { color: var(--link); font-weight: 700; }
   .va-resend-label {
     margin-bottom: 12px;
     text-align: center;

@@ -68,6 +68,8 @@ JOBS = (
     # Scam warning signs on recent listings; emails the safety team about
     # new high-risk ones (flags only, nothing is hidden).
     Job("flag_risky_listings", "flag_risky_listings", ("--force",), every="hourly"),
+    # "Finish creating your account" for sign-ups that never verified.
+    Job("remind_unfinished_signups", "remind_unfinished_signups", ("--force",), every="hourly", sends_email=True),
     Job("compute_response_stats", "compute_response_stats", ("--force",), hour=6, minute=30),
     # POPIA retention: Guardian location data after 30 days, panic records after 12 months.
     Job("purge_guardian_data", "purge_guardian_data", ("--force",), hour=3, minute=0),

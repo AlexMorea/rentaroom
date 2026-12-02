@@ -148,7 +148,9 @@
         {# avg_rating_value/reviews_count are annotated by room_views._room_cards. #}
         {# Never fall back to room.avg_rating/review_count here: each is a query per card. #}
         {% if room.avg_rating_value %}
-          <span class="rating rc-rating"><span class="rc-rating-star" aria-hidden="true">★</span>{{ room.avg_rating_value|floatformat:1 }} <span class="rc-rating-count">({{ room.reviews_count }})</span></span>
+          <span class="rating rc-rating" role="link" tabindex="0"
+            data-href="{% url 'room_detail' room.id %}#reviews"
+            aria-label="Rated {{ room.avg_rating_value|floatformat:1 }} out of 5 from {{ room.reviews_count }} review{{ room.reviews_count|pluralize }}: see the reviews"><span class="rc-rating-star" aria-hidden="true">★</span>{{ room.avg_rating_value|floatformat:1 }} <span class="rc-rating-count">({{ room.reviews_count }})</span></span>
         {% endif %}
       </div>
 
@@ -585,7 +587,15 @@
     font-size: 0.78rem;
     font-weight: 700;
     color: var(--text);
+    padding: 3px 8px;
+    margin: -3px 0;
+    border-radius: 999px;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
   }
+  .rc-rating:hover, .rc-rating:focus-visible { background: var(--dm-bg-fef3c7, #fef3c7); outline: none; }
+  .rc-rating-count { text-decoration: underline; text-underline-offset: 2px; }
   .rc-rating-star {
     margin-right: 3px;
     color: #f59e0b;
@@ -674,3 +684,23 @@
     .rc-title { font-size: 1rem; }
   }
 </style>
+
+<script>
+  // Tapping a card's star rating opens the room straight at its reviews
+  // (the rest of the card opens the room as usual). Set up once; covers
+  // cards added later by "Browse more".
+  (function () {
+    if (window.__rcRatingLinks) return;
+    window.__rcRatingLinks = true;
+    function go(e) {
+      var el = e.target.closest && e.target.closest(".rc-rating[data-href]");
+      if (!el) return;
+      if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      e.stopPropagation();
+      window.location.href = el.dataset.href;
+    }
+    document.addEventListener("click", go, true);
+    document.addEventListener("keydown", go, true);
+  })();
+</script>
