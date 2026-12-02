@@ -90,6 +90,14 @@
 .rl-scam-warning {
   max-width: 980px;
   margin: 6px auto 18px;
+  line-height: 1.45;
+}
+.rl-scam-warning a {
+  margin-left: 4px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  white-space: nowrap;
 }
 
 @media (max-width: 640px) {
@@ -327,23 +335,6 @@
   font-weight: 700;
 }
 
-.rl-trust-tip {
-  max-width: 1000px;
-  margin: 0 auto 18px;
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--dm-bg-f0fdf4, #f0fdf4);
-  border: 1px solid rgba(22, 163, 74, 0.3);
-}
-.rl-trust-tip p { margin: 0; font-size: 0.9rem; line-height: 1.5; color: var(--text); }
-.rl-trust-tip a { color: var(--link); font-weight: 700; white-space: nowrap; }
-.rl-trust-tip-icon {
-  flex: 0 0 24px; height: 24px; display: grid; place-items: center; border-radius: 50%;
-  background: #16a34a; color: #fff; font-weight: 800; font-size: 0.85rem;
-}
 .rl-verified-check {
   display: flex;
   align-items: center;
@@ -646,31 +637,26 @@
     </form>
   </div>
 
-<div class="scam-warning rl-scam-warning">
-  🛡 Never pay deposits upfront without viewing the property and confirming the landlord's identity.
+<!-- One short safety line: prefer verified landlords, never pay before
+     viewing. Kept to a line or two so the first listing stays close. -->
+<div class="scam-warning rl-scam-warning" role="note">
+  🛡 Look for <strong>&#10003; Verified</strong> landlords, and never pay a deposit before you've viewed the room.
+  {% if values.verified %}
+    <a href="{% querystring verified=None page=None %}">Show all</a>
+  {% else %}
+    <a href="{% querystring verified=1 page=None %}">Verified only</a>
+  {% endif %}
 </div>
 
-<!-- HOW IT WORKS - three steps that teach "open the room, then contact
-     the landlord" (the floating Help button is for app support). Can be
-     closed; stays closed on this browser. -->
+<!-- HOW IT WORKS - one slim row for visitors who aren't signed in yet
+     (members already know the steps). Can be closed; stays closed on
+     this browser. -->
+{% if not user.is_authenticated %}
 <section class="rl-howto" id="rlHowto" aria-label="How Rooms4You works">
   <ol class="rl-howto-steps">
-    <li>
-      <span class="rl-howto-num">1</span>
-      <span class="rl-howto-text"><strong>Browse</strong> rooms near you</span>
-    </li>
-    <li>
-      <span class="rl-howto-num">2</span>
-      <span class="rl-howto-text"><strong>Tap a room</strong> for photos &amp; details</span>
-    </li>
-    <li>
-      <span class="rl-howto-num">3</span>
-      {% if user.is_authenticated %}
-      <span class="rl-howto-text"><strong>Contact the landlord</strong> by call, WhatsApp or chat</span>
-      {% else %}
-      <span class="rl-howto-text"><strong>Sign up free</strong> to call or WhatsApp the landlord</span>
-      {% endif %}
-    </li>
+    <li>Browse</li>
+    <li>Open a room</li>
+    <li>Sign up to contact</li>
   </ol>
   <button type="button" class="rl-howto-close" id="rlHowtoClose" aria-label="Hide these tips">×</button>
 </section>
@@ -686,78 +672,56 @@
     });
   })();
 </script>
+{% endif %}
 <style>
   .rl-howto {
     position: relative;
-    margin: 14px 0 6px;
-    padding: 12px 40px 12px 12px;
-    border-radius: 16px;
+    max-width: 980px;
+    margin: -8px auto 14px;
+    padding: 6px 36px 6px 10px;
+    border-radius: 999px;
     background: var(--card);
     border: 1px solid var(--border);
   }
-  .rl-howto[hidden] {
-    display: none;
-  }
+  .rl-howto[hidden] { display: none; }
   .rl-howto-steps {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .rl-howto-steps li {
     display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    min-width: 0;
-  }
-  .rl-howto-num {
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: var(--link);
-    color: #fff;
-    font-size: 0.78rem;
-    font-weight: 800;
-  }
-  .rl-howto-text {
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
     font-size: 0.8rem;
-    line-height: 1.35;
-    color: var(--text-muted);
-  }
-  .rl-howto-text strong {
+    font-weight: 600;
     color: var(--text);
+    white-space: nowrap;
+  }
+  .rl-howto-steps li + li::before {
+    content: "›";
+    margin: 0 8px;
+    color: var(--link);
+    font-weight: 800;
   }
   .rl-howto-close {
     position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 30px;
-    height: 30px;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
     border: 0;
     border-radius: 50%;
     background: transparent;
     color: var(--text-muted);
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     line-height: 1;
     cursor: pointer;
   }
-  .rl-howto-close:hover {
-    background: var(--card-sunken);
-    color: var(--text);
-  }
-  @media (max-width: 520px) {
-    .rl-howto-steps {
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-    .rl-howto-steps li {
-      align-items: center;
-    }
+  .rl-howto-close:hover { background: var(--card-sunken); color: var(--text); }
+  @media (max-width: 380px) {
+    .rl-howto-steps { font-size: 0.74rem; }
+    .rl-howto-steps li + li::before { margin: 0 5px; }
   }
 </style>
 
@@ -784,19 +748,6 @@
   {% endif %}
 </div>
 {% endif %}
-
-<div class="rl-trust-tip" role="note">
-  <span class="rl-trust-tip-icon" aria-hidden="true">&#10003;</span>
-  <p>
-    <strong>Look for the Verified badge.</strong> It means our team has checked the landlord. With
-    listings that aren't verified yet, always view the room first and never pay before you have.
-    {% if values.verified %}
-      <a href="{% querystring verified=None page=None %}">Show all listings</a>
-    {% else %}
-      <a href="{% querystring verified=1 page=None %}">Show verified only</a>
-    {% endif %}
-  </p>
-</div>
 
 {% if show_location_suggestion %}
 <div class="rl-suggestion">

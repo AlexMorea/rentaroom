@@ -70,7 +70,7 @@ class LoggedOutContactTests(TestCase):
         resp = self.client.get(reverse("room_list"))
         self.assertContains(resp, "View room &amp; contact landlord")
         self.assertContains(resp, "unlock with a free account")
-        self.assertContains(resp, "<strong>Sign up free</strong> to call or WhatsApp the landlord", html=True)
+        self.assertContains(resp, "<li>Sign up to contact</li>", html=True)
 
     def test_room_page_explains_and_offers_both_ways_in(self):
         resp = self.client.get(reverse("room_detail", args=[self.room.id]))

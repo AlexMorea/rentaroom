@@ -298,7 +298,7 @@ class TenantTrustNoteTests(TestCase):
 
         self.assertContains(resp, "Checked room")
         self.assertNotContains(resp, "Unchecked room")
-        self.assertContains(resp, "Look for the Verified badge.")
+        self.assertContains(resp, "landlords, and never pay a deposit before")
 
     def test_dashboard_asks_unverified_landlords_to_get_verified(self):
         owner = make_owner()

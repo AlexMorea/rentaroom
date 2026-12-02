@@ -3,7 +3,7 @@
 <div class="imgmgr-shell">
   <div class="imgmgr-head">
     <div>
-      <h2 class="imgmgr-title">Manage Images</h2>
+      <h2 class="imgmgr-title">Room photos</h2>
 
       <p style="margin: 6px 0 14px; opacity: 0.8">
         You have <strong>{{ img_count }}/{{ max_images }}</strong> images used.
@@ -50,58 +50,46 @@
 
     <!-- Existing images -->
     <div class="imgmgr-label im-current-label">Current photos</div>
-    <p class="im-reorder-hint">Use the arrows to change the order rooms will see these photos in - the first photo is the cover image.</p>
+    {% if room.images.all %}
+    <p class="im-reorder-hint">
+      <strong>Drag a photo by its handle to change the order</strong>, or use the arrows. The first photo is your
+      <strong>cover photo</strong>: the one tenants see first on Browse and on your room page.
+    </p>
+    {% endif %}
 
-    <div class="imgmgr-grid im-grid">
+    <div class="imgmgr-grid im-grid" id="imGrid" data-order-url="{% url 'save_room_image_order' room.id %}">
       {% for img in room.images.all|slice:":10" %}
-      <div class="imgmgr-item im-item">
-        {% if forloop.first %}
-          <span class="im-cover-badge">Cover photo</span>
-        {% endif %}
+      <div class="imgmgr-item im-item" data-id="{{ img.id }}">
+        <span class="im-cover-badge"{% if not forloop.first %} hidden{% endif %}>&#9733; Cover photo</span>
+        <span class="im-pos" aria-hidden="true">{{ forloop.counter }}</span>
+        <button type="button" class="im-handle" aria-label="Move photo {{ forloop.counter }}: drag, or use the arrow keys" title="Drag to move">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0 7a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm-1.5 8.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM18 5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm-1.5 8.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM18 19a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg>
+        </button>
 
         <img
           class="imgmgr-img im-img"
-          src="{{ img.image|cl_url:'thumb' }}" srcset="{{ img.image|cl_srcset:'thumb' }}" sizes="160px" loading="lazy" decoding="async"
-          alt="Room photo"
+          src="{{ img.image|cl_url:'thumb' }}" srcset="{{ img.image|cl_srcset:'thumb' }}" sizes="200px" loading="lazy" decoding="async"
+          alt="Room photo {{ forloop.counter }}" draggable="false"
         />
 
         <div class="im-controls">
           <div class="im-reorder-btns">
-            <button
-              type="submit"
-              form="imReorderForm{{ img.id }}up"
-              class="im-reorder-btn"
-              {% if forloop.first %}disabled{% endif %}
-              aria-label="Move photo earlier"
-            >
-              ↑
-            </button>
-            <button
-              type="submit"
-              form="imReorderForm{{ img.id }}down"
-              class="im-reorder-btn"
-              {% if forloop.last %}disabled{% endif %}
-              aria-label="Move photo later"
-            >
-              ↓
-            </button>
+            <button type="submit" form="imReorderForm{{ img.id }}up" class="im-reorder-btn" data-move="-1"
+              {% if forloop.first %}disabled{% endif %} aria-label="Move photo earlier">&larr;</button>
+            <button type="submit" form="imReorderForm{{ img.id }}down" class="im-reorder-btn" data-move="1"
+              {% if forloop.last %}disabled{% endif %} aria-label="Move photo later">&rarr;</button>
           </div>
-
-          <button
-            type="submit"
-            name="delete"
-            value="{{ img.id }}"
-            class="im-delete-btn"
-            onclick="return confirm('Delete this photo?');"
-          >
-            🗑 Delete
-          </button>
+          <button type="submit" name="delete" value="{{ img.id }}" class="im-delete-btn"
+            onclick="return confirm('Delete this photo?');" aria-label="Delete photo">&#128465;</button>
         </div>
+        <button type="submit" form="imCoverForm{{ img.id }}" class="im-cover-btn" data-cover
+          {% if forloop.first %}hidden{% endif %}>&#9733; Make cover photo</button>
       </div>
       {% empty %}
       <p class="imgmgr-empty">No photos yet. Upload your first images above.</p>
       {% endfor %}
     </div>
+    <p class="im-save-status" id="imSaveStatus" role="status" aria-live="polite"></p>
   </form>
 
   <!-- Separate tiny forms for reorder buttons, so they submit
@@ -110,6 +98,7 @@
   {% for img in room.images.all|slice:":10" %}
   <form method="post" action="{% url 'reorder_room_image' img.id 'up' %}" id="imReorderForm{{ img.id }}up" class="im-hidden-form">{% csrf_token %}</form>
   <form method="post" action="{% url 'reorder_room_image' img.id 'down' %}" id="imReorderForm{{ img.id }}down" class="im-hidden-form">{% csrf_token %}</form>
+  <form method="post" action="{% url 'save_room_image_order' room.id %}" id="imCoverForm{{ img.id }}" class="im-hidden-form">{% csrf_token %}<input type="hidden" name="order" value="{{ img.id }}"></form>
   {% endfor %}
 
 </div>
@@ -244,6 +233,76 @@
   .im-hidden-form {
     display: none;
   }
+  .im-cover-badge[hidden], .im-cover-btn[hidden] { display: none; }
+  /* Position number top-left; the cover badge sits on the photo's
+     bottom edge so the two never overlap. */
+  .im-item .im-cover-badge { top: 98px; }
+  .im-pos {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    z-index: 2;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.72);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+  .im-handle {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 3;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.68);
+    color: #fff;
+    cursor: grab;
+    touch-action: none;
+  }
+  .im-handle:active { cursor: grabbing; }
+  .im-handle:focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 5px #0B6FBF; }
+  .im-item { transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease; user-select: none; }
+  .im-item.is-dragging {
+    opacity: 0.85;
+    transform: scale(1.04);
+    box-shadow: 0 16px 34px rgba(15, 23, 42, 0.28);
+    z-index: 5;
+    border-color: #0B6FBF;
+  }
+  .im-item.is-moved { animation: im-moved 0.6s ease; }
+  @keyframes im-moved { 0% { box-shadow: 0 0 0 3px #16a34a; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .im-delete-btn { font-size: 1.05rem; padding: 6px 8px; border-radius: 8px; }
+  .im-delete-btn:hover { background: rgba(220, 38, 38, 0.1); }
+  .im-cover-btn {
+    display: block;
+    width: calc(100% - 20px);
+    margin: 0 10px 10px;
+    min-height: 34px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--card-sunken);
+    color: var(--text);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .im-cover-btn:hover { border-color: #0B6FBF; color: #0B6FBF; }
+  .im-save-status { min-height: 1.4em; margin: 10px 0 0; font-size: 0.86rem; font-weight: 600; color: var(--text-muted); }
+  .im-save-status.is-ok { color: #16a34a; }
+  .im-save-status.is-error { color: #dc2626; }
+  @media (prefers-reduced-motion: reduce) {
+    .im-item, .im-item.is-moved { transition: none; animation: none; }
+  }
 
   @media (max-width: 480px) {
     .im-grid {
@@ -289,6 +348,134 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 });
+</script>
+
+<script>
+  // Photo order: drag a photo by its handle (mouse, touch or pen), use
+  // the arrows, or "Make cover photo". The new order saves itself. Without
+  // JavaScript the same buttons submit their small forms instead.
+  (function () {
+    var grid = document.getElementById("imGrid");
+    if (!grid || !grid.querySelector(".im-item")) return;
+    var url = grid.dataset.orderUrl;
+    var status = document.getElementById("imSaveStatus");
+    var tokenInput = document.querySelector("#imgmgrForm [name=csrfmiddlewaretoken]");
+    var csrf = tokenInput ? tokenInput.value : "";
+
+    function tiles() { return Array.prototype.slice.call(grid.querySelectorAll(".im-item")); }
+
+    function refresh() {
+      var all = tiles();
+      all.forEach(function (t, i) {
+        t.querySelector(".im-pos").textContent = i + 1;
+        t.querySelector(".im-cover-badge").hidden = i !== 0;
+        var cover = t.querySelector("[data-cover]");
+        if (cover) cover.hidden = i === 0;
+        t.querySelector('[data-move="-1"]').disabled = i === 0;
+        t.querySelector('[data-move="1"]').disabled = i === all.length - 1;
+        t.querySelector(".im-handle").setAttribute("aria-label", "Move photo " + (i + 1) + ": drag, or use the arrow keys");
+      });
+    }
+
+    var saveTimer = null;
+    function save() {
+      clearTimeout(saveTimer);
+      status.className = "im-save-status";
+      status.textContent = "Saving the new order…";
+      saveTimer = setTimeout(function () {
+        var body = new FormData();
+        body.append("order", tiles().map(function (t) { return t.dataset.id; }).join(","));
+        fetch(url, {
+          method: "POST",
+          body: body,
+          credentials: "same-origin",
+          headers: { "X-CSRFToken": csrf, "X-Requested-With": "XMLHttpRequest" },
+        })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(function () {
+            status.className = "im-save-status is-ok";
+            status.textContent = "\u2713 Order saved. Tenants now see photo 1 first.";
+          })
+          .catch(function () {
+            status.className = "im-save-status is-error";
+            status.textContent = "Couldn't save the order. Check your connection and try again.";
+          });
+      }, 350);
+    }
+
+    function flash(tile) {
+      tile.classList.remove("is-moved");
+      void tile.offsetWidth;
+      tile.classList.add("is-moved");
+    }
+
+    function move(tile, delta) {
+      var all = tiles();
+      var i = all.indexOf(tile), j = i + delta;
+      if (j < 0 || j >= all.length) return;
+      grid.insertBefore(tile, delta < 0 ? all[j] : all[j].nextSibling);
+      refresh();
+      flash(tile);
+      save();
+    }
+
+    grid.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-move], [data-cover]");
+      if (!btn || !grid.contains(btn)) return;
+      e.preventDefault();
+      var tile = btn.closest(".im-item");
+      if (btn.hasAttribute("data-cover")) {
+        grid.insertBefore(tile, grid.firstElementChild);
+        refresh();
+        flash(tile);
+        save();
+        tile.querySelector(".im-handle").focus();
+      } else {
+        move(tile, parseInt(btn.dataset.move, 10));
+        if (btn.disabled) tile.querySelector(".im-handle").focus(); else btn.focus();
+      }
+    });
+
+    // Dragging by the handle.
+    var dragging = null;
+    grid.addEventListener("pointerdown", function (e) {
+      var handle = e.target.closest(".im-handle");
+      if (!handle) return;
+      e.preventDefault();
+      dragging = handle.closest(".im-item");
+      dragging.classList.add("is-dragging");
+      try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    grid.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      var el = document.elementFromPoint(e.clientX, e.clientY);
+      var over = el && el.closest ? el.closest(".im-item") : null;
+      if (!over || over === dragging || over.parentNode !== grid) return;
+      // Moving onto another photo takes its place.
+      var all = tiles();
+      grid.insertBefore(dragging, all.indexOf(over) > all.indexOf(dragging) ? over.nextSibling : over);
+      refresh();
+    });
+    function endDrag() {
+      if (!dragging) return;
+      var tile = dragging;
+      dragging = null;
+      tile.classList.remove("is-dragging");
+      flash(tile);
+      save();
+    }
+    grid.addEventListener("pointerup", endDrag);
+    grid.addEventListener("pointercancel", endDrag);
+
+    // Keyboard: focus a handle, then use the arrow keys.
+    grid.addEventListener("keydown", function (e) {
+      var handle = e.target.closest(".im-handle");
+      if (!handle) return;
+      var tile = handle.closest(".im-item");
+      if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); move(tile, -1); handle.focus(); }
+      else if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); move(tile, 1); handle.focus(); }
+    });
+  })();
 </script>
 
 {% endblock %}

@@ -26,6 +26,9 @@ PRESETS = {
     "card": ({"width": 600, "height": 450, "crop": "fill", "gravity": "auto"}, (360, 600, 900)),
     "detail": ({"width": 1200, "crop": "limit"}, (480, 800, 1200)),
     "thumb": ({"width": 320, "height": 240, "crop": "fill", "gravity": "auto"}, (160, 320)),
+    # Fullscreen photo viewer on the room page: the whole photo, sharp on
+    # big screens, never cropped.
+    "full": ({"width": 2000, "crop": "limit"}, (800, 1200, 1600, 2000)),
     # Link previews (WhatsApp, Facebook, TikTok): fixed 1200x630 JPEG.
     # WhatsApp silently drops previews whose image is too heavy.
     "og": ({"width": 1200, "height": 630, "crop": "fill", "gravity": "auto", "fetch_format": "jpg", "quality": "auto:eco"}, ()),
