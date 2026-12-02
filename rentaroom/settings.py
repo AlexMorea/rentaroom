@@ -442,6 +442,13 @@ _twa_fingerprints = os.environ.get("TWA_SHA256_FINGERPRINTS", "").strip()
 TWA_SHA256_FINGERPRINTS = [f.strip() for f in _twa_fingerprints.split(",") if f.strip()]
 
 
+# ================= SEASONAL LOOK =================
+# Home page hero decorations (see listings/seasonal.py): "auto" follows
+# the calendar (festive through December, normal from 1 January SAST),
+# "festive" forces the decorations on, "off" never shows them.
+SEASONAL_THEME = os.environ.get("SEASONAL_THEME", "auto").strip()
+
+
 # ================= GOOGLE MAPS =================
 GOOGLE_MAPS_API_KEY = os.getenv("GOOGLE_MAPS_API_KEY", "")
 

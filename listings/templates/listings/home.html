@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/home.css' %}?v=2" />
+<link rel="stylesheet" href="{% static 'css/home.css' %}" />
 {% endblock %}
 
 {% block content %}
@@ -13,160 +13,60 @@
 
   <!-- =========================
        1. HERO SECTION
+       Styles: static/css/home.css ("HOME HERO"). In December it also
+       wears festive decorations (listings/seasonal.py) - decoration
+       only, the words never change.
   ========================== -->
-  <div
-    class="form-card"
-    style="
-      text-align: center;
-      margin-bottom: 22px;
-      background:
-        radial-gradient(
-          circle at top left,
-          rgba(99, 102, 241, 0.18),
-          transparent 30%
-        ),
-        radial-gradient(
-          circle at top right,
-          rgba(255, 128, 0, 0.12),
-          transparent 28%
-        ),
-        linear-gradient(135deg, var(--card-sunken) 0%, var(--card) 70%);
-      border: 1px solid rgba(99, 102, 241, 0.2);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.07);
-      backdrop-filter: blur(10px);
-      padding: 42px 24px;
-      position: relative;
-      overflow: hidden;
-    "
-  >
-    <!-- glow 1 -->
-    <div
-      class="r4u-glow"
-      style="
-        position: absolute;
-        top: -90px;
-        left: -90px;
-        width: 240px;
-        height: 240px;
-        background: radial-gradient(
-          circle,
-          rgba(99, 102, 241, 0.35),
-          transparent 70%
-        );
-        border-radius: 50%;
-      "
-    ></div>
+  <section class="form-card hero{% if hero_season == 'festive' %} hero--festive{% endif %}" aria-labelledby="heroTitle">
+    {% if hero_season == "festive" %}
+      {% include "listings/partials/_hero_festive.html" %}
+    {% else %}
+      <div class="hero-orb hero-orb--a r4u-glow" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb--b r4u-glow" aria-hidden="true"></div>
+    {% endif %}
 
-    <!-- glow 2 -->
-    <div
-      class="r4u-glow"
-      style="
-        position: absolute;
-        bottom: -80px;
-        right: -80px;
-        width: 180px;
-        height: 180px;
-        background: radial-gradient(
-          circle,
-          rgba(255, 128, 0, 0.22),
-          transparent 70%
-        );
-        border-radius: 50%;
-        animation-delay: 2s;
-      "
-    ></div>
+    <div class="hero-inner">
+      <span class="hero-badge">🚀 Proudly South African&nbsp;· Starting in Pretoria</span>
 
-    <span
-      style="
-        display: inline-block;
-        padding: 7px 14px;
-        border-radius: 999px;
-        background: var(--dm-bg-eef2ff, #eef2ff);
-        color: #4338ca;
-        font-size: 12px;
-        font-weight: 700;
-        margin-bottom: 14px;
-        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.08);
-      "
-    >
-      🚀 Proudly South African · Starting in Pretoria
-    </span>
+      <h1 class="hero-title" id="heroTitle">
+        Safe, Affordable <span class="hero-title-accent">Room Rentals</span>
+      </h1>
 
-    <h1
-      class="page-title"
-      style="
-        margin-bottom: 12px;
-        font-size: 2.7rem;
-        line-height: 1.1;
-        font-weight: 800;
-      "
-    >
-      Safe, Affordable Room Rentals
-    </h1>
+      <p class="hero-sub">
+        Find a room to rent and contact the landlord or agent directly. Free for tenants, free to list.
+      </p>
 
-    <p
-      class="text-muted"
-      style="max-width: 720px; margin: 0 auto; font-size: 1.08rem"
-    >
-      Find a room to rent and contact the landlord or agent directly. Free for tenants, free to list.
-    </p>
+      <div class="hero-ctas">
+        <a href="{% url 'room_list' %}" class="hero-cta hero-cta--blue">
+          <span class="hero-cta-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+          </span>
+          <span class="hero-cta-label">Find a Room</span>
+          <svg class="hero-cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="{% url 'stays:guesthouse_list' %}" class="hero-cta hero-cta--orange">
+          <span class="hero-cta-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 19v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7"/><path d="M3 16h18"/><path d="M7 10V7.5A1.5 1.5 0 0 1 8.5 6h2A1.5 1.5 0 0 1 12 7.5V10"/></svg>
+          </span>
+          <span class="hero-cta-label">Browse Guest Houses &amp; BnBs</span>
+          <svg class="hero-cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="{% url 'register' %}?role=landlord" class="hero-cta hero-cta--green">
+          <span class="hero-cta-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M12 12v5M9.5 14.5h5"/></svg>
+          </span>
+          <span class="hero-cta-label">List Your Property</span>
+          <svg class="hero-cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
 
-    <!-- trust chips -->
-    <div
-      style="
-        margin-top: 18px;
-        display: flex;
-        gap: 12px;
-        justify-content: center;
-        flex-wrap: wrap;
-      "
-    >
-      <span class="text-muted">🆓 Tenants never pay</span>
-      <span class="text-muted">✓ Checked landlords get a Verified badge</span>
-      <span class="text-muted">💬 Contact landlords directly</span>
+      <p class="hero-agent">
+        Letting agent or agency? <a href="{% url 'for_agents' %}">List your rentals free</a>
+      </p>
+
+      <p class="hero-made">A product of 4You (Pty) Ltd</p>
     </div>
-
-    <!-- CTA -->
-    <div
-      style="
-        margin-top: 24px;
-        display: flex;
-        gap: 12px;
-        justify-content: center;
-        flex-wrap: wrap;
-      "
-    >
-      <a
-        href="{% url 'room_list' %}"
-        class="btn-primary"
-      >
-        Find a Room
-      </a>
-      <a    
-        href="{% url 'stays:guesthouse_list' %}"
-        class="btn-primary"
-        style="background: #CC6D00"
-      >
-        Browse Guest Houses & BnBs
-      </a>
-      <a
-      
-        href="{% url 'register' %}?role=landlord"
-        class="btn-primary"
-        style="background: #16a34a"
-      >
-        List Your Property
-      </a>
-    </div>
-    <p class="home-agent-note">
-      Letting agent or agency? <a href="{% url 'for_agents' %}">List your rentals free</a>
-    </p>
-
-    <p class="text-muted" style="margin-top: 18px; font-size: 0.85rem;">
-      A product of 4You (Pty) Ltd
-    </p>
-
-  </div>
+  </section>
 
   <!-- =========================
        2. WHAT IS ROOMS4YOU?
@@ -646,8 +546,6 @@
 
 <style>
   .home-agent-link { display: block; margin-top: 10px; font-size: 0.88rem; font-weight: 600; color: var(--link); }
-  .home-agent-note { margin: 12px 0 0; font-size: 0.92rem; color: var(--text-muted); }
-  .home-agent-note a { color: var(--link); font-weight: 600; }
   .home-svc-link { display: block; color: inherit; text-decoration: none; }
   /* Four services: one row on desktop, two on tablets, one on phones. */
   .services-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
