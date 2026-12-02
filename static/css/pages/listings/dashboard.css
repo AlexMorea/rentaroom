@@ -1,0 +1,399 @@
+/* Styles for listings/templates/listings/dashboard.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+/* ===== Greeting, to-do list and KPIs ===== */
+.ld-hello { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 8px 0 18px; }
+.ld-hello-title { margin: 0; font-size: 1.6rem; }
+.ld-hello-sub { margin: 4px 0 0; color: var(--text-muted); }
+.ld-hello-btn { white-space: nowrap; }
+.ld-attention { margin-bottom: 16px; }
+.ld-attention-title { margin: 0 0 8px; font-size: 1.1rem; }
+.ld-todo {
+  display: flex; align-items: center; gap: 12px; padding: 12px 4px;
+  border-top: 1px solid var(--border); color: var(--text); text-decoration: none;
+}
+.ld-todo:first-of-type { border-top: none; }
+.ld-todo-icon { font-size: 1.25rem; }
+.ld-todo-text { flex: 1; line-height: 1.45; }
+.ld-todo-action { color: var(--link); font-weight: 700; white-space: nowrap; font-size: 0.9rem; }
+.ld-allclear { margin: 0; color: var(--text-muted); }
+.ld-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 22px; }
+.ld-kpi {
+  display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: 16px;
+  background: var(--card); border: 1px solid var(--border); color: var(--text); text-decoration: none;
+}
+.ld-kpi-num { font-size: 1.5rem; font-weight: 800; }
+.ld-kpi-label { font-size: 0.8rem; color: var(--text-muted); }
+.ld-listings-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ld-see-all { color: var(--link); font-weight: 700; text-decoration: none; }
+@media (max-width: 640px) {
+  .ld-kpis { grid-template-columns: repeat(2, 1fr); }
+  .ld-kpis > :last-child { grid-column: span 2; }
+  .ld-hello-title { font-size: 1.35rem; }
+  .ld-todo { display: grid; grid-template-columns: 30px 1fr; row-gap: 4px; align-items: start; }
+  .ld-todo-action { grid-column: 2; }
+  .ld-hello-btn { width: 100%; text-align: center; }
+}
+
+/* ===================================================================
+   LANDLORD DASHBOARD - functional additions + visual pass
+   Same defensive approach validated tonight: new ld- prefixed classes
+   carry the actual styling, old classes kept alongside for anything
+   that depends on them, critical layout properties hardened with
+   !important since base.css has duplicate/conflicting rules for
+   several of these classes (.stat-card, .dashboard-rooms,
+   .dashboard-grid, .room-row all defined more than once).
+   =================================================================== */
+
+.ld-page {
+  display: block;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* ===== Two ways to earn ===== */
+.ld-choice-section {
+  margin: 20px 0 28px;
+}
+.ld-choice-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text);
+  margin: 0 0 12px;
+}
+.ld-choice-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+.ld-choice-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+.ld-choice-icon {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 6px;
+}
+.ld-choice-card-title {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.ld-choice-card-desc {
+  margin: 0 0 14px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.ld-choice-btn {
+  display: inline-block;
+  width: 100%;
+}
+
+/* ===== Stats row ===== */
+.ld-stats-grid {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 14px !important;
+  margin-bottom: 22px;
+}
+.ld-stat-card {
+  flex: 1 1 140px;
+  min-width: 0;
+  display: block !important;
+  background: var(--card);
+  border-radius: 18px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  padding: 20px 16px;
+  text-align: center;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ld-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+}
+.ld-stat-icon {
+  font-size: 1.5rem;
+  margin-bottom: 6px;
+}
+.ld-stat-number {
+  font-size: 1.7rem !important;
+  font-weight: 800 !important;
+  color: var(--text) !important;
+  margin: 0 !important;
+}
+.ld-stat-label {
+  font-size: 0.82rem !important;
+  color: var(--text-muted) !important;
+  margin: 2px 0 0 !important;
+}
+
+/* ===== Membership card ===== */
+.ld-membership-card {
+  margin-bottom: 22px;
+}
+.ld-upgrade-btn {
+  flex-shrink: 0;
+}
+.ld-verify {
+  margin-bottom: 16px;
+  border: 2px solid #f59e0b;
+  background: var(--dm-bg-fffbeb, #fffbeb);
+}
+.ld-verify-head { display: flex; gap: 12px; align-items: flex-start; }
+.ld-verify-icon {
+  flex: 0 0 32px; height: 32px; display: grid; place-items: center; border-radius: 50%;
+  background: #f59e0b; color: #fff; font-weight: 800;
+}
+.ld-verify-title { margin: 0 0 6px; font-size: 1.1rem; color: var(--text); }
+.ld-verify-text { margin: 0 0 8px; color: var(--text); line-height: 1.55; font-size: 0.93rem; }
+.ld-verify-list { margin: 0 0 14px; padding-left: 20px; color: var(--text); line-height: 1.7; font-size: 0.93rem; }
+.ld-verify-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; background: #16a34a !important; }
+.ld-verify-small { margin: 10px 0 0; font-size: 0.84rem; color: var(--text-muted); }
+.ld-verify-small a { color: var(--link); font-weight: 600; }
+.ld-founding-card {
+  border: 1px solid #fcd34d;
+}
+
+/* ===== Link cards (Placements, Inbox) share a base treatment ===== */
+.ld-link-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  margin-bottom: 22px;
+}
+
+/* Placements card */
+.ld-placements-card {
+  display: block !important;
+  border: 1px solid rgba(11, 111, 191, 0.15);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ld-link-card:hover .ld-placements-card,
+.ld-link-card:hover .ld-inbox-card {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+.ld-placements-alert {
+  border: 1px solid #fecaca;
+  background: #fffaf9;
+}
+.ld-placements-header {
+  display: flex !important;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ld-placements-title {
+  margin: 0 0 4px !important;
+  font-size: 1.05rem;
+}
+.ld-placements-sub {
+  margin: 0 !important;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.ld-placements-count {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--link);
+  white-space: nowrap;
+}
+.ld-unread {
+  color: var(--danger);
+}
+.ld-fees-due-banner {
+  margin-top: 14px;
+  padding: 10px 14px;
+  background: var(--dm-bg-fef2f2, #fef2f2);
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  color: var(--dm-fg-7f1d1d, #7f1d1d);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* Inbox preview */
+.ld-inbox-card {
+  display: block !important;
+}
+.ld-inbox-header {
+  display: flex !important;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.ld-inbox-count {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--link);
+  white-space: nowrap;
+}
+.ld-inbox-list {
+  display: block !important;
+}
+.ld-inbox-item {
+  display: flex !important;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-top: 1px solid #f1f5f9;
+}
+.ld-inbox-avatar {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0B6FBF, #002A5C);
+  color: #fff;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+.ld-inbox-body {
+  display: block !important;
+  min-width: 0;
+  flex: 1;
+}
+.ld-inbox-top {
+  display: flex !important;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+.ld-inbox-top small {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.ld-inbox-room {
+  font-size: 0.8rem;
+  color: var(--link);
+  font-weight: 600;
+  margin-top: 2px;
+}
+.ld-inbox-message {
+  margin: 4px 0 0 !important;
+  font-size: 0.85rem;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===== Your Listings section ===== */
+.ld-section {
+  margin-top: 6px;
+}
+
+.ld-rooms {
+  display: block !important;
+}
+
+.ld-room-row {
+  display: flex !important;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.ld-room-content {
+  display: block !important;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+.ld-room-title {
+  display: block;
+  text-transform: none !important;
+  font-weight: 700 !important;
+  font-size: 1rem;
+  color: var(--text);
+}
+.ld-room-location {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.ld-room-badge-row {
+  margin-top: 8px;
+}
+.ld-availability {
+  display: inline-flex !important;
+  align-items: center;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  font-size: 0.74rem !important;
+  font-weight: 700;
+}
+.ld-availability-available {
+  background: var(--dm-bg-dcfce7, #dcfce7) !important;
+  color: var(--dm-fg-166534, #166534) !important;
+}
+.ld-availability-upcoming {
+  background: var(--dm-bg-fef3c7, #fef3c7) !important;
+  color: var(--dm-fg-92400e, #92400e) !important;
+}
+.ld-availability-occupied {
+  background: var(--card-sunken) !important;
+  color: var(--text-muted) !important;
+}
+.ld-room-stats {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ld-room-actions {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.ld-vacancy-form {
+  margin: 0;
+}
+.ld-room-links {
+  display: flex;
+  gap: 10px;
+  font-size: 0.82rem;
+}
+.ld-action-link {
+  color: var(--link);
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .ld-room-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ld-room-content {
+    flex-basis: auto !important;
+  }
+  .ld-room-actions {
+    align-items: stretch;
+  }
+  .ld-vacancy-btn {
+    width: 100%;
+  }
+  .ld-room-links {
+    justify-content: center;
+  }
+}

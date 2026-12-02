@@ -1,4 +1,9 @@
 {% extends "services/shared/services_base.html" %}
+{% load static %}
+
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/services/guardian_on_hold.css' %}" />
+{% endblock %}
 
 {% block title %}Guardian4You (on hold) | Rooms4You{% endblock %}
 {% block meta_description %}Guardian4You, a viewing safety tool, is on hold until it can alert your contacts reliably. Here's how to stay safe at viewings meanwhile.{% endblock %}
@@ -36,12 +41,4 @@
   <a class="btn-secondary" href="{% url 'room_list' %}">Browse rooms</a>
 </div>
 
-<style>
-  .oh-notice { border-left: 4px solid #f59e0b; }
-  .oh-list { margin: 0; padding-left: 20px; line-height: 1.8; }
-  .oh-list a, .oh-emergency a { color: var(--link); font-weight: 600; }
-  .oh-emergency { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--card-sunken); border: 1px solid var(--border); }
-  .oh-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  .oh-cta h2 { flex-basis: 100%; margin: 0 0 6px; }
-</style>
 {% endblock %}

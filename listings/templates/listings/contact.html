@@ -1,4 +1,9 @@
 {% extends "listings/base.html" %}
+{% load static %}
+
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/listings/contact.css' %}" />
+{% endblock %}
 {% block title %}Contact Rooms4You{% endblock %}
 {% block meta_description %}Get in touch with the Rooms4You team for support, questions about listings, or help with your account.{% endblock %}
 
@@ -185,36 +190,6 @@
       </div>
     </form>
 
-    <style>
-      .ct-grid-2 {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0 16px;
-      }
-      .ct-field {
-        margin-bottom: 16px;
-      }
-      .ct-hp-field {
-        position: absolute;
-        left: -9999px;
-        top: -9999px;
-        height: 0;
-        width: 0;
-        overflow: hidden;
-      }
-      .ct-field label {
-        display: block;
-        font-weight: 700;
-        margin-bottom: 6px;
-        font-size: 0.88rem;
-        color: var(--text);
-      }
-      @media (max-width: 640px) {
-        .ct-grid-2 {
-          grid-template-columns: 1fr;
-        }
-      }
-    </style>
 
     <hr style="margin:24px 0;opacity:.2;">
 

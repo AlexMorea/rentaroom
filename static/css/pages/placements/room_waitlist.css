@@ -1,0 +1,78 @@
+/* Styles for placements/templates/placements/room_waitlist.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+.wl-intro {
+  margin-bottom: 16px;
+}
+.wl-back-btn {
+  display: inline-flex;
+  margin-bottom: 20px;
+}
+
+.wl-empty {
+  text-align: center;
+  padding: 36px 20px;
+}
+.wl-empty-icon {
+  font-size: 2.4rem;
+  margin-bottom: 10px;
+}
+
+.wl-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.wl-tenant-link {
+  font-weight: 800;
+  color: var(--text);
+  text-decoration: none;
+}
+.wl-tenant-link:hover {
+  color: var(--link);
+}
+.wl-meta {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+}
+
+.wl-status {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: var(--card-sunken);
+  color: var(--text);
+}
+.wl-status-waiting {
+  background: #e0f2fe;
+  color: #075985;
+}
+.wl-status-notified {
+  background: var(--dm-bg-dcfce7, #dcfce7);
+  color: var(--dm-fg-166534, #166534);
+}
+
+.wl-remove-form {
+  margin-top: 14px;
+}
+
+.wl-section-title {
+  margin-top: 32px;
+  font-size: 1.2rem;
+}
+.wl-add-form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.wl-add-select {
+  flex: 1 1 220px;
+  min-width: 0;
+}

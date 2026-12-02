@@ -1,0 +1,166 @@
+/* Styles for placements/templates/placements/landlord_dashboard.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+.pl-intro {
+  margin-bottom: 20px;
+}
+
+.pl-fee-details {
+  margin-bottom: 22px;
+}
+.pl-fee-body {
+  padding: 4px 4px 16px;
+}
+.pl-fee-copy {
+  margin: 0 0 12px;
+  color: var(--text);
+  line-height: 1.7;
+}
+.pl-fee-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 14px;
+}
+.pl-fee-table tr {
+  border-bottom: 1px solid var(--border);
+}
+.pl-fee-table td {
+  padding: 8px 4px;
+  color: var(--text);
+}
+.pl-fee-table td:last-child {
+  text-align: right;
+  font-weight: 700;
+  color: var(--text);
+}
+.pl-fee-warning {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--dm-bg-fef2f2, #fef2f2);
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  color: var(--dm-fg-7f1d1d, #7f1d1d);
+  line-height: 1.6;
+}
+
+.pl-empty {
+  text-align: center;
+  padding: 36px 20px;
+}
+.pl-empty-icon {
+  font-size: 2.4rem;
+  margin-bottom: 10px;
+}
+
+.pl-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pl-room-title {
+  margin: 0 0 4px;
+}
+.pl-meta {
+  margin: 0;
+}
+.pl-tenant-link {
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pl-inline-dates {
+  margin-top: 14px;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.pl-inline-date {
+  margin: 4px 0;
+}
+
+.pl-fee-chip {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--dm-bg-fff7ed, #fff7ed);
+  border: 1px solid #fed7aa;
+  border-radius: 12px;
+}
+
+.pl-alert {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.pl-alert-danger {
+  background: var(--dm-bg-fef2f2, #fef2f2);
+  border: 1px solid #fecaca;
+  color: var(--dm-fg-7f1d1d, #7f1d1d);
+}
+
+.pl-action-btn {
+  margin-top: 12px;
+  display: inline-flex;
+}
+
+.pl-action-danger {
+  color: var(--dm-fg-b91c1c, #b91c1c);
+  border-color: #fecaca;
+}
+
+/* ================= STATUS BADGES =================
+   Custom pill badges - the shared .badge class is position:absolute
+   with no background by default (meant for photo-overlay badges), so
+   it renders invisible/mispositioned on a plain status line like this. */
+.pl-status {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: var(--card-sunken);
+  color: var(--text);
+}
+.pl-status-interested,
+.pl-status-viewing_scheduled {
+  background: #e0f2fe;
+  color: #075985;
+}
+.pl-status-viewing_completed,
+.pl-status-approved {
+  background: var(--dm-bg-dbeafe, #dbeafe);
+  color: var(--dm-fg-1e40af, #1e40af);
+}
+.pl-status-moved_in {
+  background: var(--dm-bg-dcfce7, #dcfce7);
+  color: var(--dm-fg-166534, #166534);
+}
+.pl-status-success_fee_due {
+  background: var(--dm-bg-ffedd5, #ffedd5);
+  color: var(--dm-fg-9a3412, #9a3412);
+}
+.pl-status-paid {
+  background: var(--dm-bg-dcfce7, #dcfce7);
+  color: var(--dm-fg-166534, #166534);
+}
+.pl-status-verification_required,
+.pl-status-cancelled {
+  background: var(--dm-bg-fee2e2, #fee2e2);
+  color: var(--dm-fg-991b1b, #991b1b);
+}
+
+.pl-section-title {
+  margin-top: 36px;
+}
+.pl-history-card {
+  opacity: 0.85;
+}
+.pl-history-title {
+  margin: 0 0 4px;
+}

@@ -1,0 +1,14 @@
+/* Styles for listings/templates/listings/heatmap.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+.heatmap {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.heat {
+  padding: 12px 16px;
+  background: #ff7043;because the template loads ... but i cant see the heatmap
+  color: white;
+  border-radius: 12px;
+}

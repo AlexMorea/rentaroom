@@ -1,0 +1,121 @@
+/* Styles for listings/templates/listings/contacts_analytics.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+.ca-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.ca-title {
+  text-align: left;
+  margin: 0;
+}
+.ca-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+}
+
+.ca-stats {
+  margin-bottom: 20px;
+}
+
+.ca-card-title {
+  margin: 0 0 14px;
+  font-weight: 900;
+  font-size: 1.05rem;
+}
+
+.ca-table-wrap {
+  overflow-x: auto;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+}
+.ca-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 820px;
+}
+.ca-table thead th {
+  text-align: left;
+  padding: 12px 14px;
+  background: var(--card-sunken);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.ca-table tbody tr {
+  transition: background 0.15s ease;
+}
+/* Zebra stripes and hover follow the theme; the fixed light greys
+   made the light text vanish in dark mode. */
+.ca-table tbody tr:nth-child(even) {
+  background: var(--card-sunken);
+}
+.ca-table tbody tr:hover {
+  background: var(--dm-bg-eff6ff, #eef4fb);
+}
+.ca-table tbody tr:not(:last-child) td {
+  border-bottom: 1px solid var(--border);
+}
+.ca-table td {
+  padding: 12px 14px;
+  font-size: 0.92rem;
+}
+.ca-num {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ca-room-title {
+  display: block;
+  color: var(--text);
+}
+.ca-room-location {
+  opacity: 0.7;
+  font-size: 0.82rem;
+  margin-top: 2px;
+}
+
+.ca-ctr-chip {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.ca-ctr-good {
+  background: var(--dm-bg-dcfce7, #dcfce7);
+  color: var(--dm-fg-166534, #166534);
+}
+.ca-ctr-ok {
+  background: var(--dm-bg-fef3c7, #fef3c7);
+  color: var(--dm-fg-92400e, #92400e);
+}
+.ca-ctr-low {
+  background: var(--card-sunken);
+  color: var(--text-muted);
+}
+
+.ca-empty {
+  text-align: center;
+  padding: 36px 16px;
+}
+.ca-empty-icon {
+  font-size: 2.2rem;
+  margin-bottom: 8px;
+}
+.ca-empty-text {
+  margin: 0 0 10px;
+  opacity: 0.7;
+}
+.ca-empty-cta {
+  color: var(--link);
+  font-weight: 700;
+}

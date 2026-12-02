@@ -1,0 +1,203 @@
+/* Styles for placements/templates/placements/tenant_dashboard.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+.pl-empty {
+  text-align: center;
+  padding: 36px 20px;
+}
+.pl-empty-icon {
+  font-size: 2.4rem;
+  margin-bottom: 10px;
+}
+.pl-empty-cta {
+  margin-top: 14px;
+  display: inline-flex;
+}
+
+.pl-card {
+  margin-bottom: 24px;
+}
+.pl-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pl-room-title {
+  margin: 0 0 4px;
+}
+.pl-meta {
+  margin: 0;
+}
+
+.pl-dates {
+  margin-top: 16px;
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.pl-date-label {
+  margin: 0;
+  font-size: 0.82rem;
+  opacity: 0.7;
+}
+.pl-date-value {
+  margin: 2px 0 0;
+  font-weight: 800;
+}
+
+.pl-alert {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.pl-alert-danger {
+  background: var(--dm-bg-fef2f2, #fef2f2);
+  border: 1px solid #fecaca;
+  color: var(--dm-fg-7f1d1d, #7f1d1d);
+}
+.pl-confirm-btn {
+  margin-top: 16px;
+  display: inline-flex;
+}
+
+/* ================= STATUS BADGES =================
+   Custom pill badges - the shared .badge class is position:absolute
+   with no background by default (meant for photo-overlay badges), so
+   it renders invisible/mispositioned on a plain status line like this. */
+.pl-status {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: var(--card-sunken);
+  color: var(--text);
+}
+.pl-status-interested,
+.pl-status-viewing_scheduled {
+  background: #e0f2fe;
+  color: #075985;
+}
+.pl-status-viewing_completed,
+.pl-status-approved {
+  background: var(--dm-bg-dbeafe, #dbeafe);
+  color: var(--dm-fg-1e40af, #1e40af);
+}
+.pl-status-moved_in {
+  background: var(--dm-bg-dcfce7, #dcfce7);
+  color: var(--dm-fg-166534, #166534);
+}
+.pl-status-success_fee_due {
+  background: var(--dm-bg-ffedd5, #ffedd5);
+  color: var(--dm-fg-9a3412, #9a3412);
+}
+.pl-status-paid {
+  background: var(--dm-bg-dcfce7, #dcfce7);
+  color: var(--dm-fg-166534, #166534);
+}
+.pl-status-verification_required,
+.pl-status-cancelled {
+  background: var(--dm-bg-fee2e2, #fee2e2);
+  color: var(--dm-fg-991b1b, #991b1b);
+}
+
+/* ================= TIMELINE ================= */
+.pl-section-title {
+  margin-top: 8px;
+  font-size: 1.3rem;
+  text-align: left;
+}
+.pl-timeline-card {
+  margin-bottom: 16px;
+}
+.pl-timeline {
+  position: relative;
+}
+.pl-timeline-step {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 22px;
+}
+.pl-timeline-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 32px;
+  bottom: 0;
+  width: 2px;
+  background: #e2e8f0;
+}
+.pl-timeline-dot {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  background: var(--dm-bg-dcfce7, #dcfce7);
+  color: var(--dm-fg-166534, #166534);
+}
+.pl-timeline-step-current .pl-timeline-dot {
+  background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(11, 111, 191, 0.3);
+}
+.pl-timeline-content {
+  padding-top: 4px;
+}
+.pl-timeline-title {
+  margin: 0;
+  font-weight: 800;
+}
+.pl-timeline-date {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+}
+
+.pl-history-card {
+  opacity: 0.85;
+}
+.pl-history-title {
+  margin: 0 0 8px;
+}
+
+@media (max-width: 480px) {
+  .pl-dates {
+    gap: 16px;
+  }
+}
+
+/* ================= WAITLIST ================= */
+.wl-status {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: #e0f2fe;
+  color: #075985;
+}
+.wl-status-notified {
+  background: var(--dm-bg-dcfce7, #dcfce7);
+  color: var(--dm-fg-166534, #166534);
+}
+.wl-meta {
+  margin: 10px 0 0;
+}
+.wl-remove-form {
+  margin-top: 12px;
+}

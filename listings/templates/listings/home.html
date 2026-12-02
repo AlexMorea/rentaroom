@@ -4,6 +4,7 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/home.css' %}" />
 {% if hero_season == "festive" %}<link rel="stylesheet" href="{% static 'css/festive.css' %}" />{% endif %}
+<link rel="stylesheet" href="{% static 'css/pages/listings/home.css' %}" />
 {% endblock %}
 
 {% block content %}
@@ -545,17 +546,4 @@
 
 </div>
 
-<style>
-  .home-agent-link { display: block; margin-top: 10px; font-size: 0.88rem; font-weight: 600; color: var(--link); }
-  .home-svc-link { display: block; color: inherit; text-decoration: none; }
-  /* Four services: one row on desktop, two on tablets, one on phones. */
-  .services-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-  .home-svc-live, .home-svc-hold {
-    display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px;
-    font-size: 0.7rem; font-weight: 700; vertical-align: middle;
-  }
-  .home-svc-live { background: var(--dm-bg-dcfce7, #dcfce7); color: var(--dm-fg-166534, #166534); }
-  .home-svc-hold { background: var(--dm-bg-fef3c7, #fef3c7); color: var(--dm-fg-78350f, #78350f); }
-  .trust-card a { color: var(--link); font-weight: 600; }
-</style>
 {% endblock %}

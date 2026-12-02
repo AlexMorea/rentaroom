@@ -1,0 +1,208 @@
+/* Styles for listings/templates/listings/edit_room_images.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+/* ===================================================================
+   IMAGE MANAGER - reorder, simpler delete, friendlier upload zone.
+   =================================================================== */
+
+.im-dropzone {
+  border: 2px dashed rgba(11, 111, 191, 0.3);
+  border-radius: 16px;
+  padding: 24px 20px;
+  text-align: center;
+  background: var(--card-sunken);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.im-dropzone.im-dragover {
+  border-color: #0B6FBF;
+  background: var(--dm-bg-eef2ff, #eef2ff);
+}
+.im-dropzone-inner {
+  position: relative;
+}
+.im-dropzone-icon {
+  font-size: 2rem;
+  margin-bottom: 6px;
+}
+.im-dropzone-text {
+  font-size: 0.95rem;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+.im-file-input {
+  display: block;
+  margin: 0 auto;
+}
+.im-selected-count {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--link);
+  min-height: 1.2em;
+}
+.im-upload-row {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+}
+
+.im-current-label {
+  margin-top: 18px;
+}
+.im-reorder-hint {
+  margin: 0 0 14px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.im-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px;
+}
+
+.im-item {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+.im-cover-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  background: rgba(11, 111, 191, 0.92);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+.im-img {
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  display: block;
+}
+
+.im-controls {
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.im-reorder-btns {
+  display: flex;
+  gap: 6px;
+}
+.im-reorder-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--card-sunken);
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.im-reorder-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.im-delete-btn {
+  border: none;
+  background: none;
+  color: var(--danger);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 6px;
+  white-space: nowrap;
+}
+
+.im-hidden-form {
+  display: none;
+}
+.im-cover-badge[hidden], .im-cover-btn[hidden] { display: none; }
+/* Position number top-left; the cover badge sits on the photo's
+   bottom edge so the two never overlap. */
+.im-item .im-cover-badge { top: 98px; }
+.im-pos {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 2;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.im-handle {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.68);
+  color: #fff;
+  cursor: grab;
+  touch-action: none;
+}
+.im-handle:active { cursor: grabbing; }
+.im-handle:focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 5px #0B6FBF; }
+.im-item { transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease; user-select: none; }
+.im-item.is-dragging {
+  opacity: 0.85;
+  transform: scale(1.04);
+  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.28);
+  z-index: 5;
+  border-color: #0B6FBF;
+}
+.im-item.is-moved { animation: im-moved 0.6s ease; }
+@keyframes im-moved { 0% { box-shadow: 0 0 0 3px #16a34a; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.im-delete-btn { font-size: 1.05rem; padding: 6px 8px; border-radius: 8px; }
+.im-delete-btn:hover { background: rgba(220, 38, 38, 0.1); }
+.im-cover-btn {
+  display: block;
+  width: calc(100% - 20px);
+  margin: 0 10px 10px;
+  min-height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--card-sunken);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.im-cover-btn:hover { border-color: #0B6FBF; color: #0B6FBF; }
+.im-save-status { min-height: 1.4em; margin: 10px 0 0; font-size: 0.86rem; font-weight: 600; color: var(--text-muted); }
+.im-save-status.is-ok { color: var(--success); }
+.im-save-status.is-error { color: var(--danger); }
+@media (prefers-reduced-motion: reduce) {
+  .im-item, .im-item.is-moved { transition: none; animation: none; }
+}
+
+@media (max-width: 480px) {
+  .im-grid {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  }
+}

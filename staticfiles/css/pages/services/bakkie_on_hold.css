@@ -1,0 +1,9 @@
+/* Styles for services/templates/services/bakkie/on_hold.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+.oh-notice { border-left: 4px solid #f59e0b; }
+.oh-list { margin: 0; padding-left: 20px; line-height: 1.8; }
+.oh-list a { color: var(--link); font-weight: 600; }
+.oh-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.oh-cta h2, .oh-cta p { flex-basis: 100%; margin: 0; }
+.oh-cta p { margin-bottom: 6px; color: var(--text-muted); }

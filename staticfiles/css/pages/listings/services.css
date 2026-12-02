@@ -1,0 +1,38 @@
+/* Styles for listings/templates/listings/services.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+.sv-wrap { max-width: 1000px; margin: 0 auto; padding: 0 16px 40px; }
+.sv-lead { text-align: center; max-width: 680px; margin: 0 auto 24px; line-height: 1.7; color: var(--text-muted); }
+.sv-lead strong { color: var(--text); }
+.sv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.sv-grid-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.sv-card { display: flex; flex-direction: column; }
+.sv-card-accent { border: 2px solid #FF8000; }
+.sv-card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.sv-card-head h2 { margin: 0; font-size: 1.25rem; }
+.sv-price { margin: 2px 0 0; font-weight: 700; color: var(--link); font-size: 0.9rem; }
+.sv-icon { font-size: 1.8rem; line-height: 1; }
+.sv-list { list-style: none; padding: 0; margin: 8px 0 16px; line-height: 1.6; flex: 1; }
+.sv-list li { padding: 7px 0 7px 26px; position: relative; border-bottom: 1px solid var(--border); }
+.sv-list li:last-child { border-bottom: none; }
+.sv-list li::before { content: "✓"; position: absolute; left: 2px; color: var(--success); font-weight: 900; }
+.sv-btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.sv-btn { text-align: center; }
+.sv-subtitle { text-align: center; font-size: 1.3rem; margin: 8px 0 14px; }
+.sv-mini { display: block; text-decoration: none; color: inherit; transition: transform .15s ease; }
+.sv-mini:hover { transform: translateY(-2px); }
+.sv-mini h3 { margin: 8px 0 4px; font-size: 1.05rem; }
+.sv-mini p { margin: 0; color: var(--text-muted); font-size: 0.92rem; line-height: 1.5; }
+.sv-stats { margin: 8px 0 24px; }
+.sv-why h2 { margin-top: 0; font-size: 1.2rem; }
+.sv-why p { line-height: 1.7; }
+.sv-tagline { font-weight: 700; color: var(--link); margin-bottom: 0; }
+.sv-agent-note { margin: 12px 0 0; font-size: 0.9rem; color: var(--text-muted); }
+.sv-money { margin-bottom: 24px; border: 2px solid var(--link); }
+.sv-money h2 { margin-top: 0; font-size: 1.2rem; }
+.sv-money p { line-height: 1.7; }
+.sv-money-link { color: var(--link); font-weight: 700; }
+.sv-status { display: inline-block; margin-left: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; vertical-align: middle; }
+.sv-status-live { background: var(--dm-bg-dcfce7, #dcfce7); color: var(--dm-fg-166534, #166534); }
+.sv-status-hold { background: var(--dm-bg-fef3c7, #fef3c7); color: var(--dm-fg-78350f, #78350f); }
+.sv-agent-note a { color: var(--link); font-weight: 600; }
