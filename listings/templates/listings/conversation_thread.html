@@ -18,7 +18,7 @@
     <div class="conv-header-main">
       <h2 class="conv-header-name">
         {{ other_user.get_full_name|default:other_user.first_name|default:other_user.username }}
-        {% if not is_owner and other_user.profile.is_verified_landlord %}<span class="conv-verified">✓ Verified landlord</span>{% endif %}
+        {% if not is_owner %}{% include "listings/partials/_verified_badge.html" with verified=other_user.profile.is_verified_landlord word=other_user.profile.lister_word|default:"landlord" %}{% endif %}
       </h2>
       <p class="text-muted conv-header-room">
         About <a href="{% url 'room_detail' room.id %}" class="conv-header-room-link">{{ room.title }}</a>
@@ -278,10 +278,7 @@
 
   .conv-header { position: relative; }
   .conv-header-main { flex: 1; min-width: 0; }
-  .conv-verified {
-    display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px;
-    font-size: 0.72rem; font-weight: 700; color: #fff; background: #15803d; vertical-align: middle;
-  }
+  .conv-header .vbadge { margin-left: 6px; }
   .conv-menu { position: relative; }
   .conv-menu summary {
     list-style: none; cursor: pointer; font-size: 1.4rem; line-height: 1; padding: 6px 10px;

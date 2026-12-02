@@ -417,7 +417,9 @@ class BoostTests(TestCase):
         resp = self.client.get(reverse("room_list"))
         rooms = list(resp.context["rooms"])
         self.assertEqual(rooms[0].pk, self.room.pk)
-        self.assertContains(resp, "⭐ Featured")
+        # Still worded "Featured", as the Terms and Pricing pages promise.
+        self.assertContains(resp, 'class="rc-tag rc-tag--featured"')
+        self.assertContains(resp, "</svg>Featured</span>")
 
     def test_expired_boost_is_not_featured(self):
         now = timezone.now()
