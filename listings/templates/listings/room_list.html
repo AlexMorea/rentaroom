@@ -10,8 +10,9 @@
 <section class="rl-hero{% if hero_season == 'festive' %} rl-hero--festive{% endif %}">
   {% if hero_season == "festive" %}{% include "listings/partials/_browse_festive.html" %}{% endif %}
   <div class="rl-hero-inner">
+    {% comment %}Title only: the photo is the point, and a subtitle naming Pretoria and
+    Mamelodi first read as if Rooms4You only covers Pretoria.{% endcomment %}
     <h1 class="rl-hero-title">Find a room that feels like home</h1>
-    <p class="rl-hero-sub">Trusted rooms to rent in Pretoria, Mamelodi and across South Africa.</p>
   </div>
   <a class="rl-hero-credit" href="https://commons.wikimedia.org/wiki/File:Pretoria-Panoramic-001.jpg" target="_blank" rel="noopener noreferrer">Photo: NJR ZA, CC BY-SA 3.0</a>
 </section>
@@ -52,14 +53,6 @@
   line-height: 1.15;
   letter-spacing: -0.01em;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
-}
-.rl-hero-sub {
-  margin: 10px auto 0;
-  max-width: 560px;
-  font-size: clamp(0.95rem, 2vw, 1.1rem);
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
 }
 .rl-hero-credit {
   position: absolute;

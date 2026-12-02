@@ -17,9 +17,9 @@
 
   {% include "listings/partials/_festive_lights.html" %}
 
-  <svg class="fx-spark" style="--sx:5%;--sy:38%;--s:13px;--d:.3s" focusable="false"><use href="#fx-star"/></svg>
-  <svg class="fx-spark" style="--sx:93%;--sy:34%;--s:15px;--d:1.6s" focusable="false"><use href="#fx-star"/></svg>
-  {# Beside the subtitle: only where there's empty photo either side of it. #}
+  {# Sparkles only where there's empty sky beside the title (tablet and up); on a phone the title spans the photo, so the lights decorate alone. #}
+  <svg class="fx-spark fx-spark--wide" style="--sx:5%;--sy:38%;--s:13px;--d:.3s" focusable="false"><use href="#fx-star"/></svg>
+  <svg class="fx-spark fx-spark--wide" style="--sx:93%;--sy:34%;--s:15px;--d:1.6s" focusable="false"><use href="#fx-star"/></svg>
   <svg class="fx-spark fx-spark--wide" style="--sx:11%;--sy:60%;--s:8px;--d:2.2s" focusable="false"><use href="#fx-star"/></svg>
   <svg class="fx-spark fx-spark--wide" style="--sx:88%;--sy:58%;--s:9px;--d:.9s" focusable="false"><use href="#fx-star"/></svg>
 </div>
