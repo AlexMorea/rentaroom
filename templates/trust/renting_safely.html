@@ -1,15 +1,15 @@
 {% extends "listings/base.html" %}
+{% block body_class %}page-reading{% endblock %}
 
 {% block title %}Renting Safely | Rooms4You{% endblock %}
 
 {% block content %}
 
-<div class="container py-5">
+<div class="py-5">
 
     <!-- HERO -->
 
-    <div class="form-card trust-hero"
-         style="background:linear-gradient(135deg,#0f766e,#115e59);">
+    <div class="form-card trust-hero trust-hero--teal">
 
         <div class="trust-hero-icon">🏠</div>
 
@@ -33,7 +33,7 @@
 
         <hr>
 
-        <ul style="line-height:2;">
+        <ul class="list-relaxed">
 
             <li>✔ Read the entire listing carefully.</li>
 
@@ -63,7 +63,7 @@
 
         </p>
 
-        <ul style="line-height:2;">
+        <ul class="list-relaxed">
 
             <li>✔ Check whether the landlord has a Verified badge.</li>
 
@@ -91,7 +91,7 @@
 
         </p>
 
-        <ul style="line-height:2;">
+        <ul class="list-relaxed">
 
             <li>✔ Confirm the address.</li>
 
@@ -121,7 +121,7 @@
 
         </p>
 
-        <ul style="line-height:2;">
+        <ul class="list-relaxed">
 
             <li>✔ Monthly rent.</li>
 
@@ -145,9 +145,9 @@
 
         <hr>
 
-        <div style="background:var(--dm-bg-fff7ed, #fff7ed);padding:20px;border-radius:10px;">
+        <div class="rs-checklist">
 
-            <strong style="color:var(--warning);">
+            <strong class="text-warning">
 
                 Take a moment to complete this checklist.
 
@@ -155,7 +155,7 @@
 
         </div>
 
-        <ul style="line-height:2;margin-top:20px;">
+        <ul class="list-relaxed rs-checklist-items">
 
             <li>☐ I have viewed the property or made reasonable arrangements to verify it.</li>
 
@@ -185,7 +185,7 @@
 
         </p>
 
-        <ul style="line-height:2;">
+        <ul class="list-relaxed">
 
             <li>✔ Payment confirmations.</li>
 
@@ -203,8 +203,7 @@
 
     <!-- ROOMS4YOU TODAY -->
 
-    <div class="form-card mt-4"
-         style="background:var(--dm-bg-eff6ff, #eff6ff);border:1px solid #bfdbfe;">
+    <div class="form-card mt-4 callout--info">
 
         <h2>🛡️ Renting on Rooms4You Today</h2>
 
@@ -226,8 +225,7 @@
 
     <!-- IF SOMETHING FEELS WRONG -->
 
-    <div class="form-card mt-4"
-         style="border-left:6px solid #dc2626;">
+    <div class="form-card mt-4 callout--edge-danger">
 
         <h2>🚩 If Something Doesn't Feel Right</h2>
 
@@ -250,8 +248,7 @@
 
     <!-- CTA -->
 
-    <div class="form-card mt-4"
-         style="text-align:center;background: var(--card-sunken);">
+    <div class="form-card mt-4 trust-help">
 
         <h2>Need Help?</h2>
 

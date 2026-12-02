@@ -1,15 +1,15 @@
 {% extends "listings/base.html" %}
+{% block body_class %}page-reading{% endblock %}
 {% load static %}
 
 {% block title %}Trust Center | Rooms4You{% endblock %}
 
 {% block content %}
 
-<div class="container py-5">
+<div class="py-5">
 
     <!-- HERO -->
-    <div class="form-card trust-hero"
-         style="background:linear-gradient(135deg,#0B6FBF,#002A5C);">
+    <div class="form-card trust-hero trust-hero--blue">
 
         <div class="trust-hero-icon">
             🛡️
@@ -40,8 +40,7 @@
             </a>
 
             <a href="{% url 'trust:official_communication' %}"
-               class="btn-primary"
-               style="background: var(--card);color:var(--link);">
+               class="btn-primary btn-inverse">
 
                 Verify Rooms4You
 
@@ -53,20 +52,20 @@
 
     <!-- TRANSPARENCY NUMBERS -->
 
-    <div class="dashboard-grid" style="margin-top:22px;">
+    <div class="dashboard-grid th-stats">
 
-        <div class="form-card" style="text-align:center;">
-            <h2 style="margin:0;">{{ verified_landlord_count }}</h2>
+        <div class="form-card text-center">
+            <h2 class="m-0">{{ verified_landlord_count }}</h2>
             <p class="text-muted">Verified landlords</p>
         </div>
 
-        <div class="form-card" style="text-align:center;">
-            <h2 style="margin:0;">{{ reports_received_count }}</h2>
+        <div class="form-card text-center">
+            <h2 class="m-0">{{ reports_received_count }}</h2>
             <p class="text-muted">Fraud reports received</p>
         </div>
 
-        <div class="form-card" style="text-align:center;">
-            <h2 style="margin:0;">{{ reports_resolved_count }}</h2>
+        <div class="form-card text-center">
+            <h2 class="m-0">{{ reports_resolved_count }}</h2>
             <p class="text-muted">Reports reviewed &amp; closed</p>
         </div>
 
@@ -84,7 +83,7 @@
 
         <hr>
 
-        <p style="line-height:1.9;">
+        <p class="th-lead">
 
             Rooms4You was created to make finding rental accommodation safer,
             easier and more transparent.
@@ -115,7 +114,7 @@
 
         <div class="form-card">
 
-            <div style="font-size:40px;">🛡️</div>
+            <div class="th-topic-icon">🛡️</div>
 
             <h3>Stay Safe</h3>
 
@@ -136,7 +135,7 @@
 
         <div class="form-card">
 
-            <div style="font-size:40px;">✔️</div>
+            <div class="th-topic-icon">✔️</div>
 
             <h3>Official Communication</h3>
 
@@ -158,7 +157,7 @@
 
         <div class="form-card">
 
-            <div style="font-size:40px;">🏠</div>
+            <div class="th-topic-icon">🏠</div>
 
             <h3>Renting Safely</h3>
 
@@ -179,7 +178,7 @@
 
         <div class="form-card">
 
-            <div style="font-size:40px;">⭐</div>
+            <div class="th-topic-icon">⭐</div>
 
             <h3>Verification</h3>
 
@@ -200,7 +199,7 @@
 
         <div class="form-card">
 
-            <div style="font-size:40px;">🚨</div>
+            <div class="th-topic-icon">🚨</div>
 
             <h3>Fraud Alerts</h3>
 
@@ -221,7 +220,7 @@
 
         <div class="form-card">
 
-            <div style="font-size:40px;">📢</div>
+            <div class="th-topic-icon">📢</div>
 
             <h3>Report Fraud</h3>
 
@@ -245,8 +244,7 @@
 
     <!-- OFFICIAL DETAILS -->
 
-    <div class="form-card mt-5"
-         style="background:var(--dm-bg-eff6ff, #eff6ff);border:1px solid #bfdbfe;">
+    <div class="form-card mt-5 callout--info">
 
         <h2>
 
@@ -324,8 +322,7 @@
 
     <!-- CURRENT SAFETY ALERT -->
 
-    <div class="form-card mt-4"
-         style="border-left:6px solid #FF8000;">
+    <div class="form-card mt-4 callout--edge-orange">
 
         <h2>
 
@@ -362,7 +359,7 @@
 
         <hr>
 
-        <ul style="line-height:2;">
+        <ul class="list-relaxed">
 
             <li>✔ Visited the property where possible</li>
 
@@ -384,8 +381,7 @@
 
     <!-- CONTACT -->
 
-    <div class="form-card mt-4"
-         style="text-align:center;background: var(--card-sunken);">
+    <div class="form-card mt-4 trust-help">
 
         <h2>
 

@@ -1,20 +1,24 @@
-{% extends "listings/base.html" %} {% block content %}
+{% extends "listings/base.html" %}{% load static %}
+
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/listings/delete_account.css' %}" />
+{% endblock %}
+ {% block content %}
 
 <div
-  class="form-card"
-  style="max-width: 500px; margin: 60px auto; text-align: center"
+  class="form-card da-card"
 >
-  <h2 style="color: red">Delete Account</h2>
+  <h2 class="da-title">Delete Account</h2>
 
-  <p style="margin: 20px 0">
+  <p class="da-warning">
     This action is <strong>permanent</strong> and cannot be undone.
   </p>
 
-  <p style="opacity: 0.7">
+  <p class="da-note">
     All your data, listings, and profile will be removed.
   </p>
 
-  <form method="POST" style="margin-top: 20px">
+  <form method="POST" class="da-form">
     {% csrf_token %}
 
     <button type="submit" class="btn-danger">Yes, delete my account</button>
@@ -22,8 +26,7 @@
 
   <a
     href="{% url 'profile' %}"
-    class="btn-secondary"
-    style="margin-top: 12px; display: inline-block"
+    class="btn-secondary da-cancel"
   >
     Cancel
   </a>

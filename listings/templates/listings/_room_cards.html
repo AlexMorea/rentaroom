@@ -1,3 +1,4 @@
+{% load time_tags %}
 {% load image_tags %}{% load static %} {% load humanize %} {% load profile_extras %} {% for room in rooms %}
 
 <article class="room-card rc-card" data-room-id="{{ room.id }}">
@@ -154,7 +155,7 @@
         {% endif %}
       </div>
 
-      <p class="room-posted rc-posted">Posted {{ room.created_at|timesince }} ago</p>
+      <p class="room-posted rc-posted">Posted {{ room.created_at|ago }}</p>
 
       <!-- The landlord's call/WhatsApp live inside the room, so the card
            says so (phone + WhatsApp icons) instead of an arrow pointing

@@ -1,0 +1,52 @@
+/* Styles for listings/templates/listings/home.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+.home-agent-link { display: block; margin-top: 10px; font-size: 0.88rem; font-weight: 600; color: var(--link); }
+.home-svc-link { display: block; color: inherit; text-decoration: none; }
+/* Four services: one row on desktop, two on tablets, one on phones. */
+.services-grid { grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); }
+.home-svc-live, .home-svc-hold {
+  display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px;
+  font-size: 0.75rem; font-weight: 700; vertical-align: middle;
+}
+.home-svc-live { background: var(--dm-bg-dcfce7, #dcfce7); color: var(--dm-fg-166534, #166534); }
+.home-svc-hold { background: var(--dm-bg-fef3c7, #fef3c7); color: var(--dm-fg-78350f, #78350f); }
+.trust-card a { color: var(--link); font-weight: 600; }
+
+/* Classes that replaced inline style="" attributes */
+.home-what-title {
+  margin-bottom: 10px;
+}
+.home-stat {
+  text-align: center;
+  background: linear-gradient(135deg, var(--card-sunken), var(--card));
+  border: 1px solid var(--border);
+}
+.home-trust-link {
+  text-align: center;
+  margin-top: 18px;
+}
+.home-why-header {
+  margin-bottom: 18px;
+}
+.home-steps {
+  margin-top: 20px;
+}
+.home-cta {
+  text-align: center;
+  background: linear-gradient(135deg, #0f172a, #111827);
+  color: white;
+  border: none;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.2);
+}
+.home-cta-title {
+  color: white;
+  margin-bottom: 8px;
+}
+.home-cta-text {
+  color: #cbd5e1;
+}
+.home-cta-btn {
+  margin-top: 14px;
+  display: inline-block;
+}

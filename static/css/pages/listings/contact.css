@@ -29,3 +29,72 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Classes that replaced inline style="" attributes */
+.ct-intro {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.ct-eyebrow {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--dm-bg-eef2ff, #eef2ff);
+  color: var(--dm-fg-4338ca, #4338ca);
+  font-size: .8rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.ct-intro-title {
+  margin-bottom: 10px;
+}
+.ct-intro-text {
+  max-width: 700px;
+  margin: auto;
+  opacity: .85;
+}
+.ct-channels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(240px, 100%), 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.ct-channel {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+}
+.ct-channel-text {
+  opacity: .8;
+}
+.ct-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.ct-form-intro {
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto 20px;
+  opacity: .85;
+}
+.ct-form-actions {
+  justify-content: center;
+}
+.ct-about-text {
+  line-height: 1.8;
+  opacity: .9;
+}
+.ct-pricing-note {
+  opacity: .9;
+}
+.ct-support {
+  background: var(--card-sunken);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+}
+.ct-support-text {
+  margin: 8px 0 0;
+}

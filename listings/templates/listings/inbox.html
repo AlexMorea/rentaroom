@@ -1,4 +1,5 @@
 {% extends "listings/base.html" %}
+{% load time_tags %}
 {% load static %}
 
 {% block extra_css %}{{ block.super }}
@@ -28,7 +29,7 @@
       <div class="ib-body">
         <div class="ib-top">
           <strong class="ib-name">{{ conv.other_user.get_full_name|default:conv.other_user.first_name|default:conv.other_user.username }}</strong>
-          <small class="text-muted ib-time">{{ conv.last_message.created_at|timesince }} ago</small>
+          <small class="text-muted ib-time">{{ conv.last_message.created_at|ago }}</small>
         </div>
         <p class="text-muted ib-room">About {{ conv.room.title }}</p>
         <p class="ib-preview">

@@ -26,31 +26,18 @@
     <div class="search-toolbar">
 
       <div
-        style="
-          display:flex;
-          gap:10px;
-          margin-bottom:14px;
-          align-items:center;
-          flex-wrap:wrap;
-        "
-      >
+       class="rl-search-row">
 
         <div
-          style="
-            flex:1;
-            position:relative;
-            min-width:280px;
-          "
-        >
+         class="rl-search-field">
 
           <input
             type="search"
             name="q"
             id="roomSearchInput"
-            class="search-input"
+            class="search-input rl-search-input"
             placeholder="Area, room type or budget, e.g. Midrand under R3000"
             value="{{ values.q }}"
-            style="padding-right:55px;"
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
@@ -65,21 +52,8 @@
 
           <button
             type="submit"
-            style="
-              position:absolute;
-              right:6px;
-              top:6px;
-              bottom:6px;
-              width:42px;
-              border:none;
-              border-radius:10px;
-              background:#0B6FBF;
-              color:white;
-              cursor:pointer;
-              font-size:18px;
-            "
             aria-label="Search"
-          >
+           class="rl-search-btn">
             🔍
           </button>
 

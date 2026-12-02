@@ -1,0 +1,7 @@
+/* Styles for services/templates/services/bakkie/home.html
+   (replaced inline style="" attributes so browsers cache them). */
+
+.bk-driver-cta {
+  background: linear-gradient(135deg,#f59e0b,#CC6D00);
+  border: none;
+}

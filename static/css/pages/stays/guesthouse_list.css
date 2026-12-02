@@ -24,7 +24,7 @@
 
 .gh-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: 20px;
 }
 
@@ -78,7 +78,7 @@
   margin-bottom: 10px;
 }
 .gh-card-price span {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 500;
   opacity: 0.85;
 }

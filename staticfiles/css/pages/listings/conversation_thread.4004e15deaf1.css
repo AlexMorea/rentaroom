@@ -1,0 +1,201 @@
+/* Styles for listings/templates/listings/conversation_thread.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+/* Layout wrapper */
+.conversation-wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  padding-bottom: 12px;
+}
+
+.conv-back-link {
+  display: inline-block;
+  margin-bottom: 14px;
+  text-decoration: none;
+}
+
+/* Header card */
+.conv-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.conv-avatar {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+.conv-header-name { margin: 0 0 2px; font-size: 1.15rem; }
+.conv-header-room { margin: 0; }
+.conv-header-room-link { color: inherit; text-decoration: none; }
+
+/* Message thread - deliberately NOT a flex container. Plain block
+   children stack vertically via normal document flow (margin-bottom
+   instead of gap), and flex is used only at the single .bubble-row
+   level below - no nested flex containers. This is simpler and more
+   universally reliable than nesting flex-in-flex, which is exactly
+   the pattern that was ambiguous to verify in testing. */
+.conv-thread {
+  /* Fit the screen: header card + composer stay visible with the
+     conversation between them. */
+  max-height: calc(100vh - 440px);
+  max-height: calc(100dvh - 440px);
+  min-height: 200px;
+  overflow-y: auto;
+  margin-bottom: 16px;
+  scroll-behavior: smooth;
+}
+.conv-empty { text-align: center; margin: 0; }
+
+.bubble-row {
+  display: flex;
+  margin-bottom: 12px;
+  align-items: flex-end;
+  gap: 8px;
+}
+.bubble-row:last-child { margin-bottom: 0; }
+.bubble-row-out { justify-content: flex-end; }
+.bubble-row-in { justify-content: flex-start; }
+
+.bubble-avatar {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
+.bubble {
+  max-width: 78%;
+  padding: 10px 14px;
+  border-radius: 16px;
+}
+.bubble-out {
+  background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.bubble-in {
+  background: var(--card-sunken);
+  color: var(--text);
+  border-bottom-left-radius: 4px;
+}
+.bubble-text {
+  margin: 0;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+.bubble-time {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.72rem;
+}
+.bubble-time-out { opacity: 0.8; }
+
+/* Composer - this is the fix: textarea is a full-width block element,
+   never a flex/grid item competing for space with the button. That
+   sidesteps the whole "flex item shrinks to near-zero width" bug
+   class entirely, rather than just patching one symptom of it. */
+.conv-composer {
+  display: block;
+}
+.conv-textarea {
+  width: 100%;
+  display: block;
+  resize: none !important;
+  min-height: 52px !important;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.45;
+  padding: 12px 14px;
+  overflow-y: auto;
+}
+/* Phones and tablets: a roomy box (about three lines) that grows as
+   you type; 16px text stops iPhones zooming in on tap. */
+@media (pointer: coarse) {
+  .conv-textarea {
+    min-height: 88px !important;
+    font-size: 16px;
+  }
+}
+.conv-send-btn {
+  display: block;
+  margin-top: 10px;
+  margin-left: auto;
+  min-width: 120px;
+}
+
+.conv-privacy-note {
+  text-align: center;
+  font-size: 0.8rem;
+  margin-top: 14px;
+}
+
+@media (max-width: 480px) {
+  .conv-thread { max-height: calc(100dvh - 470px); }
+  .conv-send-btn { width: 100%; }
+}
+
+.conv-header { position: relative; }
+.conv-header-main { flex: 1; min-width: 0; }
+.conv-header .vbadge { margin-left: 6px; }
+.conv-menu { position: relative; }
+.conv-menu summary {
+  list-style: none; cursor: pointer; font-size: 1.4rem; line-height: 1; padding: 6px 10px;
+  border-radius: 10px; color: var(--text);
+}
+.conv-menu summary::-webkit-details-marker { display: none; }
+.conv-menu summary:hover { background: var(--card-sunken); }
+.conv-menu-panel {
+  position: absolute; right: 0; top: 110%; z-index: 20; min-width: 230px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15); padding: 6px;
+}
+.conv-menu-panel a, .conv-menu-panel button {
+  display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px;
+  background: none; border: none; font: inherit; color: var(--text); text-decoration: none; cursor: pointer;
+}
+.conv-menu-panel a:hover, .conv-menu-panel button:hover { background: var(--card-sunken); }
+.conv-menu-panel form { margin: 0; }
+.conv-menu-danger { color: var(--danger) !important; }
+.conv-safety {
+  margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; font-size: 0.85rem; line-height: 1.5;
+  background: var(--dm-bg-fff7ed, #fff7ed); color: var(--dm-fg-9a3412, #9a3412);
+  border: 1px solid rgba(249, 115, 22, 0.3);
+}
+.conv-day {
+  text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--text-muted);
+  margin: 6px 0 12px; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.conv-seen { text-align: right; font-size: 0.72rem; color: var(--text-muted); margin: 4px 2px 0; }
+.conv-blocked { text-align: center; color: var(--text-muted); }
+.conv-quick { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 4px; }
+.conv-quick-btn {
+  flex: 0 0 auto; min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--card-sunken); color: var(--text); font: inherit; font-size: 0.8rem; cursor: pointer; white-space: nowrap;
+}
+.conv-quick-btn:hover { border-color: var(--link); color: var(--link); }
+.conv-composer-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.conv-composer-foot .conv-send-btn { margin: 0; }
+.conv-hint { font-size: 0.75rem; }
+.conv-error { color: var(--danger); font-size: 0.85rem; margin: 8px 0 0; }
+/* The floating WhatsApp support button would cover the Send button. */
+.support-fab-wrap, .sp-tab { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 480px), (pointer: coarse) { .conv-hint { display: none; } }

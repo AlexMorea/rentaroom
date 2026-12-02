@@ -21,7 +21,7 @@
 .ft ul { list-style: none; margin: 0; padding: 0; }
 .ft p { margin: 0; }
 /* Bottom space so the floating Help button never covers the legal bar. */
-.ft-inner { max-width: 1160px; margin: 0 auto; padding: 56px 24px 96px; }
+.ft-inner { max-width: var(--page-max); margin: 0 auto; padding: 56px var(--gutter) 96px; } /* same edges as the header */
 
 .ft-top {
   display: grid;
@@ -115,7 +115,7 @@
   .ft-about { max-width: none; }
 }
 @media (max-width: 720px) {
-  .ft-inner { padding: 40px 18px 96px; }
+  .ft-inner { padding: 40px var(--gutter) 96px; }
   .ft-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 18px; }
   .ft-trust { grid-template-columns: 1fr; gap: 10px; }
   .ft-bottom { flex-direction: column; }
@@ -410,4 +410,11 @@
   .push-notify-banner {
     bottom: 78px;
   }
+}
+
+/* Phones held sideways: the bubble shrinks to the WhatsApp icon so it
+   doesn't sit on top of the page's controls. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .support-fab { height: 44px; padding: 0 12px; }
+  .support-fab-label { display: none; }
 }

@@ -152,3 +152,8 @@
     font-size: 0.72rem;
   }
 }
+
+/* Classes that replaced inline style="" attributes */
+.lp-response {
+  margin-top: -8px;
+}

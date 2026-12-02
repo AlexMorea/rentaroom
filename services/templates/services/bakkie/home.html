@@ -1,6 +1,10 @@
 {% extends "services/shared/services_base.html" %}
 {% load static %}
 
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/services/bakkie_home.css' %}" />
+{% endblock %}
+
 {% block services_content %}
 
 {% include "services/shared/service_hero.html" with badge="🚚 Bakkie4You Beta" title="Moving Made Simple in South Africa" description="Connect with trusted local drivers to move rooms, furniture and essentials safely and affordably." %}
@@ -153,7 +157,7 @@
 </div>
 
 <div class="service-card">
-  <a class="btn-primary" style="background: linear-gradient(135deg,#f59e0b,#CC6D00); border:none;" href="{% url 'services:register_bakkie_driver' %}">
+  <a class="btn-primary bk-driver-cta" href="{% url 'services:register_bakkie_driver' %}">
     Become a Driver
   </a>
 </div>

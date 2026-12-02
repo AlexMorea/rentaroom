@@ -1,15 +1,15 @@
 {% extends "listings/base.html" %}
+{% block body_class %}page-reading{% endblock %}
 
 {% block title %}Verification | Rooms4You{% endblock %}
 
 {% block content %}
 
-<div class="container py-5">
+<div class="py-5">
 
     <!-- HERO -->
 
-    <div class="form-card trust-hero"
-         style="background:linear-gradient(135deg,#002A5C,#002A5C);">
+    <div class="form-card trust-hero trust-hero--navy">
 
         <div class="trust-hero-icon">✅</div>
 
@@ -39,7 +39,7 @@
             A <strong>Verified</strong> badge means the landlord has successfully completed
             the current Rooms4You verification process. Today, our team checks:
         </p>
-        <ul style="line-height:1.8; padding-left:18px;">
+        <ul class="vf-requirements">
             <li>their full name and home (or business) address, matched to their profile;</li>
             <li>the address of the property they're listing;</li>
             <li>a photo of the property taken that day, and its location;</li>
@@ -63,8 +63,7 @@
 
     <!-- AVAILABLE TODAY -->
 
-    <div class="form-card mt-4"
-         style="background:var(--dm-bg-ecfdf5, #ecfdf5);color:var(--dm-fg-065f46, #065f46);border:1px solid #86efac;">
+    <div class="form-card mt-4 callout--success">
 
         <h2>✅ Available Today</h2>
 
@@ -76,19 +75,9 @@
 
         </p>
 
-        <div style="text-align:center;margin:30px 0;">
+        <div class="vf-badge-demo">
 
-            <span style="
-                background:#15803d;
-                color:white;
-                padding:10px 22px;
-                border-radius:999px;
-                font-weight:bold;
-                font-size:1rem;">
-
-                ★ VERIFIED LANDLORD
-
-            </span>
+            {% include "listings/partials/_verified_badge.html" with verified=True word="landlord" size="lg" %}
 
         </div>
 
@@ -103,8 +92,7 @@
 
     <!-- LIVE SIGNALS -->
 
-    <div class="form-card mt-4"
-         style="background:var(--dm-bg-ecfdf5, #ecfdf5);color:var(--dm-fg-065f46, #065f46);border:1px solid #86efac;">
+    <div class="form-card mt-4 callout--success">
 
         <h2>✅ Live Today</h2>
 
@@ -150,8 +138,7 @@
 
     <!-- FUTURE ROADMAP -->
 
-    <div class="form-card mt-4"
-         style="background:var(--dm-bg-eff6ff, #eff6ff);color:var(--dm-fg-1e3a8a, #1e3a8a);border:1px solid #bfdbfe;">
+    <div class="form-card mt-4 callout--info">
 
         <h2>🚀 Coming Soon: Trust Score</h2>
 
@@ -257,8 +244,7 @@
 
     <!-- WHAT VERIFICATION DOES NOT MEAN -->
 
-    <div class="form-card mt-4"
-         style="border-left:6px solid #f59e0b;">
+    <div class="form-card mt-4 callout--edge-amber">
 
         <h2>⚠ Important to Know</h2>
 
@@ -271,7 +257,7 @@
 
         </p>
 
-        <ul style="line-height:2;">
+        <ul class="list-relaxed">
 
             <li>✔ Continue asking questions.</li>
 
@@ -295,7 +281,7 @@
 
         <hr>
 
-        <ol style="line-height:2;">
+        <ol class="list-relaxed">
 
             <li>Create a Rooms4You account.</li>
 
@@ -313,8 +299,7 @@
 
     <!-- COMMUNITY -->
 
-    <div class="form-card mt-4"
-         style="background:var(--dm-bg-fff7ed, #fff7ed);color:var(--dm-fg-7c2d12, #7c2d12);border:1px solid #fdba74;">
+    <div class="form-card mt-4 callout--warning">
 
         <h2>🏘 Building a Trusted Community</h2>
 
@@ -334,8 +319,7 @@
 
     <!-- CTA -->
 
-    <div class="form-card mt-4"
-         style="text-align:center;">
+    <div class="form-card mt-4 text-center">
 
         <h2>
 

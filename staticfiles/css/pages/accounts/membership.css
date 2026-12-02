@@ -6,7 +6,7 @@
 .mp-current, .mp-founding, .mp-bands, .mp-promise { margin-bottom: 16px; }
 .mp-current-title { margin: 0 0 6px; font-size: 1.3rem; }
 .mp-founding { background: var(--dm-bg-fef3c7, #fef3c7); color: var(--dm-fg-78350f, #78350f); border: 1px solid #fcd34d; }
-.mp-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.mp-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; margin-bottom: 16px; }
 .mp-plan h3 { margin: 0; }
 .mp-plan-pro { border: 2px solid #FF8000; }
 .mp-price { font-size: 2rem; font-weight: 800; margin: 6px 0; }

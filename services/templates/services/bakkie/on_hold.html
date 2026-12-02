@@ -2,6 +2,7 @@
 {% load static %}
 {% load support_tags %}
 
+{% block body_class %}page-reading{% endblock %}
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/services/bakkie_on_hold.css' %}" />
 {% endblock %}

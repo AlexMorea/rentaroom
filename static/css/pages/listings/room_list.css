@@ -260,7 +260,7 @@
 
 .filter-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
   gap: 14px;
   align-items: start;
 }
@@ -407,8 +407,8 @@
   top: 50%;
   right: 4px;
   transform: translateY(-50%);
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -421,4 +421,43 @@
 @media (max-width: 380px) {
   .rl-howto-steps { font-size: 0.74rem; }
   .rl-howto-steps li + li::before { margin: 0 5px; }
+}
+
+/* Classes that replaced inline style="" attributes */
+.rl-search-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.rl-search-field {
+  flex: 1;
+  position: relative;
+  min-width: 280px;
+}
+.rl-search-input {
+  padding-right: 55px;
+}
+.rl-search-btn {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  bottom: 6px;
+  width: 42px;
+  border: none;
+  border-radius: 10px;
+  background: #0B6FBF;
+  color: white;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+/* Phones held sideways (short screens): a shorter photo, and the search
+   bar stays in the page instead of sticking, so the header and bar don't
+   fill the whole screen. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .rl-hero { min-height: 150px; }
+  .rl-hero-inner { padding-top: 18px; padding-bottom: 70px; }
+  .search-toolbar-wrapper { position: static; }
 }

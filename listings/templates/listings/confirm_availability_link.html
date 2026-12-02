@@ -1,12 +1,12 @@
 {% extends "listings/base.html" %} {% block content %}
 
 <div class="auth-shell">
-  <div class="auth-card" style="text-align: center">
+  <div class="auth-card text-center">
 
     {% if error %}
 
       <h2 class="auth-title">Link expired or invalid</h2>
-      <p style="opacity: 0.8; margin: 0 0 14px">
+      <p class="auth-note">
         This confirmation link is either too old or has already been used.
         You can still confirm or update your listing from your dashboard.
       </p>
@@ -15,7 +15,7 @@
     {% elif action == "confirm" %}
 
       <h2 class="auth-title">✅ Thanks, your listing is confirmed</h2>
-      <p style="opacity: 0.8; margin: 0 0 14px">
+      <p class="auth-note">
         "{{ room.title }}" is confirmed up to date and will keep showing as available.
       </p>
       <a class="btn-primary auth-btn" href="{% url 'room_detail' room.id %}">View Listing</a>
@@ -23,7 +23,7 @@
     {% elif action == "vacate" %}
 
       <h2 class="auth-title">Got it, we've marked the room as occupied</h2>
-      <p style="opacity: 0.8; margin: 0 0 14px">
+      <p class="auth-note">
         "{{ room.title }}" now shows as fully occupied, and it stays listed so tenants can
         join your waitlist for when it opens up again. You can switch it back to available
         any time from your dashboard.

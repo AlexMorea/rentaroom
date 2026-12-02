@@ -1,0 +1,67 @@
+/* Styles for listings/templates/listings/landlord_images.html
+   (replaced inline style="" attributes so browsers cache them). */
+
+.li-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.li-total {
+  background: var(--card);
+  padding: 14px 16px;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.li-heading {
+  margin: 0 0 12px;
+  font-weight: 900;
+}
+.li-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
+  gap: 14px;
+}
+.li-item {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--card);
+}
+.li-thumb-link {
+  display: block;
+}
+.li-thumb {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  display: block;
+}
+.li-item-body {
+  padding: 10px 12px;
+}
+.li-item-title {
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+.li-item-location {
+  opacity: 0.8;
+  font-size: 0.9rem;
+}
+.li-item-actions {
+  margin-top: 10px;
+}
+.li-empty {
+  background: var(--card);
+  padding: 18px;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  text-align: center;
+  grid-column: 1 / -1;
+}
+.li-empty-text {
+  margin: 0 0 12px;
+}

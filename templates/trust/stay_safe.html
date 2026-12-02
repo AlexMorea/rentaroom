@@ -1,15 +1,15 @@
 {% extends "listings/base.html" %}
+{% block body_class %}page-reading{% endblock %}
 
 {% block title %}Stay Safe | Rooms4You{% endblock %}
 
 {% block content %}
 
-<div class="container py-5">
+<div class="py-5">
 
     <!-- HERO -->
 
-    <div class="form-card trust-hero"
-         style="background:linear-gradient(135deg,#16a34a,#15803d);">
+    <div class="form-card trust-hero trust-hero--green">
 
         <div class="trust-hero-icon">🛡️</div>
 
@@ -199,14 +199,13 @@
 
     <!-- RED FLAGS -->
 
-    <div class="form-card mt-5"
-         style="border-left:6px solid #dc2626;">
+    <div class="form-card mt-5 callout--edge-danger">
 
         <h2>🚩 Red Flags to Watch For</h2>
 
         <hr>
 
-        <ul style="line-height:2;">
+        <ul class="list-relaxed">
 
             <li>🚩 The price is much lower than similar listings.</li>
 
@@ -228,14 +227,13 @@
 
     <!-- GOLDEN RULES -->
 
-    <div class="form-card mt-4"
-         style="background:var(--dm-bg-eff6ff, #eff6ff);color:var(--dm-fg-1e3a8a, #1e3a8a);border:1px solid #bfdbfe;">
+    <div class="form-card mt-4 callout--info">
 
         <h2>✅ Golden Rules for Staying Safe</h2>
 
         <hr>
 
-        <ul style="line-height:2;">
+        <ul class="list-relaxed">
 
             <li>✔ Verify the landlord.</li>
 
@@ -263,7 +261,7 @@
 
         <hr>
 
-        <div style="margin-bottom:25px;">
+        <div class="ss-example">
 
             <strong>Example 1</strong>
 
@@ -275,7 +273,7 @@
 
         </div>
 
-        <div style="margin-bottom:25px;">
+        <div class="ss-example">
 
             <strong>Example 2</strong>
 
@@ -303,8 +301,7 @@
 
     <!-- CTA -->
 
-    <div class="form-card mt-4"
-         style="background:var(--dm-bg-fff7ed, #fff7ed);color:var(--dm-fg-7c2d12, #7c2d12);border:1px solid #fdba74;text-align:center;">
+    <div class="form-card mt-4 callout--warning text-center">
 
         <h2>Think You've Found a Scam?</h2>
 

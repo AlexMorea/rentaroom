@@ -141,7 +141,7 @@
       id="logout-form"
       method="POST"
       action="{% url 'logout' %}"
-      style="display: none"
+      hidden
     >
       {% csrf_token %}
     </form>

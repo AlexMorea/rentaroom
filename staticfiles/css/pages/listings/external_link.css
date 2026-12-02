@@ -1,0 +1,21 @@
+/* Styles for listings/templates/listings/external_link.html
+   (replaced inline style="" attributes so browsers cache them). */
+
+.el-hint {
+  margin-top: 12px;
+  opacity: 0.75;
+}
+.el-copy {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+.el-copy-label {
+  margin: 0 0 8px;
+  opacity: 0.75;
+}
+.el-copied {
+  margin-top: 8px;
+  font-weight: 700;
+  font-size: 0.85rem;
+}

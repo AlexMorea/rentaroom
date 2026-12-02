@@ -1,11 +1,11 @@
 /* Styles for listings/templates/listings/services.html
    (moved out of an inline <style> block so browsers cache them). */
 
-.sv-wrap { max-width: 1000px; margin: 0 auto; padding: 0 16px 40px; }
+.sv-wrap { max-width: 1000px; margin: 0 auto; padding: 0 0 40px; }
 .sv-lead { text-align: center; max-width: 680px; margin: 0 auto 24px; line-height: 1.7; color: var(--text-muted); }
 .sv-lead strong { color: var(--text); }
-.sv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 24px; }
-.sv-grid-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.sv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 16px; margin-bottom: 24px; }
+.sv-grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
 .sv-card { display: flex; flex-direction: column; }
 .sv-card-accent { border: 2px solid #FF8000; }
 .sv-card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
@@ -32,7 +32,7 @@
 .sv-money h2 { margin-top: 0; font-size: 1.2rem; }
 .sv-money p { line-height: 1.7; }
 .sv-money-link { color: var(--link); font-weight: 700; }
-.sv-status { display: inline-block; margin-left: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; vertical-align: middle; }
+.sv-status { display: inline-block; margin-left: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; vertical-align: middle; }
 .sv-status-live { background: var(--dm-bg-dcfce7, #dcfce7); color: var(--dm-fg-166534, #166534); }
 .sv-status-hold { background: var(--dm-bg-fef3c7, #fef3c7); color: var(--dm-fg-78350f, #78350f); }
 .sv-agent-note a { color: var(--link); font-weight: 600; }

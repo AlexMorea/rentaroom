@@ -1,0 +1,88 @@
+/* Styles for stays/templates/stays/booking_detail.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+.bd-shell { max-width: 600px; margin: 0 auto; }
+.bd-title { text-align: left; }
+.bd-card { }
+.bd-status-row { margin-bottom: 16px; }
+.bd-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.bd-estimate-note {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 0 0 16px;
+}
+.bd-message, .bd-decline-reason {
+  background: var(--card-sunken);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+.bd-message p, .bd-decline-reason p {
+  margin: 4px 0 0;
+  font-style: italic;
+  color: var(--text);
+}
+.bd-contact-reveal {
+  background: var(--dm-bg-f0fdf4, #f0fdf4);
+  border: 1px solid #bbf7d0;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.bd-contact-title {
+  margin: 0 0 10px;
+  color: var(--dm-fg-166534, #166534);
+  font-size: 1rem;
+}
+.bd-contact-reveal p {
+  margin: 4px 0;
+  font-size: 0.9rem;
+}
+.bd-contact-hint {
+  margin-top: 10px !important;
+  font-size: 0.78rem !important;
+  color: var(--text-muted) !important;
+}
+
+.bd-fee-notice {
+  background: var(--dm-bg-fffbeb, #fffbeb);
+  border: 1px solid #fde68a;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  font-size: 0.88rem;
+  color: var(--dm-fg-92400e, #92400e);
+}
+.bd-fee-notice span {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+.bd-fee-notice p {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  color: var(--dm-fg-78350f, #78350f);
+}
+
+.bd-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.bd-inline-form { margin: 0; }
+.bd-decline-btn { color: var(--danger) !important; }
+.bd-cancel-btn {
+  min-height: 36px;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+}

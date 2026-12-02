@@ -1,4 +1,5 @@
 {% extends "listings/base.html" %}
+{% load time_tags %}
 {% load static %}
 
 {% block extra_css %}{{ block.super }}
@@ -239,7 +240,7 @@ Dashboard | Rooms4You
           <div class="inbox-top ld-inbox-top">
             <strong> {{ msg.sender.first_name|default:"Unknown" }} </strong>
 
-            <small> {{ msg.created_at|timesince }} ago </small>
+            <small> {{ msg.created_at|ago }} </small>
           </div>
 
           <div class="inbox-room ld-inbox-room">{{ msg.room.title }}</div>

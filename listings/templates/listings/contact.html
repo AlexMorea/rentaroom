@@ -1,6 +1,7 @@
 {% extends "listings/base.html" %}
 {% load static %}
 
+{% block body_class %}page-reading{% endblock %}
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/listings/contact.css' %}" />
 {% endblock %}
@@ -15,28 +16,18 @@
 
   <div class="form-card">
 
-    <div style="text-align:center;margin-bottom:24px;">
+    <div class="ct-intro">
 
       <span
-        style="
-          display:inline-block;
-          padding:8px 14px;
-          border-radius:999px;
-          background:var(--dm-bg-eef2ff, #eef2ff);
-          color:var(--dm-fg-4338ca, #4338ca);
-          font-size:.8rem;
-          font-weight:700;
-          margin-bottom:12px;
-        "
-      >
+       class="ct-eyebrow">
         COMPANY CONTACT
       </span>
 
-      <h2 style="margin-bottom:10px;">
+      <h2 class="ct-intro-title">
         We'd Love To Hear From You
       </h2>
 
-      <p style="max-width:700px;margin:auto;opacity:.85;">
+      <p class="ct-intro-text">
         Whether you're interested in partnerships, media enquiries,
         business opportunities, investor discussions, or general feedback,
         we're always happy to connect.
@@ -47,60 +38,38 @@
     <!-- Contact Options -->
 
     <div
-      style="
-        display:grid;
-        grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-        gap:16px;
-        margin-bottom:24px;
-      "
-    >
+     class="ct-channels">
 
       <div
-        style="
-          border: 1px solid var(--border);
-          border-radius:16px;
-          padding:18px;
-        "
-      >
-        <h3 style="margin-top:0;">📧 Email</h3>
+       class="ct-channel">
+        <h3 class="mt-0">📧 Email</h3>
 
-        <p style="opacity:.8;">
+        <p class="ct-channel-text">
           For business enquiries, partnerships and general communication.
         </p>
 
         <a
           href="mailto:hello@rooms4you.co.za"
-          style="font-weight:700;"
-        >
+         class="fw-bold">
           hello@rooms4you.co.za
         </a>
       </div>
 
       <div
-        style="
-          border: 1px solid var(--border);
-          border-radius:16px;
-          padding:18px;
-        "
-      >
-        <h3 style="margin-top:0;">🤝 Partnerships</h3>
+       class="ct-channel">
+        <h3 class="mt-0">🤝 Partnerships</h3>
 
-        <p style="opacity:.8;">
+        <p class="ct-channel-text">
           Property managers, student housing providers,
           moving companies and strategic collaborations.
         </p>
       </div>
 
       <div
-        style="
-          border: 1px solid var(--border);
-          border-radius:16px;
-          padding:18px;
-        "
-      >
-        <h3 style="margin-top:0;">📰 Media & Press</h3>
+       class="ct-channel">
+        <h3 class="mt-0">📰 Media & Press</h3>
 
-        <p style="opacity:.8;">
+        <p class="ct-channel-text">
           Press enquiries, interviews and media requests.
         </p>
       </div>
@@ -108,13 +77,7 @@
     </div>
 
     <div
-      style="
-        display:flex;
-        gap:12px;
-        flex-wrap:wrap;
-        justify-content:center;
-      "
-    >
+     class="ct-actions">
 
       <a
         href="mailto:hello@rooms4you.co.za"
@@ -139,11 +102,11 @@
 
     </div>
 
-    <hr style="margin:24px 0;opacity:.2;">
+    <hr class="divider-soft">
 
-    <h3 style="text-align:center;">Send Us A Message</h3>
+    <h3 class="text-center">Send Us A Message</h3>
 
-    <p style="text-align:center;max-width:600px;margin:0 auto 20px;opacity:.85;">
+    <p class="ct-form-intro">
       If you'd rather not send an email, fill in this form and we'll reply to the address you give us.
     </p>
 
@@ -185,51 +148,45 @@
         {{ form.website }}
       </div>
 
-      <div class="form-actions" style="justify-content:center;">
+      <div class="form-actions ct-form-actions">
         <button type="submit" class="btn-primary">Send Message</button>
       </div>
     </form>
 
 
-    <hr style="margin:24px 0;opacity:.2;">
+    <hr class="divider-soft">
 
     <h3>About Rooms4You</h3>
 
-    <p style="line-height:1.8;opacity:.9;">
+    <p class="ct-about-text">
       Rooms4You is building South Africa's trusted room-rental ecosystem,
       connecting tenants, landlords and moving services through one
       modern platform.
     </p>
 
-    <p style="line-height:1.8;opacity:.9;">
+    <p class="ct-about-text">
       We want finding a room to be safer, quicker and more transparent,
       and we build simple tools that help landlords and service providers
       run their side of things well.
     </p>
 
-    <hr style="margin:24px 0;opacity:.2;">
+    <hr class="divider-soft">
 
     <h3 id="company">Company details</h3>
     {% include "listings/partials/_company_details.html" %}
-    <p style="opacity:.9;">
+    <p class="ct-pricing-note">
       Prices, cancellation and refunds for landlord services:
       <a href="{% url 'pricing_refunds' %}" class="auth-link">Pricing &amp; Refunds</a>.
     </p>
 
-    <hr style="margin:24px 0;opacity:.2;">
+    <hr class="divider-soft">
 
     <div
-      style="
-        background: var(--card-sunken);
-        border: 1px solid var(--border);
-        border-radius:16px;
-        padding:18px;
-      "
-    >
+     class="ct-support">
 
       <strong>🛟 Looking for customer support?</strong>
 
-      <p style="margin:8px 0 0;">
+      <p class="ct-support-text">
         If you need help with your account, listings, verification,
         reports or technical issues, please visit our
         <a href="{% url 'support' %}" class="auth-link">

@@ -1,4 +1,10 @@
 {% extends "listings/base.html" %}
+{% load static %}
+
+{% block body_class %}page-reading{% endblock %}
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/listings/safety.css' %}" />
+{% endblock %}
 {% block title %}Safety Tips | Rooms4You{% endblock %}
 {% block meta_description %}Practical safety tips for renting a room in South Africa: how to spot scams, verify landlords and view a property safely before you pay.{% endblock %}
 {% block content %}
@@ -7,12 +13,12 @@
 
 <div class="form-shell">
   <div class="form-card">
-    <p style="opacity: 0.9; line-height: 1.7">
+    <p class="safety-intro">
       Your safety matters. Rooms4You was built to reduce scams and help tenants
       rent with confidence.
     </p>
 
-    <ul style="line-height: 1.9; opacity: 0.95">
+    <ul class="safety-list">
       <li>
         <strong>Never pay before viewing.</strong>
         If someone pressures you for money first, report them immediately.
@@ -42,7 +48,7 @@
       </li>
     </ul>
 
-    <p style="margin-top: 22px; font-weight: 700; color: var(--success)">
+    <p class="safety-closing">
       Safe tenants build stronger communities.
     </p>
   </div>

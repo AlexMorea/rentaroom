@@ -1,19 +1,24 @@
 {% extends "listings/base.html" %}
+{% load static %}
+
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/placements/confirm_move_in.css' %}" />
+{% endblock %}
 {% block title %}Confirm Move-In{% endblock %}
 {% block content %}
 
 <h1 class="page-title">Confirm Move-In</h1>
 
-<div class="form-card" style="max-width:520px; margin:0 auto; text-align:center;">
-  <h3 style="margin:0 0 6px;">{{ placement.room.title }}</h3>
-  <p class="text-muted" style="margin:0 0 20px;">
+<div class="form-card cm-card">
+  <h3 class="cm-title">{{ placement.room.title }}</h3>
+  <p class="text-muted cm-date">
     Move-in date: {{ placement.move_in_date|date:"d M Y" }}
   </p>
 
   {% if already_answered %}
     <p class="text-muted">You've already responded to this. We're waiting on the other party to confirm too.</p>
   {% else %}
-    <p style="margin-bottom:20px;">
+    <p class="cm-question">
       {% if is_this_tenant %}
         Did you move into this room?
       {% else %}
@@ -23,19 +28,19 @@
 
     <form method="post">
       {% csrf_token %}
-      <div style="display:flex; flex-direction:column; gap:12px; text-align:left; max-width:280px; margin:0 auto 20px;">
+      <div class="cm-options">
         {% for radio in form.confirmed %}
-          <label style="display:flex; align-items:center; gap:10px; font-weight:600;">
+          <label class="cm-option">
             {{ radio.tag }} {{ radio.choice_label }}
           </label>
         {% endfor %}
       </div>
 
       {% if form.errors %}
-        <p style="color:var(--danger); margin-bottom:14px;">Please choose an option.</p>
+        <p class="form-error-text">Please choose an option.</p>
       {% endif %}
 
-      <button type="submit" class="btn-primary" style="width:100%;">Submit</button>
+      <button type="submit" class="btn-primary w-100">Submit</button>
     </form>
   {% endif %}
 </div>
