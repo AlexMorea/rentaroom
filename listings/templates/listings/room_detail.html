@@ -37,38 +37,8 @@
     <!-- ================= MAIN CARD ================= -->
     <div class="room-detail-card room-detail-card--wide rd-card">
 
-      <!-- ================= MEDIA ================= -->
-      <div class="room-detail-media rd-media">
-       <div class="rd-media-clip">
-        <div class="slider-shell slider-shell-detail rd-slider-shell" data-slider>
-          <div class="image-slider image-slider-detail rd-image-slider" data-slider-track>
-
-            {% for img in room.images.all|slice:":10" %}
-              <img
-                src="{{ img.image|cl_url:'detail' }}" srcset="{{ img.image|cl_srcset:'detail' }}" sizes="(max-width: 900px) 100vw, 900px"
-                alt="{{ room.title }}"
-                loading="lazy"
-                class="rd-img"
-              />
-            {% empty %}
-              <img
-                src="{% static 'img/placeholder.jpg' %}"
-                alt="No image available"
-                loading="lazy"
-                class="rd-img"
-              />
-            {% endfor %}
-
-          </div>
-
-          {% if room.images.all|length > 1 %}
-          <button type="button" class="slider-btn slider-prev rd-slider-btn rd-slider-prev" data-slider-prev>‹</button>
-          <button type="button" class="slider-btn slider-next rd-slider-btn rd-slider-next" data-slider-next>›</button>
-          {% endif %}
-
-        </div>
-       </div>
-      </div>
+      <!-- ================= PHOTOS ================= -->
+      {% include "listings/partials/_room_gallery.html" %}
 
       <!-- ================= CONTENT ================= -->
       <div class="detail-content rd-content">
@@ -477,68 +447,6 @@
     border: 1px solid var(--border);
   }
 
-  /* ===== Media / hero ===== */
-  .rd-media,
-  .room-detail-media.rd-media {
-    position: relative;
-    width: 100%;
-    height: 0 !important;
-    padding-bottom: 62% !important; /* classic padding trick, not aspect-ratio -
-      guaranteed cross-browser, no ambiguity */
-    margin: 0 !important;
-    background: var(--card-sunken);
-    /* deliberately NO overflow:hidden here - same fix as the cards.
-       This wrapper needs to let the price tag hang below the photo
-       without being clipped. Only .rd-media-clip below clips. */
-  }
-  .rd-media-clip {
-    position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
-    overflow: hidden;
-    border-radius: 24px 24px 0 0;
-  }
-  .rd-slider-shell {
-    position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .rd-image-slider {
-    display: flex;
-    width: 100%;
-    height: 100%;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-  }
-  .rd-img {
-    width: 100%;
-    height: 100%;
-    flex: none;
-    flex-shrink: 0;
-    scroll-snap-align: start;
-    object-fit: cover;
-  }
-  .rd-slider-btn {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    border: none;
-    background: rgba(15, 23, 42, 0.55);
-    color: #fff;
-    font-size: 1.3rem;
-    line-height: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    z-index: 3;
-    flex-shrink: 0;
-  }
-  .rd-slider-prev { left: 14px; }
-  .rd-slider-next { right: 14px; }
 
   /* Signature price chip - sits beside the title now, no longer
      overlapping the photo (it looked like it was cutting into the
