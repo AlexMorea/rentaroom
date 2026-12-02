@@ -3,6 +3,8 @@ import logging
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db import transaction
+from django.db.models import Max
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from PIL import Image, UnidentifiedImageError
@@ -54,12 +56,18 @@ def store_room_images(room, uploads) -> tuple[int, int]:
     page and threw away every other photo in the batch.
     """
     added = skipped = 0
+    # New photos go after the existing ones. They used to all get order 0,
+    # which put a new upload second in line, ahead of photos the landlord
+    # had already arranged.
+    last = room.images.aggregate(m=Max("order"))["m"]
+    next_order = 0 if last is None else last + 1
     for img in uploads:
         if not is_valid_room_image(img):
             skipped += 1
             continue
         try:
-            RoomImage.objects.create(room=room, image=img)
+            RoomImage.objects.create(room=room, image=img, order=next_order)
+            next_order += 1
         except Exception:  # noqa: BLE001 - e.g. Cloudinary timeout or the 10-photo limit
             logger.exception("Could not store photo %s for room %s", img.name, room.id)
             skipped += 1
@@ -236,3 +244,32 @@ def reorder_room_image(request, image_id, direction):
 
     return redirect("edit_room_images", pk=room.id)
 
+
+@login_required
+@user_passes_test(is_landlord)
+@require_POST
+def save_room_image_order(request, pk):
+    """Saves the whole photo order at once (drag and drop, "Make cover"
+    and the arrows on the photos page). `order` is the room's image ids,
+    comma-separated, first = cover photo. Ids that aren't this room's are
+    ignored; photos missing from the list keep their place at the end."""
+    room = get_object_or_404(Room, pk=pk, owner=request.user)
+    wanted = []
+    for part in (request.POST.get("order") or "").split(","):
+        part = part.strip()
+        if part.isdigit() and int(part) not in wanted:
+            wanted.append(int(part))
+
+    current = list(room.images.all())
+    by_id = {img.id: img for img in current}
+    ordered = [by_id[i] for i in wanted if i in by_id]
+    ordered += [img for img in current if img.id not in wanted]
+    for position, img in enumerate(ordered):
+        if img.order != position:
+            img.order = position
+            img.save(update_fields=["order"])
+
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return JsonResponse({"ok": True, "order": [img.id for img in ordered]})
+    messages.success(request, "Photo order saved.")
+    return redirect("edit_room_images", pk=room.id)
