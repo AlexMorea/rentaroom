@@ -52,6 +52,14 @@
           </div>
           <h1 class="page-title rd-title">{{ room.title }}</h1>
           <p class="rd-location">📍 {{ room.location }}</p>
+          {% if room_review_count %}
+          <a class="rd-rating-link" href="#reviews">
+            <span class="rd-rating-star" aria-hidden="true">★</span>
+            <strong>{{ room_avg_rating|floatformat:1 }}</strong>
+            <span>· {{ room_review_count }} review{{ room_review_count|pluralize }}</span>
+            <span class="rd-rating-go" aria-hidden="true">›</span>
+          </a>
+          {% endif %}
         </div>
 
         <!-- TRUST NOTE: gentle, for every visitor. Unverified isn't an
@@ -311,103 +319,119 @@
 
         </section>
 
-        <!-- ================= ⭐ RATING SUMMARY ================= -->
-        <section class="detail-section rd-section">
+        <!-- ================= ⭐ RATINGS & REVIEWS ================= -->
+        <section class="detail-section rd-section rv" id="reviews" aria-labelledby="rvTitle">
+          <h3 class="rd-section-title" id="rvTitle">Ratings &amp; reviews</h3>
 
-          <div class="rating-summary rd-rating-summary">
-            <h3 class="rd-section-title">Ratings & Reviews</h3>
-
-            <div class="rating-box rd-rating-box">
-              <div class="rating-score rd-rating-score">
-                ⭐ {{ room_avg_rating|default:"0.0"|floatformat:1 }}
-              </div>
-
-              <div class="rating-meta rd-rating-meta">
-                {{ room_review_count|default:"0" }} reviews
-              </div>
+          {% if room_review_count %}
+          <div class="rv-summary">
+            <div class="rv-score">
+              <span class="rv-avg">{{ room_avg_rating|floatformat:1 }}</span>
+              <span class="rv-stars" role="img" aria-label="{{ room_avg_rating|floatformat:1 }} out of 5 stars">
+                {% for n in "12345" %}<span class="rv-star{% if forloop.counter <= room_avg_stars %} is-on{% endif %}">★</span>{% endfor %}
+              </span>
+              <span class="rv-count">{{ room_review_count }} review{{ room_review_count|pluralize }}</span>
             </div>
+            <ul class="rv-bars" aria-label="Reviews by star rating">
+              {% for row in rating_breakdown %}
+              <li class="rv-bar-row">
+                <span class="rv-bar-label">{{ row.stars }}★</span>
+                <span class="rv-bar"><span class="rv-bar-fill" style="width: {{ row.percent }}%"></span></span>
+                <span class="rv-bar-num">{{ row.count }}</span>
+              </li>
+              {% endfor %}
+            </ul>
           </div>
 
-          <div class="review-list rd-review-list">
-
-            {% for review in room.reviews.all|slice:":3" %}
-              <div class="review-card rd-review-card">
-                <div class="rd-review-avatar">{{ review.user.first_name|default:"U"|slice:":1"|upper }}</div>
-                <div class="rd-review-body">
-                  <strong class="rd-review-name">{{ review.user.first_name }}</strong>
-                  <div class="rd-review-stars">⭐ {{ review.rating }}</div>
-                  <p class="rd-review-comment">{{ review.comment }}</p>
+          <ul class="rv-list" data-reviews>
+            {% for review in reviews %}
+            <li class="rv-item"{% if forloop.counter > 4 %} data-more hidden{% endif %}>
+              <div class="rv-avatar" aria-hidden="true">{{ review.user.first_name|default:"T"|slice:":1"|upper }}</div>
+              <div class="rv-body">
+                <div class="rv-head">
+                  <strong class="rv-name">{{ review.user.first_name|default:"Tenant" }}</strong>
+                  <span class="rv-date">{{ review.created_at|date:"M Y" }}</span>
                 </div>
+                <span class="rv-stars rv-stars-sm" role="img" aria-label="{{ review.rating }} out of 5 stars">
+                  {% for n in "12345" %}<span class="rv-star{% if forloop.counter <= review.rating %} is-on{% endif %}">★</span>{% endfor %}
+                </span>
+                {% if review.comment %}<p class="rv-comment">{{ review.comment|linebreaksbr }}</p>{% endif %}
               </div>
-            {% empty %}
-              <p class="muted-text rd-muted">No reviews yet.</p>
+            </li>
             {% endfor %}
+          </ul>
+          {% if reviews|length > 4 %}
+          <button type="button" class="btn-secondary rv-more" data-reviews-more>Show all {{ reviews|length }} reviews</button>
+          {% endif %}
+          {% else %}
+          <p class="rv-empty">No reviews yet. Tenants who contact the {{ lister_word }} about this room can leave the first one.</p>
+          {% endif %}
 
-          </div>
-
-        </section>
-
-        <!-- ================= ⭐ ADD REVIEW ================= -->
-        {% if user.is_authenticated and user.profile.role == "tenant" %}
-
-        <section class="detail-section rd-section">
-
-          <h3 class="rd-section-title">Leave a review</h3>
-
-          <form method="post" action="{% url 'add_review' room.id %}" class="review-form rd-review-form">
+          <!-- Leave or update a review -->
+          {% if can_review %}
+          <form method="post" action="{% url 'add_review' room.id %}" class="rv-form" id="reviewForm">
             {% csrf_token %}
-
-            <div class="form-field rd-form-field">
-              <label>Rating</label>
-              <select name="rating" class="input rd-select" required>
-                <option value="">Select rating</option>
-                <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
-                <option value="4">⭐⭐⭐⭐ Good</option>
-                <option value="3">⭐⭐⭐ Average</option>
-                <option value="2">⭐⭐ Poor</option>
-                <option value="1">⭐ Terrible</option>
-              </select>
-            </div>
-
-            <div class="form-field rd-form-field">
-              <label>Comment</label>
-              <textarea
-                name="comment"
-                class="input textarea rd-textarea"
-                placeholder="Share your experience..."
-                required
-              ></textarea>
-            </div>
-
-            <button type="submit" class="btn-primary rd-send-btn">
-              Submit Review
-            </button>
-
+            <h4 class="rv-form-title">{% if my_review %}Your review{% else %}Leave a review{% endif %}</h4>
+            {% if my_review %}<p class="rv-form-note">You reviewed this room. You can change your rating or comment here.</p>{% endif %}
+            <fieldset class="rv-picker">
+              <legend class="rv-picker-legend">Your rating {% mark required=True %}</legend>
+              <div class="rv-picker-stars">
+                {% for n in "54321" %}
+                <input type="radio" id="rvStar{{ n }}" name="rating" value="{{ n }}" required
+                  {% if my_review and my_review.rating|stringformat:"s" == n %}checked{% endif %}>
+                <label for="rvStar{{ n }}" title="{{ n }} star{{ n|pluralize }}"><span class="sr-only">{{ n }} star{{ n|pluralize }}</span>★</label>
+                {% endfor %}
+              </div>
+            </fieldset>
+            <label for="rvComment" class="rv-label">What was it like? {% mark required=False %}</label>
+            <textarea id="rvComment" name="comment" class="input textarea rd-textarea" maxlength="1000"
+              placeholder="The room, the area, how the {{ lister_word }} treated you...">{% if my_review %}{{ my_review.comment }}{% endif %}</textarea>
+            <button type="submit" class="btn-primary rd-send-btn">{% if my_review %}Update review{% else %}Post review{% endif %}</button>
           </form>
-
+          {% elif user.is_authenticated and user.profile.role == "tenant" and room.owner_id != user.id %}
+          <p class="rv-hint">You can review this room after you've contacted the {{ lister_word }} about it (call, WhatsApp or chat).</p>
+          {% endif %}
         </section>
-
-        {% endif %}
-
 
         <!-- REPORT -->
-        <section class="detail-section rd-section rd-report-section">
-          <h3 class="rd-section-title">Report listing</h3>
-
-          <form method="post" action="{% url 'report_room' room.id %}" class="report-form rd-report-form">
+        {% if request.user.id != room.owner_id %}
+        <section class="detail-section rd-section rd-report-section" id="report" aria-labelledby="rpTitle">
+          <h3 class="rd-section-title" id="rpTitle">Something wrong with this listing?</h3>
+          {% if my_open_report %}
+          <p class="rp-done">
+            ✓ You reported this listing (ref <strong>{{ my_open_report.reference_code }}</strong>).
+            Our Trust &amp; Safety team is looking into it.
+          </p>
+          {% elif user.is_authenticated %}
+          <p class="rp-intro">Tell us if it looks like a scam, is fake or has wrong details. Our team checks every report. The {{ lister_word }} isn't told who reported it.</p>
+          <form method="post" action="{% url 'report_room' room.id %}" class="report-form rp-form">
             {% csrf_token %}
-
-            <select name="reason" class="input rd-select" required>
-              <option value="">Select reason</option>
-              <option value="spam">Spam</option>
-              <option value="scam">Scam</option>
-              <option value="abuse">Abuse</option>
-              <option value="wrong_info">Wrong information</option>
+            <label for="rpReason" class="rv-label">What's the problem? {% mark required=True %}</label>
+            <select id="rpReason" name="reason" class="input rd-select" required>
+              <option value="">Choose one</option>
+              <option value="scam">Looks like a scam</option>
+              <option value="deposit_scam">Asked for money before a viewing</option>
+              <option value="fake_listing">Fake listing / room doesn't exist</option>
+              <option value="fake_landlord">Not the real landlord or agent</option>
+              <option value="wrong_info">Wrong price, photos or details</option>
+              <option value="spam">Spam or duplicate</option>
+              <option value="abuse">Abusive or offensive</option>
+              <option value="other">Something else</option>
             </select>
-
-            <button type="submit" class="btn-secondary rd-btn-secondary">🚩 Report</button>
+            <label for="rpDetail" class="rv-label">What happened? <span class="f-opt">(required for "Something else")</span></label>
+            <textarea id="rpDetail" name="detail" class="input textarea rd-textarea" maxlength="1500"
+              placeholder="Anything that helps us check it: what they asked for, phone numbers, dates..."></textarea>
+            <button type="submit" class="btn-secondary rd-btn-secondary rp-btn">🚩 Send report</button>
           </form>
+          {% else %}
+          {% url 'room_detail' room.id as rp_room_url %}
+          <p class="rp-intro">
+            See something wrong? <a href="{% url 'login' %}?next={{ rp_room_url|add:'#report'|urlencode }}">Log in to report this listing</a>,
+            or <a href="{% url 'trust:report_fraud' %}">report it without an account</a>.
+          </p>
+          {% endif %}
         </section>
+        {% endif %}
 
       </div>
     </div>
@@ -910,73 +934,91 @@
     color: var(--text-muted);
   }
 
-  /* Rating summary */
-  .rd-rating-summary {
-    display: flex;
+  /* ===== Ratings & reviews ===== */
+  .rd-rating-link {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-  .rd-rating-box {
-    text-align: right;
-  }
-  .rd-rating-score {
-    font-size: 1.5rem;
-    font-weight: 800;
-    color: var(--text);
-  }
-  .rd-rating-meta {
-    font-size: 0.82rem;
-    color: var(--text-muted);
-  }
-
-  .rd-review-list {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .rd-review-card {
-    display: flex;
-    gap: 12px;
+    gap: 5px;
+    margin-top: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
     background: var(--card-sunken);
-    border-radius: 14px;
-    padding: 14px 16px;
-  }
-  .rd-review-avatar {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    border-radius: 50%;
-    background: var(--border);
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 0.85rem;
-    flex-shrink: 0;
-  }
-  .rd-review-name {
+    border: 1px solid var(--border);
     color: var(--text);
     font-size: 0.9rem;
+    text-decoration: none;
   }
-  .rd-review-stars {
-    font-size: 0.8rem;
-    margin: 2px 0 6px;
+  .rd-rating-link:hover { border-color: #f59e0b; }
+  .rd-rating-star { color: #f59e0b; font-size: 1rem; }
+  .rd-rating-link span:not(.rd-rating-star) { color: var(--text-muted); }
+  .rd-rating-go { font-weight: 800; color: var(--link) !important; }
+  .rv { scroll-margin-top: 80px; }
+  .rv-summary {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 18px;
+    align-items: center;
+    margin-bottom: 18px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--card-sunken);
   }
-  .rd-review-comment {
-    margin: 0;
-    color: var(--text);
-    font-size: 0.88rem;
-    line-height: 1.5;
+  .rv-score { display: grid; justify-items: center; gap: 2px; min-width: 96px; }
+  .rv-avg { font-size: 2.4rem; font-weight: 800; line-height: 1; color: var(--text); }
+  .rv-stars { display: inline-flex; gap: 1px; font-size: 1.05rem; color: var(--border); letter-spacing: 1px; }
+  .rv-stars-sm { font-size: 0.85rem; }
+  .rv-star.is-on { color: #f59e0b; }
+  .rv-count { font-size: 0.8rem; color: var(--text-muted); }
+  .rv-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+  .rv-bar-row { display: grid; grid-template-columns: 26px 1fr 26px; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text-muted); }
+  .rv-bar { height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; }
+  .rv-bar-fill { display: block; height: 100%; border-radius: inherit; background: #f59e0b; }
+  .rv-bar-num { text-align: right; }
+  .rv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .rv-item { display: flex; gap: 12px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); }
+  .rv-item[hidden] { display: none; }
+  .rv-avatar {
+    flex: 0 0 38px; height: 38px; display: grid; place-items: center; border-radius: 50%;
+    background: var(--card-sunken); color: var(--text); font-weight: 800; font-size: 0.9rem;
+  }
+  .rv-body { min-width: 0; flex: 1; }
+  .rv-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .rv-name { color: var(--text); font-size: 0.92rem; }
+  .rv-date { color: var(--text-muted); font-size: 0.78rem; white-space: nowrap; }
+  .rv-comment { margin: 6px 0 0; color: var(--text); font-size: 0.9rem; line-height: 1.55; overflow-wrap: anywhere; }
+  .rv-more { width: 100%; margin-top: 12px; }
+  .rv-empty, .rv-hint { margin: 0; color: var(--text-muted); font-size: 0.92rem; line-height: 1.5; }
+  .rv-hint { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--card-sunken); }
+  .rv-form { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border); display: grid; gap: 10px; }
+  .rv-form-title { margin: 0; font-size: 1.05rem; color: var(--text); }
+  .rv-form-note { margin: 0; color: var(--text-muted); font-size: 0.88rem; }
+  .rv-label { font-weight: 700; font-size: 0.9rem; color: var(--text); }
+  .rv-picker { border: 0; margin: 0; padding: 0; }
+  .rv-picker-legend { font-weight: 700; font-size: 0.9rem; color: var(--text); margin-bottom: 4px; padding: 0; }
+  /* Five tappable stars: the radios are reversed in the markup so CSS
+     can light up a star and every star before it. */
+  .rv-picker-stars { display: inline-flex; flex-direction: row-reverse; gap: 4px; }
+  .rv-picker-stars input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .rv-picker-stars label { font-size: 2.1rem; line-height: 1; color: var(--border); cursor: pointer; padding: 2px; transition: color 0.12s ease, transform 0.12s ease; }
+  .rv-picker-stars label:hover,
+  .rv-picker-stars label:hover ~ label,
+  .rv-picker-stars input:checked ~ label { color: #f59e0b; }
+  .rv-picker-stars input:focus-visible + label { outline: 3px solid #0B6FBF; outline-offset: 2px; border-radius: 6px; }
+  .rv-picker-stars label:active { transform: scale(0.9); }
+  @media (max-width: 480px) {
+    .rv-summary { grid-template-columns: 1fr; }
   }
   .rd-muted {
     color: var(--text-muted);
     text-align: center;
   }
 
+  .rd-report-section { scroll-margin-top: 80px; }
+  .rp-intro, .rp-done { margin: 0 0 12px; color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
+  .rp-intro a { color: var(--link); font-weight: 700; }
+  .rp-done { color: var(--text); padding: 12px 14px; border-radius: 12px; background: var(--card-sunken); }
+  .rp-form { display: grid; gap: 10px; }
+  .rp-btn { justify-self: start; }
   .rd-form-field {
     margin-bottom: 14px;
   }
@@ -1013,6 +1055,18 @@
     .rd-price-amount { font-size: 1.2rem; }
   }
 </style>
+
+<script>
+  // "Show all N reviews".
+  (function () {
+    var btn = document.querySelector("[data-reviews-more]");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("[data-reviews] [data-more]").forEach(function (li) { li.hidden = false; });
+      btn.remove();
+    });
+  })();
+</script>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {

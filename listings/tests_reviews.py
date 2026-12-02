@@ -43,7 +43,7 @@ class AddReviewTests(TestCase):
             reverse("add_review", args=[self.room.id]),
             {"rating": "5", "comment": "Great!"},
         )
-        self.assertRedirects(resp, reverse("room_detail", args=[self.room.id]))
+        self.assertRedirects(resp, reverse("room_detail", args=[self.room.id]) + "#reviews", fetch_redirect_response=False)
         self.assertFalse(Review.objects.filter(room=self.room, user=self.tenant).exists())
 
     def test_review_after_contact_is_accepted(self):
@@ -53,7 +53,7 @@ class AddReviewTests(TestCase):
             reverse("add_review", args=[self.room.id]),
             {"rating": "4", "comment": "Nice place"},
         )
-        self.assertRedirects(resp, reverse("room_detail", args=[self.room.id]))
+        self.assertRedirects(resp, reverse("room_detail", args=[self.room.id]) + "#reviews", fetch_redirect_response=False)
         review = Review.objects.get(room=self.room, user=self.tenant)
         self.assertEqual(review.rating, 4)
 
@@ -64,7 +64,7 @@ class AddReviewTests(TestCase):
             reverse("add_review", args=[self.room.id]),
             {"rating": "999", "comment": "x"},
         )
-        self.assertRedirects(resp, reverse("room_detail", args=[self.room.id]))
+        self.assertRedirects(resp, reverse("room_detail", args=[self.room.id]) + "#reviews", fetch_redirect_response=False)
         self.assertFalse(Review.objects.filter(room=self.room, user=self.tenant).exists())
 
     def test_non_numeric_rating_does_not_crash(self):
@@ -74,5 +74,5 @@ class AddReviewTests(TestCase):
             reverse("add_review", args=[self.room.id]),
             {"rating": "not-a-number", "comment": "x"},
         )
-        self.assertRedirects(resp, reverse("room_detail", args=[self.room.id]))
+        self.assertRedirects(resp, reverse("room_detail", args=[self.room.id]) + "#reviews", fetch_redirect_response=False)
         self.assertFalse(Review.objects.filter(room=self.room, user=self.tenant).exists())

@@ -95,6 +95,7 @@ def unique_username_for(email):
 def send_otp_email(user, otp):
     send_template_email(
         essential=True,
+        send_now=True,
         subject="Your Rooms4You verification code",
         to_email=user.email,
         template="emails/otp.html",
@@ -116,6 +117,7 @@ def send_otp_whatsapp(user, otp):
 def send_new_device_otp_email(user, otp, *, device_label=""):
     send_template_email(
         essential=True,
+        send_now=True,
         subject="Confirm it's you: a new sign-in to Rooms4You",
         to_email=user.email,
         template="emails/new_device_otp.html",

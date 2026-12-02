@@ -1,15 +1,11 @@
 """
-The WhatsApp support link, pre-filled with where it was tapped.
+The WhatsApp support link: opens a chat with our support number and
+nothing typed in - people write their own message.
 
-Support chats used to open blank, so there was no telling whether a chat
-came from the app or from a poster, or whether someone tapped "help" on
-a room page thinking it would reach the landlord. Every chat started
-from the app now opens with a tag such as
-"[Rooms4You app · Browse rooms]". Chats without one came from somewhere
-else (a poster, the number typed in by hand).
+(It used to start the message with a tag like "[Rooms4You app · Browse
+rooms]"; that's gone at the owner's request. support_source_label is kept
+for anything that still wants to name the page someone was on.)
 """
-from urllib.parse import quote
-
 from django import template
 from django.conf import settings
 
@@ -63,8 +59,10 @@ def support_source_label(request, room=None) -> str:
     return label
 
 
+def support_whatsapp_link() -> str:
+    return f"https://wa.me/{settings.SUPPORT_WHATSAPP_NUMBER}"
+
+
 @register.simple_tag(takes_context=True)
 def support_whatsapp_url(context):
-    label = support_source_label(context.get("request"), context.get("room"))
-    text = f"[Rooms4You app · {label}]\nHi, I need help with: "
-    return f"https://wa.me/{settings.SUPPORT_WHATSAPP_NUMBER}?text={quote(text)}"
+    return support_whatsapp_link()
