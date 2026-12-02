@@ -1,0 +1,157 @@
+/* Styles for stays/templates/stays/guesthouse_detail.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+.gh-detail {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.gh-detail-gallery {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-auto-rows: 130px;
+  gap: 8px;
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.gh-gallery-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  grid-row: span 2;
+}
+.gh-gallery-img:not(.gh-gallery-main) {
+  grid-row: span 1;
+}
+.gh-gallery-placeholder {
+  grid-column: 1 / -1;
+  height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  background: var(--card-sunken);
+  opacity: 0.5;
+}
+
+.gh-detail-body {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 32px;
+}
+
+.gh-detail-title {
+  margin: 0 0 4px;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.gh-detail-location {
+  color: var(--text-muted);
+  margin: 0 0 18px;
+}
+
+.gh-quick-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.gh-section-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text);
+  margin: 24px 0 8px;
+}
+.gh-description {
+  color: var(--text);
+  line-height: 1.6;
+}
+.gh-amenities {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 8px;
+}
+.gh-amenities li {
+  background: var(--card-sunken);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+}
+.gh-unavailable-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gh-unavailable-list li {
+  background: var(--dm-bg-fef2f2, #fef2f2);
+  color: var(--dm-fg-991b1b, #991b1b);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  display: inline-block;
+  width: fit-content;
+}
+
+.gh-detail-sidebar {
+  align-self: start;
+}
+.gh-booking-form {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  position: sticky;
+  top: 20px;
+}
+.gh-booking-title {
+  margin: 0 0 14px;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.gh-booking-submit {
+  width: 100%;
+  margin-top: 6px;
+}
+.gh-booking-note {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin: 10px 0 0;
+  text-align: center;
+}
+.gh-host-notice {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  text-align: center;
+}
+.gh-host-notice p {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 800px) {
+  .gh-detail-body {
+    grid-template-columns: 1fr;
+  }
+  .gh-detail-gallery {
+    grid-template-columns: 1fr;
+    grid-auto-rows: 200px;
+  }
+  .gh-gallery-img {
+    grid-row: span 1 !important;
+  }
+  .gh-gallery-img:not(.gh-gallery-main) {
+    display: none;
+  }
+}

@@ -7,7 +7,7 @@
 .bd-status-row { margin-bottom: 16px; }
 .bd-facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
   gap: 12px;
   margin-bottom: 8px;
 }
@@ -77,6 +77,8 @@
 .bd-inline-form { margin: 0; }
 .bd-decline-btn { color: var(--danger) !important; }
 .bd-cancel-btn {
+  min-height: 36px;
+  padding: 6px 0;
   border: none;
   background: none;
   color: var(--text-muted);

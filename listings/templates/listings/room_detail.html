@@ -1,4 +1,5 @@
 {% extends "listings/base.html" %}
+{% load time_tags %}
 {% load image_tags %}
 {% load static %}
 {% load humanize %}
@@ -104,7 +105,7 @@
             <span class="rd-fact-icon">🕒</span>
             <div>
               <span class="meta-label rd-fact-label">Posted</span>
-              <strong class="rd-fact-value">{{ room.created_at|timesince }} ago</strong>
+              <strong class="rd-fact-value">{{ room.created_at|ago }}</strong>
             </div>
           </div>
 

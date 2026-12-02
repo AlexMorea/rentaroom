@@ -1,5 +1,6 @@
 {% extends "listings/base.html" %}{% load static %}
 
+{% block body_class %}page-reading{% endblock %}
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/listings/about.css' %}" />
 {% endblock %}

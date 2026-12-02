@@ -235,7 +235,7 @@
     gap: 6px 14px;
   }
   .pr-trust-list li {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
   }
   .pr-form-panel {
     padding: 20px 20px 28px;
@@ -254,6 +254,6 @@
     padding: 16px 14px 24px;
   }
   .pr-trust-list li {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
   }
 }
