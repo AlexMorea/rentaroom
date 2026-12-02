@@ -46,14 +46,19 @@ class BrevoEmailBackend(BaseEmailBackend):
             if payload is None:
                 continue
 
-            if background.enabled():
+            send_now = getattr(m, "r4y_send_now", False)
+            if background.enabled() and not send_now:
                 background.submit(_post_to_brevo, api_key, payload, retry=True)
                 accepted += 1
                 continue
 
+            # Verification codes (send_now) wait for Brevo's answer, with
+            # one retry on a network blip, and fail loudly if refused.
             try:
-                if _post_to_brevo(api_key, payload, retry=False, raise_errors=True):
+                if _post_to_brevo(api_key, payload, retry=send_now, raise_errors=True):
                     accepted += 1
+                elif send_now and not self.fail_silently:
+                    raise RuntimeError("Brevo did not accept the email")
             except Exception:
                 if not self.fail_silently:
                     raise

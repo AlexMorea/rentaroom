@@ -41,7 +41,7 @@ from trust.scam_detection import auto_flag_if_scammy
 
 from ..analytics import record_room_view
 from ..forms import RoomForm
-from ..models import Favorite, Room, RoomImage
+from ..models import Contact, Favorite, Room, RoomImage
 from ..search import apply_search, best_correction, parse_query, suggestions
 from ..seasonal import hero_season
 from ..seo import ld_json
@@ -664,6 +664,33 @@ def room_detail(request, pk):
     room_avg_rating = float(rating["avg"]) if rating["avg"] is not None else None
     room_review_count = rating["count"] or 0
 
+    # Reviews section: every review (newest first), how many gave each
+    # star, and whether this visitor can leave (or update) one.
+    reviews = list(room.reviews.select_related("user").order_by("-created_at")[:200])
+    star_counts = {n: 0 for n in range(1, 6)}
+    for review in reviews:
+        star_counts[review.rating] = star_counts.get(review.rating, 0) + 1
+    rating_breakdown = [
+        {"stars": n, "count": star_counts[n],
+         "percent": round(100 * star_counts[n] / room_review_count) if room_review_count else 0}
+        for n in range(5, 0, -1)
+    ]
+    my_review = next((r for r in reviews if request.user.is_authenticated and r.user_id == request.user.id), None)
+    my_open_report = None
+    if request.user.is_authenticated:
+        from trust.models import FraudReport
+
+        my_open_report = FraudReport.objects.filter(
+            reporter=request.user, room=room,
+            status__in=(FraudReport.STATUS_NEW, FraudReport.STATUS_INVESTIGATING),
+        ).first()
+    can_review = bool(
+        request.user.is_authenticated
+        and getattr(getattr(request.user, "profile", None), "role", "") == "tenant"
+        and room.owner_id != request.user.id
+        and Contact.objects.filter(room=room, user=request.user).exists()
+    )
+
     if room_review_count > 0:
         product_data["aggregateRating"] = {
             "@type": "AggregateRating",
@@ -696,6 +723,12 @@ def room_detail(request, pk):
             "room_is_full": room_is_full,
             "room_avg_rating": room_avg_rating,
             "room_review_count": room_review_count,
+            "room_avg_stars": int(room_avg_rating + 0.5) if room_avg_rating else 0,
+            "reviews": reviews,
+            "rating_breakdown": rating_breakdown,
+            "my_review": my_review,
+            "can_review": can_review,
+            "my_open_report": my_open_report,
             "waitlist_entry": waitlist_entry,
             "waitlist_count": waitlist_count,
             "product_ld_json": ld_json(product_data),

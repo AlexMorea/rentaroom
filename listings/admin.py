@@ -203,6 +203,36 @@ class RoomAdmin(admin.ModelAdmin):
         )
 
 
+@admin.action(description="Verify sign-up manually (support: only after confirming who they are)")
+def verify_signup_manually(modeladmin, request, queryset):
+    """For someone whose code never arrived: support confirms who they
+    are (e.g. on WhatsApp from the number on the account) and lets them
+    in. Marks the email as verified and activates the account."""
+    from .models import PhoneOTP
+
+    count = skipped = 0
+    for profile in queryset.select_related("user"):
+        membership = getattr(profile.user, "membership", None)
+        if membership is not None and membership.status == "suspended":
+            skipped += 1  # never undo a suspension from here
+            continue
+        profile.is_email_verified = True
+        profile.is_phone_verified = True
+        profile.save(update_fields=["is_email_verified", "is_phone_verified"])
+        if not profile.user.is_active:
+            profile.user.is_active = True
+            profile.user.save(update_fields=["is_active"])
+        PhoneOTP.objects.filter(user=profile.user).delete()
+        count += 1
+    modeladmin.message_user(
+        request,
+        f"{count} account(s) verified. They can log in with their email and password now.",
+        messages.SUCCESS,
+    )
+    if skipped:
+        modeladmin.message_user(request, f"{skipped} suspended account(s) skipped.", messages.WARNING)
+
+
 @admin.action(description="Suspend account (deactivate + hide all listings + pause billing)")
 def suspend_selected_accounts(modeladmin, request, queryset):
     deactivated = 0
@@ -315,7 +345,7 @@ class ProfileAdmin(admin.ModelAdmin):
         "ppra_number",
     )
 
-    actions = (suspend_selected_accounts,)
+    actions = (verify_signup_manually, suspend_selected_accounts)
 
     readonly_fields = (
         "other_accounts_on_phone", "other_accounts_on_device", "ppra_check",

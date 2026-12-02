@@ -32,6 +32,7 @@ urlpatterns = [
 
     path("verify-account/", views.verify_account, name="verify_account"),
     path("resend-account-otp/", views.resend_account_otp, name="resend_account_otp"),
+    path("verify-account/change-email/", views.change_pending_email, name="change_pending_email"),
 
     path("verify-device/", views.verify_device, name="verify_device"),
     path("resend-device-otp/", views.resend_device_otp, name="resend_device_otp"),

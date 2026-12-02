@@ -40,7 +40,7 @@ class ReportRoomTests(TestCase):
             reverse("report_room", args=[self.room.id]),
             {"reason": "scam", "detail": "asked for a deposit before viewing"},
         )
-        self.assertRedirects(resp, reverse("room_detail", args=[self.room.id]))
+        self.assertRedirects(resp, reverse("room_detail", args=[self.room.id]) + "#report", fetch_redirect_response=False)
 
         report = FraudReport.objects.get()
         self.assertEqual(report.category, FraudReport.CATEGORY_SCAM)

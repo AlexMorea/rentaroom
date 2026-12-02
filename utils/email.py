@@ -82,10 +82,16 @@ def render_email(template, context) -> str:
     return inline_css(render_to_string(template, email_context(context)))
 
 
-def send_template_email(subject, to_email, template, context, *, essential=False):
+def send_template_email(subject, to_email, template, context, *, essential=False, send_now=False):
     """Renders and sends one email. Suspended or deactivated accounts are
     skipped (see accounts/contactability.py) unless `essential` - only
-    for security emails someone needs to get into their account."""
+    for security emails someone needs to get into their account.
+
+    `send_now` hands the email to Brevo inside this request instead of the
+    background pool, so a rejected send raises here and the caller can tell
+    the person straight away. Used for verification codes: queued in the
+    background, a code Brevo refused (unverified sender, daily limit) still
+    showed "we've sent you a code" and never arrived."""
     from accounts.contactability import email_is_suspended
 
     if not essential and email_is_suspended(to_email):
@@ -101,5 +107,7 @@ def send_template_email(subject, to_email, template, context, *, essential=False
     )
 
     email.attach_alternative(html_content, "text/html")
+    if send_now:
+        email.r4y_send_now = True  # read by listings.email_backend
     email.send()
     return True
