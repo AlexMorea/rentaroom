@@ -20,8 +20,8 @@
   </p>
 
   <div class="landlord-badges">
+    {% include "listings/partials/_verified_badge.html" with verified=landlord.profile.is_verified_landlord word=landlord.profile.lister_word size="lg" %}
     {% if landlord.profile.is_verified_landlord %}
-      <span class="badge badge-verified"> ★ Verified {{ landlord.profile.lister_word|capfirst }} </span>
       {% if landlord.profile.is_agent_or_agency and landlord.profile.ppra_number %}
         <span class="badge badge-email-verified" title="We checked this number on the PPRA's public register">✓ PPRA no. {{ landlord.profile.ppra_number }}</span>
       {% endif %}

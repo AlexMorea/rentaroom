@@ -3,6 +3,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/home.css' %}" />
+{% if hero_season == "festive" %}<link rel="stylesheet" href="{% static 'css/festive.css' %}" />{% endif %}
 {% endblock %}
 
 {% block content %}

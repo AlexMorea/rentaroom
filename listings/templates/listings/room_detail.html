@@ -193,13 +193,9 @@
 
             <div>
               <strong class="rd-landlord-name">{% if owner_profile %}{{ owner_profile.lister_display_name }}{% else %}{{ room.owner.first_name }} {{ room.owner.last_name }}{% endif %}</strong>
-              <div class="landlord-status rd-landlord-status {% if not owner_profile.is_verified_landlord %}rd-landlord-status-unverified{% endif %}">
-                {% if owner_profile.is_verified_landlord %}
-                  ★ Verified {{ lister_word }}
-                {% else %}
-                  {{ lister_word|capfirst }} · not yet verified
-                {% endif %}
-                · View profile →
+              <div class="landlord-status rd-landlord-status">
+                {% include "listings/partials/_verified_badge.html" with verified=owner_profile.is_verified_landlord word=lister_word %}
+                <span class="rd-landlord-view">View profile →</span>
               </div>
               {% if owner_profile.is_email_verified or owner_profile.response_time_label or room.owner.membership.is_founding or owner_profile.is_agent_or_agency %}
               <div class="rd-landlord-checks">
@@ -695,13 +691,16 @@
     color: var(--text);
   }
   .rd-landlord-status {
-    font-size: 0.82rem;
-    color: #16a34a;
-    font-weight: 600;
-    margin-top: 2px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 5px;
   }
-  .rd-landlord-status-unverified {
-    color: var(--text-muted);
+  .rd-landlord-view {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--link);
   }
   .rd-landlord-avatar-unverified {
     box-shadow: 0 0 0 3px var(--card-sunken), 0 0 0 5px #cbd5e1;

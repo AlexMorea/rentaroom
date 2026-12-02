@@ -33,29 +33,7 @@
     </defs>
   </svg>
 
-  <!-- Fairy lights: the wire stretches to the card's width; bulb heights follow its curve. -->
-  <div class="fx-garland">
-    <svg class="fx-wire" viewBox="0 0 100 20" preserveAspectRatio="none" focusable="false"><path d="M0 2Q25 18 50 2Q75 18 100 2"/></svg>
-    <i class="fx-bulb" style="--x:12%;--y:39.2%;--c:#ef4444;--d:0s"></i>
-    <i class="fx-bulb" style="--x:20%;--y:48.5%;--c:#fbbf24;--d:.9s"></i>
-    <i class="fx-bulb" style="--x:28%;--y:49.5%;--c:#22c55e;--d:.3s"></i>
-    <i class="fx-bulb" style="--x:37%;--y:40.8%;--c:#38bdf8;--d:1.4s"></i>
-    <i class="fx-bulb" style="--x:45%;--y:24.5%;--c:#ef4444;--d:.6s"></i>
-    <i class="fx-bulb" style="--x:55%;--y:24.5%;--c:#fbbf24;--d:1.8s"></i>
-    <i class="fx-bulb" style="--x:63%;--y:40.8%;--c:#22c55e;--d:1.1s"></i>
-    <i class="fx-bulb" style="--x:72%;--y:49.5%;--c:#38bdf8;--d:.2s"></i>
-    <i class="fx-bulb" style="--x:80%;--y:48.5%;--c:#ef4444;--d:1.6s"></i>
-    <i class="fx-bulb" style="--x:88%;--y:39.2%;--c:#fbbf24;--d:.7s"></i>
-    {# Extra bulbs between the others, shown on wider screens only. #}
-    <i class="fx-bulb fx-bulb--wide" style="--x:16%;--y:44.8%;--c:#38bdf8;--d:1.2s"></i>
-    <i class="fx-bulb fx-bulb--wide" style="--x:24%;--y:49.9%;--c:#ef4444;--d:.4s"></i>
-    <i class="fx-bulb fx-bulb--wide" style="--x:32.5%;--y:46.4%;--c:#fbbf24;--d:1.9s"></i>
-    <i class="fx-bulb fx-bulb--wide" style="--x:41%;--y:33.6%;--c:#22c55e;--d:.1s"></i>
-    <i class="fx-bulb fx-bulb--wide" style="--x:59%;--y:33.6%;--c:#38bdf8;--d:1.3s"></i>
-    <i class="fx-bulb fx-bulb--wide" style="--x:67.5%;--y:46.4%;--c:#ef4444;--d:.5s"></i>
-    <i class="fx-bulb fx-bulb--wide" style="--x:76%;--y:49.9%;--c:#fbbf24;--d:1.7s"></i>
-    <i class="fx-bulb fx-bulb--wide" style="--x:84%;--y:44.8%;--c:#22c55e;--d:.9s"></i>
-  </div>
+  {% include "listings/partials/_festive_lights.html" %}
 
   <!-- Baubles hanging in the top corners, swaying gently. -->
   <div class="fx-bauble fx-bauble--l" style="--len:14px;--d:0s">

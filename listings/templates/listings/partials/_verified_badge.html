@@ -1,0 +1,14 @@
+{% comment %}
+  The landlord verification badge - one design everywhere (room cards,
+  room page, landlord profile, chat). Styles: static/css/base.css,
+  "VERIFICATION BADGE".
+
+  verified  - Profile.is_verified_landlord
+  word      - optional noun after "Verified" ("landlord", "agent"...);
+              cards leave it out to stay compact
+  size      - "lg" for page headers; small by default
+
+  Verified is the one solid trust signal on a listing, so it's green and
+  sits next to the price. Not verified is neutral grey: it informs
+  tenants (verify before you pay) without shaming new landlords.
+{% endcomment %}{% if verified %}<span class="vbadge vbadge--yes{% if size == 'lg' %} vbadge--lg{% endif %}" title="Rooms4You has checked this {{ word|default:'landlord' }}"><svg class="vbadge-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="vbadge-seal" d="M12 1.4 15.4 3.8 19.5 4.5 20.2 8.6 22.6 12 20.2 15.4 19.5 19.5 15.4 20.2 12 22.6 8.6 20.2 4.5 19.5 3.8 15.4 1.4 12 3.8 8.6 4.5 4.5 8.6 3.8Z"/><path class="vbadge-tick" d="m8 12.4 2.7 2.7 5.3-5.6"/></svg>Verified{% if word %} {{ word }}{% endif %}</span>{% else %}<span class="vbadge vbadge--no{% if size == 'lg' %} vbadge--lg{% endif %}" title="Rooms4You hasn't checked this {{ word|default:'landlord' }} yet. View the room before you pay anything."><svg class="vbadge-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.2"/><path d="M12 7.6v.2"/></svg>Not verified</span>{% endif %}

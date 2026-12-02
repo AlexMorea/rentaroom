@@ -43,6 +43,7 @@ from ..analytics import record_room_view
 from ..forms import RoomForm
 from ..models import Favorite, Room, RoomImage
 from ..search import apply_search, best_correction, parse_query, suggestions
+from ..seasonal import hero_season
 from ..seo import ld_json
 from ..utils import clear_room_list_cache
 from .helpers import get_or_create_membership, is_landlord
@@ -549,6 +550,8 @@ def room_list(request):
             "favorited_ids": favorited_ids,
             "search_info": payload["search_info"],
             "popular_areas": payload["popular_areas"],
+            # December: fairy lights over the hero photo - listings/seasonal.py.
+            "hero_season": hero_season(),
         },
     )
 

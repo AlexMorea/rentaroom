@@ -1,12 +1,18 @@
 {% extends "listings/base.html" %} {% load static %} 
 {% block title %}Browse Rooms | Rooms4You{% endblock %}
 {% block meta_description %}Browse rooms to rent across South Africa. Filter by location, price and room type - from single rooms to full apartments, with verified landlords.{% endblock %}
+{% block extra_css %}
+{% if hero_season == "festive" %}<link rel="stylesheet" href="{% static 'css/festive.css' %}" />{% endif %}
+{% endblock %}
+
 {% block content %}
 
-<section class="rl-hero">
+<section class="rl-hero{% if hero_season == 'festive' %} rl-hero--festive{% endif %}">
+  {% if hero_season == "festive" %}{% include "listings/partials/_browse_festive.html" %}{% endif %}
   <div class="rl-hero-inner">
+    {% comment %}Title only: the photo is the point, and a subtitle naming Pretoria and
+    Mamelodi first read as if Rooms4You only covers Pretoria.{% endcomment %}
     <h1 class="rl-hero-title">Find a room that feels like home</h1>
-    <p class="rl-hero-sub">Trusted rooms to rent in Pretoria, Mamelodi and across South Africa.</p>
   </div>
   <a class="rl-hero-credit" href="https://commons.wikimedia.org/wiki/File:Pretoria-Panoramic-001.jpg" target="_blank" rel="noopener noreferrer">Photo: NJR ZA, CC BY-SA 3.0</a>
 </section>
@@ -48,14 +54,6 @@
   letter-spacing: -0.01em;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
 }
-.rl-hero-sub {
-  margin: 10px auto 0;
-  max-width: 560px;
-  font-size: clamp(0.95rem, 2vw, 1.1rem);
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
-}
 .rl-hero-credit {
   position: absolute;
   right: 14px;
@@ -65,6 +63,15 @@
   text-decoration: none;
 }
 .rl-hero-credit:hover { color: #fff !important; text-decoration: underline; }
+
+/* December: fairy lights across the top of the photo
+   (partials/_browse_festive.html, static/css/festive.css). Room above
+   the title for the lights; a soft white wire, as real fairy lights read
+   at night. The photo credit (a licence requirement) moves from the top
+   corner, where the lights hang, to the photo's lower edge. */
+.rl-hero--festive .rl-hero-inner { position: relative; z-index: 2; padding-top: 60px; }
+.rl-hero.rl-hero--festive .fx-wire path { stroke: rgba(255, 255, 255, 0.4); }
+.rl-hero--festive .rl-hero-credit { z-index: 3; top: auto; bottom: 70px; }
 
 /* The search card overlaps the photo. Its size and position never
    change (no jump on scroll); once the page scrolls (.scrolled) the bar
@@ -110,6 +117,8 @@
     background-position: center;
   }
   .rl-hero-inner { padding: 26px 18px 76px; }
+  .rl-hero--festive .rl-hero-inner { padding-top: 50px; padding-bottom: 86px; }
+  .rl-hero--festive .rl-hero-credit { bottom: 62px; right: 12px; }
   .search-toolbar-wrapper { margin-top: -58px; }
   .search-toolbar-wrapper .search-toolbar { padding: 14px 12px 4px; margin: 0 8px; }
 }
