@@ -1,0 +1,25 @@
+{% comment %}
+  Festive decoration for the Browse page photo (December only - see
+  listings/seasonal.py). Kept deliberately light: fairy lights across the
+  top of the Pretoria photo and a few sparkles in the sky. Nothing near
+  the search box, filters or room cards - people come here to search,
+  and the landlords' photos should stand out. Styles: static/css/
+  festive.css plus the .rl-hero--festive rules in room_list.html.
+{% endcomment %}
+<div class="hero-fx rl-fx" aria-hidden="true">
+  <svg class="fx-defs" width="0" height="0" focusable="false">
+    <defs>
+      <symbol id="fx-star" viewBox="0 0 24 24">
+        <path d="M12 0c.9 6.6 4.5 10.2 12 12-7.5 1.8-11.1 5.4-12 12-.9-6.6-4.5-10.2-12-12 7.5-1.8 11.1-5.4 12-12z"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  {% include "listings/partials/_festive_lights.html" %}
+
+  <svg class="fx-spark" style="--sx:5%;--sy:38%;--s:13px;--d:.3s" focusable="false"><use href="#fx-star"/></svg>
+  <svg class="fx-spark" style="--sx:93%;--sy:34%;--s:15px;--d:1.6s" focusable="false"><use href="#fx-star"/></svg>
+  {# Beside the subtitle: only where there's empty photo either side of it. #}
+  <svg class="fx-spark fx-spark--wide" style="--sx:11%;--sy:60%;--s:8px;--d:2.2s" focusable="false"><use href="#fx-star"/></svg>
+  <svg class="fx-spark fx-spark--wide" style="--sx:88%;--sy:58%;--s:9px;--d:.9s" focusable="false"><use href="#fx-star"/></svg>
+</div>

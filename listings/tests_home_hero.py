@@ -72,3 +72,36 @@ class HomeHeroTests(TestCase):
         # Said once in the subtitle already; the three-line list made the
         # hero overflow a phone screen.
         self.assertNotContains(resp, "Checked landlords get a Verified badge")
+
+
+@override_settings(SEASONAL_THEME="auto")
+class BrowseFestiveTests(TestCase):
+    """The Browse page gets the lighter version: fairy lights over the
+    photo in December, nothing near the search or the room cards."""
+
+    def _browse(self, today):
+        with mock.patch("listings.seasonal.timezone.localdate", return_value=today):
+            return self.client.get(reverse("room_list"))
+
+    def test_december_hangs_lights_over_the_photo(self):
+        resp = self._browse(date(2026, 12, 15))
+        self.assertContains(resp, '<section class="rl-hero rl-hero--festive">')
+        self.assertContains(resp, '<div class="hero-fx rl-fx" aria-hidden="true">')
+        self.assertContains(resp, "fx-garland")
+        self.assertContains(resp, "css/festive")
+        # The light version: no baubles or holly on the search page.
+        self.assertNotContains(resp, "fx-bauble")
+        self.assertNotContains(resp, "fx-holly")
+
+    def test_january_is_back_to_normal_and_skips_the_stylesheet(self):
+        resp = self._browse(date(2027, 1, 1))
+        self.assertContains(resp, '<section class="rl-hero">')
+        self.assertNotContains(resp, "fx-garland")
+        self.assertNotContains(resp, 'href="/static/css/festive')
+
+    def test_search_and_photo_credit_are_untouched(self):
+        for today in (date(2026, 12, 15), date(2027, 3, 1)):
+            resp = self._browse(today)
+            self.assertContains(resp, f'action="{reverse("room_list")}"')
+            self.assertContains(resp, "Photo: NJR ZA, CC BY-SA 3.0")
+            self.assertContains(resp, "Find a room that feels like home")
