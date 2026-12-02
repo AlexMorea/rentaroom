@@ -77,6 +77,10 @@
     {% block extra_css %}
     {% endblock %}
 
+    <!-- Footer, Help bubble and other site-wide pieces. After the page's
+         own CSS, where their inline <style> blocks used to sit. -->
+    <link rel="stylesheet" href="{% static 'css/components/site-chrome.css' %}" />
+
     <script
       src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
       defer

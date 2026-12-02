@@ -1,4 +1,9 @@
 {% extends "listings/base.html" %}
+{% load static %}
+
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/listings/finish_signup.css' %}" />
+{% endblock %}
 {% block title %}Finish creating your account | Rooms4You{% endblock %}
 {% block body_class %}auth-page{% endblock %}
 {% block content %}
@@ -17,11 +22,4 @@
     <p class="fs-small">Not you? Close this page and nothing changes.</p>
   </div>
 </div>
-<style>
-  .fs-card { background: var(--card) !important; border: 1px solid var(--border); max-width: 440px; margin: 0 auto; text-align: center !important; }
-  .fs-icon { font-size: 2.2rem; margin-bottom: 6px; }
-  .fs-text { margin: 0 0 20px; line-height: 1.55; }
-  .fs-btn { width: 100%; min-height: 50px; font-size: 1.02rem; }
-  .fs-small { margin: 14px 0 0; font-size: 0.85rem; color: var(--text-muted); }
-</style>
 {% endblock %}

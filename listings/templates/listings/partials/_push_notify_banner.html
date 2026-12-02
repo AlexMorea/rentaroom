@@ -15,19 +15,5 @@
   <button type="button" id="pushNotifyDismiss" class="pwa-install-dismiss" aria-label="Dismiss">✕</button>
 </div>
 
-<style>
-  /* Sits above the PWA install banner (same corner) rather than beside
-     it, so the two never fight for the same space on a narrow phone
-     screen - only one is ever visible at a time in practice anyway,
-     since install shows pre-install and this shows post-install/login. */
-  .push-notify-banner {
-    bottom: 88px;
-  }
-  @media (max-width: 480px) {
-    .push-notify-banner {
-      bottom: 78px;
-    }
-  }
-</style>
 
 <script src="{% static 'js/push-notify.js' %}?v=1" defer></script>

@@ -1,0 +1,7 @@
+/* Styles for listings/templates/listings/pricing_refunds.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+.pr-money { border: 2px solid var(--link); }
+.pr-money-lead { font-size: 1.05rem; }
+.pr-money-list { padding-left: 20px; line-height: 1.7; }
+.pr-money-list li { margin-bottom: 8px; }

@@ -1,4 +1,8 @@
 {% extends "listings/base.html" %} {% load static %}
+
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/stays/edit_guesthouse.css' %}" />
+{% endblock %}
 {% block title %}Edit {{ guesthouse.name }} | Rooms4You{% endblock %}
 {% block content %}
 
@@ -140,15 +144,5 @@
   </form>
 </div>
 
-<style>
-  .gh-amenity-checks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-  }
-  .gh-amenity-checks .checkbox-wrap {
-    width: auto;
-  }
-</style>
 
 {% endblock %}

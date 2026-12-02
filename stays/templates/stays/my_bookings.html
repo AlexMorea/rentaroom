@@ -1,4 +1,8 @@
 {% extends "listings/base.html" %} {% load static %} {% load humanize %}
+
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/stays/my_bookings.css' %}" />
+{% endblock %}
 {% block title %}My Bookings | Rooms4You{% endblock %}
 {% block content %}
 
@@ -34,24 +38,5 @@
   {% endfor %}
 </div>
 
-<style>
-  .mb-list { display: flex; flex-direction: column; gap: 14px; }
-  .mb-row {
-    display: flex !important;
-    justify-content: space-between;
-    align-items: center;
-    gap: 14px;
-    flex-wrap: wrap;
-    text-decoration: none;
-    color: inherit;
-  }
-  .mb-row-content { display: block !important; }
-  .mb-row-title { display: block; text-transform: none !important; font-weight: 700 !important; }
-  .mb-row-dates, .mb-row-location {
-    font-size: 0.85rem;
-    color: var(--dm-fg-64748b, #64748b);
-    margin-top: 2px;
-  }
-</style>
 
 {% endblock %}

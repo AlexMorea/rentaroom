@@ -1,4 +1,9 @@
 {% extends "listings/base.html" %}
+{% load static %}
+
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/listings/become_landlord.css' %}" />
+{% endblock %}
 
 {% block title %}List your room | Rooms4You{% endblock %}
 {% block body_class %}auth-page{% endblock %}
@@ -94,74 +99,6 @@
   </div>
 </div>
 
-<style>
-  .bl-card {
-    background: var(--card) !important;
-    border: 1px solid var(--border);
-    max-width: 520px;
-    margin: 0 auto;
-  }
-  .bl-intro {
-    margin-bottom: 18px;
-  }
-  .bl-form {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .bl-field label {
-    display: block;
-    font-weight: 600;
-    margin-bottom: 6px;
-  }
-  .bl-field input[type="text"] {
-    width: 100%;
-  }
-  .bl-consent {
-    display: flex !important;
-    gap: 10px;
-    align-items: flex-start;
-    font-weight: 400 !important;
-    font-size: 0.9rem;
-  }
-  .bl-consent input {
-    margin-top: 3px;
-    flex-shrink: 0;
-  }
-  .bl-error {
-    color: var(--danger);
-    font-size: 0.85rem;
-    margin-top: 4px;
-  }
-  .bl-submit {
-    width: 100%;
-  }
-  .bl-types { border: 0; margin: 0; padding: 0; }
-  .bl-types legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
-  .bl-type-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .bl-type {
-    position: relative;
-    display: flex !important;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    margin: 0 !important;
-    padding: 12px 6px;
-    border: 2px solid var(--border);
-    border-radius: 14px;
-    background: var(--card-sunken);
-    text-align: center;
-    cursor: pointer;
-  }
-  .bl-type input { position: absolute; opacity: 0; pointer-events: none; }
-  .bl-type:has(input:checked) { border-color: #0B6FBF; background: var(--dm-bg-eef2ff, #eef2ff); }
-  .bl-type:has(input:focus-visible) { outline: 3px solid rgba(11, 111, 191, 0.45); outline-offset: 2px; }
-  .bl-type-icon { font-size: 1.4rem; }
-  .bl-type-label { font-weight: 700; font-size: 0.86rem; line-height: 1.2; }
-  .bl-hint { display: block; margin-top: 5px; color: var(--text-muted); font-size: 0.8rem; }
-  .bl-agent-fields { display: flex; flex-direction: column; gap: 14px; }
-  .bl-agent-fields[hidden] { display: none; }
-</style>
 
 <script>
   // Agency name and PPRA number only for agents and agencies; a few

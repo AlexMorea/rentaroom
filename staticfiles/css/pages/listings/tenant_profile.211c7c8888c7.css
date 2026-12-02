@@ -1,0 +1,90 @@
+/* Styles for listings/templates/listings/tenant_profile.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+.tp-hero {
+  text-align: center;
+  max-width: 560px;
+  margin: 0 auto 28px;
+  padding: 32px 24px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--card-sunken) 0%, var(--card) 70%);
+  border: 1px solid rgba(99,102,241,0.15);
+}
+.tp-avatar-lg {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  margin: 0 auto 14px;
+  background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+.tp-name {
+  font-size: 1.35rem;
+  margin-bottom: 4px;
+}
+.tp-since {
+  margin: 0 0 14px;
+}
+.tp-badges {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.tp-badges .badge {
+  position: static !important;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+/* Self-described ("Student", "Working professional"), so it must not
+   borrow the green "verified" look. */
+.tp-badges .tp-persona {
+  background: var(--card-sunken);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+.tp-note {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.tp-section-title {
+  font-size: 1.15rem;
+  margin-top: 28px;
+}
+.tp-room-meta {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+}
+.tp-empty {
+  text-align: center;
+  padding: 20px;
+}
+
+.tp-add-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tp-add-form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.tp-add-form:last-child {
+  border-bottom: none;
+}
+.tp-add-room-title {
+  font-weight: 600;
+}

@@ -1,4 +1,9 @@
 {% extends "listings/base.html" %}
+{% load static %}
+
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/billing/boost_room.css' %}" />
+{% endblock %}
 {% block title %}Boost your listing | Rooms4You{% endblock %}
 {% block content %}
 <h1 class="page-title">Boost “{{ room.title }}”</h1>
@@ -56,12 +61,4 @@
   our checks, and only rooms with a vacancy and a recently confirmed listing can be boosted.
 </p>
 
-<style>
-  .bl-intro { max-width: 640px; }
-  .bl-active { background: var(--dm-bg-ecfdf5, #ecfdf5); color: var(--dm-fg-065f46, #065f46); border: 1px solid #a7f3d0; margin-bottom: 16px; }
-  .bl-blocked { background: var(--dm-bg-fff7ed, #fff7ed); color: var(--dm-fg-7c2d12, #7c2d12); border: 1px solid #fed7aa; }
-  .bl-option { text-align: center; }
-  .bl-price { font-size: 2rem; font-weight: 700; margin: 4px 0; }
-  .bl-small { font-size: 0.85rem; margin-top: 16px; }
-</style>
 {% endblock %}

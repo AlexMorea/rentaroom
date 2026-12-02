@@ -1,0 +1,11 @@
+/* Styles for stays/templates/stays/create_guesthouse.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+.gh-amenity-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.gh-amenity-checks .checkbox-wrap {
+  width: auto;
+}

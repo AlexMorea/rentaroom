@@ -1,5 +1,10 @@
 {% extends "listings/base.html" %}
+{% load static %}
 {% load humanize %}
+
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/listings/pricing_refunds.css' %}" />
+{% endblock %}
 {% block title %}Pricing &amp; Refunds | Rooms4You{% endblock %}
 {% block meta_description %}Rooms4You pricing for landlords: free listings, optional Pro membership and Boosts, how payment works, cancellation and our refund policy.{% endblock %}
 {% block content %}
@@ -161,10 +166,4 @@
     <p class="legal-links">See also our <a href="{% url 'terms' %}">Terms of Service</a> and <a href="{% url 'privacy' %}">Privacy Policy</a>.</p>
   </section>
 </div>
-<style>
-  .pr-money { border: 2px solid var(--link); }
-  .pr-money-lead { font-size: 1.05rem; }
-  .pr-money-list { padding-left: 20px; line-height: 1.7; }
-  .pr-money-list li { margin-bottom: 8px; }
-</style>
 {% endblock %}

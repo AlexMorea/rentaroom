@@ -1,4 +1,9 @@
 {% extends "listings/base.html" %}
+{% load static %}
+
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/billing/redirect_to_payfast.css' %}" />
+{% endblock %}
 {% block title %}Secure payment | Rooms4You{% endblock %}
 {% block content %}
 <div class="form-card bl-redirect">
@@ -25,11 +30,6 @@
   </p>
 </div>
 
-<style>
-  .bl-redirect { max-width: 520px; margin: 32px auto; text-align: center; }
-  .bl-sandbox { background: var(--dm-bg-fef3c7, #fef3c7); color: var(--dm-fg-78350f, #78350f); padding: 8px 12px; border-radius: 8px; }
-  .bl-small { font-size: 0.85rem; margin-top: 12px; }
-</style>
 <script>
   // Auto-submit; the button stays as a fallback if scripts are blocked.
   document.getElementById("payfast-form").submit();

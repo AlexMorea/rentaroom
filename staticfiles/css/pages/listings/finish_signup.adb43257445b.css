@@ -1,0 +1,8 @@
+/* Styles for listings/templates/listings/finish_signup.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+.fs-card { background: var(--card) !important; border: 1px solid var(--border); max-width: 440px; margin: 0 auto; text-align: center !important; }
+.fs-icon { font-size: 2.2rem; margin-bottom: 6px; }
+.fs-text { margin: 0 0 20px; line-height: 1.55; }
+.fs-btn { width: 100%; min-height: 50px; font-size: 1.02rem; }
+.fs-small { margin: 14px 0 0; font-size: 0.85rem; color: var(--text-muted); }

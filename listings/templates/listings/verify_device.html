@@ -2,6 +2,10 @@
 {% load static %}
 {% load support_tags %}
 
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/listings/verify_device.css' %}" />
+{% endblock %}
+
 {% block title %}
 Verify Device | Rooms4You
 {% endblock %}
@@ -90,79 +94,6 @@ auth-page
 
 </div>
 
-<style>
-  .va-card {
-    background: var(--card) !important;
-    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08) !important;
-    border: 1px solid rgba(15, 23, 42, 0.06);
-    text-align: center !important;
-  }
-  .va-icon {
-    font-size: 2rem;
-    margin-bottom: 6px;
-  }
-  .va-intro {
-    margin-bottom: 24px;
-  }
-  .va-form {
-    text-align: left;
-    margin-top: 20px;
-  }
-  .va-otp-input::placeholder {
-    letter-spacing: normal;
-    font-size: 1rem;
-    font-weight: 500;
-  }
-  .va-field label {
-    display: block;
-    font-weight: 700;
-    margin-bottom: 6px;
-    font-size: 0.9rem;
-    color: var(--text);
-  }
-  .va-otp-input {
-    text-align: center;
-    font-size: 1.4rem !important;
-    letter-spacing: 8px;
-    font-weight: 700;
-  }
-  .va-submit-btn {
-    width: 100%;
-    margin-top: 4px;
-  }
-
-  .va-resend-zone {
-    margin-top: 24px;
-    padding-top: 20px;
-    border-top: 1px solid var(--border);
-  }
-  .va-support { margin: 16px 0 0; font-size: 0.86rem; color: var(--text-muted); }
-  .va-support a { color: var(--link); font-weight: 700; }
-  .va-resend-label {
-    margin-bottom: 12px;
-    text-align: center;
-  }
-  .va-resend-btn {
-    width: 100%;
-  }
-  .va-expiry {
-    margin: 0 0 14px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: var(--text);
-  }
-  .va-expiry[data-state="soon"] { color: var(--warning); }
-  .va-expiry[data-state="expired"] { color: var(--danger); }
-  .va-resend-btn:disabled { opacity: 0.7; cursor: not-allowed; }
-  .va-resend-message[data-level="success"] { color: var(--success); }
-  .va-resend-message[data-level="warning"] { color: var(--warning); }
-  .va-resend-message[data-level="error"] { color: var(--danger); }
-  .va-resend-message {
-    margin-top: 12px;
-    text-align: center;
-    font-size: 0.95rem;
-  }
-</style>
 
 {% endblock %}
 

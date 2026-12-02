@@ -1,4 +1,9 @@
-{% extends "listings/base.html" %} 
+{% extends "listings/base.html" %}{% load static %}
+
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/listings/about.css' %}" />
+{% endblock %}
+ 
 
 {% block title %}About Rooms4You{% endblock %}
 {% block meta_description %}Rooms4You is a South African room and rental app. Tenants find rooms and contact landlords and agents directly. Free for tenants, free to list, no commission.{% endblock %}
@@ -133,10 +138,4 @@
   </div>
 </div>
 
-<style>
-  .ab-list { line-height: 1.8; padding-left: 18px; }
-  .ab-live, .ab-hold { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
-  .ab-live { background: var(--dm-bg-dcfce7, #dcfce7); color: var(--dm-fg-166534, #166534); }
-  .ab-hold { background: var(--dm-bg-fef3c7, #fef3c7); color: var(--dm-fg-78350f, #78350f); }
-</style>
 {% endblock %}

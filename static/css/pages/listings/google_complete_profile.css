@@ -1,0 +1,72 @@
+/* Styles for listings/templates/listings/google_complete_profile.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+.pr-field-error {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--danger);
+}
+.gcp-card {
+  background: var(--card) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08) !important;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  max-width: 520px;
+  margin: 0 auto;
+}
+.gcp-intro {
+  margin-bottom: 24px;
+}
+.gcp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+}
+.gcp-submit-btn {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.pr-field label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+.pr-hint {
+  display: block;
+  margin-top: 5px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+.pr-phone-row {
+  display: flex;
+  gap: 10px;
+}
+.pr-phone-code {
+  width: 110px;
+  flex-shrink: 0;
+}
+.pr-phone-number {
+  flex: 1;
+  min-width: 0;
+}
+.pr-hidden-fields {
+  display: none;
+}
+.pr-consent-label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  line-height: 1.6;
+  font-size: 0.85rem;
+  color: var(--text);
+  cursor: pointer;
+}
+.pr-inline-link {
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: underline;
+}

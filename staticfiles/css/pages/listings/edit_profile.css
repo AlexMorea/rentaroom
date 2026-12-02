@@ -1,0 +1,137 @@
+/* Styles for listings/templates/listings/edit_profile.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+.ep-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.ep-header-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ep-avatar {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  font-weight: 800;
+  box-shadow: 0 10px 20px rgba(11, 111, 191, 0.28);
+}
+.ep-header .btn-secondary {
+  width: auto !important;
+  flex-shrink: 0;
+}
+.ep-title {
+  text-align: left;
+  margin: 0;
+}
+.ep-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+}
+
+.ep-form {
+  display: block;
+}
+.ep-section-title {
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--text);
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.ep-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+.ep-field {
+  margin-bottom: 16px;
+}
+.ep-field label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.ep-input-group {
+  margin-bottom: 16px;
+}
+.ep-input-group label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+.ep-locked-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.ep-locked-input {
+  flex: 1;
+  min-width: 0;
+  opacity: 0.7;
+}
+.ep-locked-display {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--card-sunken);
+  color: var(--text);
+}
+.ep-change-link {
+  flex-shrink: 0;
+  color: var(--link);
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ep-divider {
+  margin: 20px 0;
+  border: none;
+  border-top: 1px solid var(--border);
+}
+
+.ep-settings-nudge {
+  text-align: center;
+}
+.ep-settings-link {
+  display: inline-block;
+  color: var(--link);
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .ep-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .ep-locked-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+.ep-hint { display: block; margin-top: 5px; color: var(--text-muted); font-size: 0.82rem; }
+.ep-hint-warn { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: var(--card-sunken); border: 1px solid var(--border); }

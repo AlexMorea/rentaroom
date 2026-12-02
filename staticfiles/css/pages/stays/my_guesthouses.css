@@ -1,0 +1,88 @@
+/* Styles for stays/templates/stays/my_guesthouses.html
+   (moved out of an inline <style> block so browsers cache them). */
+
+.mgh-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.mgh-title { margin: 0; }
+.mgh-header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.mgh-pending-link { color: var(--danger) !important; }
+
+.mgh-list { display: flex; flex-direction: column; gap: 14px; }
+
+.mgh-row {
+  display: flex !important;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.mgh-row-media {
+  width: 90px;
+  height: 70px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card-sunken);
+}
+.mgh-row-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mgh-row-media-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  opacity: 0.4;
+}
+.mgh-row-content {
+  display: block !important;
+  flex: 1;
+  min-width: 180px;
+}
+.mgh-row-title {
+  display: block;
+  text-transform: none !important;
+  font-weight: 700 !important;
+}
+.mgh-row-location, .mgh-row-price {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.mgh-status {
+  display: inline-block;
+  margin-top: 8px;
+}
+.mgh-row-links {
+  display: flex !important;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+.mgh-action-link {
+  color: var(--link);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .mgh-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mgh-row-media {
+    width: 100%;
+    height: 140px;
+  }
+  .mgh-row-links {
+    justify-content: center;
+  }
+}
