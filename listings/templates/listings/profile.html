@@ -21,8 +21,8 @@
 
       <div class="mp-badges">
         <span class="badge mp-badge">{{ badge_text }}</span>
-        {% if verified_badge %}
-        <span class="badge badge-verified mp-badge">★ {{ verified_badge }}</span>
+        {% if user.profile.role == "landlord" %}
+        {% include "listings/partials/_verified_badge.html" with verified=user.profile.is_verified_landlord word=user.profile.lister_word %}
         {% endif %}
       </div>
     </div>
@@ -168,9 +168,6 @@
     flex-shrink: 0;
     white-space: nowrap;
     background: linear-gradient(135deg, #22c55e, #16a34a);
-  }
-  .mp-badge.badge-verified {
-    background: linear-gradient(135deg, var(--orange), #cc6600);
   }
 
   .mp-hero-actions {

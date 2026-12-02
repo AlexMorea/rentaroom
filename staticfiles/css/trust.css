@@ -30,6 +30,7 @@
      several lines and dominated small screens. clamp() keeps it
      readable small, impactful large. */
   font-size: clamp(1.5rem, 5.5vw, 2.4rem);
+  font-weight: 800; /* same weight as every other page title */
   line-height: 1.2;
 }
 

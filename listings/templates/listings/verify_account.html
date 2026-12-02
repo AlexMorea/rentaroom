@@ -168,10 +168,10 @@ auth-page
     font-variant-numeric: tabular-nums;
     color: var(--text);
   }
-  .va-expiry[data-state="soon"] { color: #d97706; }
-  .va-expiry[data-state="expired"] { color: #dc2626; }
+  .va-expiry[data-state="soon"] { color: var(--warning); }
+  .va-expiry[data-state="expired"] { color: var(--danger); }
   .va-resend-btn:disabled { opacity: 0.7; cursor: not-allowed; }
-  .va-resend-message[data-level="success"] { color: #16a34a; }
+  .va-resend-message[data-level="success"] { color: var(--success); }
   .va-email { color: var(--text); word-break: break-all; }
   .va-help { text-align: left; margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--card-sunken); border: 1px solid var(--border); }
   .va-help-title { margin: 0 0 6px; font-weight: 700; color: var(--text); font-size: 0.92rem; }
@@ -184,8 +184,8 @@ auth-page
   .va-change-btn { width: 100%; }
   .va-support { margin: 18px 0 0; font-size: 0.86rem; color: var(--text-muted); }
   .va-support a { color: var(--link); font-weight: 700; }
-  .va-resend-message[data-level="warning"] { color: #d97706; }
-  .va-resend-message[data-level="error"] { color: #dc2626; }
+  .va-resend-message[data-level="warning"] { color: var(--warning); }
+  .va-resend-message[data-level="error"] { color: var(--danger); }
   .va-resend-message {
     margin-top: 12px;
     text-align: center;

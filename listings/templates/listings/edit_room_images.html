@@ -222,7 +222,7 @@
   .im-delete-btn {
     border: none;
     background: none;
-    color: #dc2626;
+    color: var(--danger);
     font-size: 0.78rem;
     font-weight: 700;
     cursor: pointer;
@@ -298,8 +298,8 @@
   }
   .im-cover-btn:hover { border-color: #0B6FBF; color: #0B6FBF; }
   .im-save-status { min-height: 1.4em; margin: 10px 0 0; font-size: 0.86rem; font-weight: 600; color: var(--text-muted); }
-  .im-save-status.is-ok { color: #16a34a; }
-  .im-save-status.is-error { color: #dc2626; }
+  .im-save-status.is-ok { color: var(--success); }
+  .im-save-status.is-error { color: var(--danger); }
   @media (prefers-reduced-motion: reduce) {
     .im-item, .im-item.is-moved { transition: none; animation: none; }
   }

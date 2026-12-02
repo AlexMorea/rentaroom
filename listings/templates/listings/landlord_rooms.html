@@ -54,9 +54,9 @@
         <form method="post" action="{% url 'toggle_room_vacancy' room.id %}" class="vacancy-toggle-form lr-vacancy-form">
           {% csrf_token %}
           {% if room.is_available and room.available_units > 0 %}
-            <button type="submit" class="vacancy-toggle-btn mark-occupied lr-vacancy-btn lr-vacancy-btn-occupied">Mark Occupied</button>
+            <button type="submit" class="vacancy-toggle-btn mark-occupied lr-vacancy-btn">Mark Occupied</button>
           {% else %}
-            <button type="submit" class="vacancy-toggle-btn mark-available lr-vacancy-btn lr-vacancy-btn-available">Mark Available</button>
+            <button type="submit" class="vacancy-toggle-btn mark-available lr-vacancy-btn">Mark Available</button>
           {% endif %}
         </form>
 
@@ -67,7 +67,7 @@
           <form method="post" action="{% url 'delete_room' room.id %}" class="inline-delete-form"
                 onsubmit="return confirm('Delete this listing? This can\'t be undone.');">
             {% csrf_token %}
-            <button type="submit" class="lr-action-link lr-danger-link">Delete</button>
+            <button type="submit" class="danger-link">Delete</button>
           </form>
         </div>
       </div>
@@ -173,10 +173,10 @@
     margin-left: 8px;
     font-size: 0.78rem;
     font-weight: 600;
-    color: #16a34a;
+    color: var(--success);
   }
   .lr-freshness-stale {
-    color: #d97706;
+    color: var(--warning);
   }
   .lr-waitlist-badge {
     display: inline-flex;
@@ -242,23 +242,6 @@
   .lr-vacancy-form {
     margin: 0;
   }
-  .lr-vacancy-btn {
-    border: none;
-    border-radius: 10px;
-    padding: 8px 14px;
-    font-size: 0.82rem;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .lr-vacancy-btn-available {
-    background: #16a34a;
-    color: #fff;
-  }
-  .lr-vacancy-btn-occupied {
-    background: var(--card-sunken);
-    color: var(--text);
-  }
   .lr-room-links {
     display: flex;
     gap: 10px;
@@ -269,9 +252,6 @@
     text-decoration: none;
     font-weight: 600;
     white-space: nowrap;
-  }
-  .lr-danger-link {
-    color: #dc2626 !important;
   }
 
   .lr-empty-state {

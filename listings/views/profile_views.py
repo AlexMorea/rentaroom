@@ -86,15 +86,6 @@ def profile(request):
     else:
         badge_text = p.role.capitalize()
 
-    verified_badge = (
-        "Verified"
-        if (
-            p.role == "landlord"
-            and getattr(p, "is_verified_landlord", False)
-        )
-        else ""
-    )
-
     # ---------------- STATS ----------------
     stat_cards = []
     stat_links = []
@@ -188,7 +179,6 @@ def profile(request):
         {
             "p": p,
             "badge_text": badge_text,
-            "verified_badge": verified_badge,
             "stat_cards": stat_cards,
             "stat_links": stat_links,
             "detail_rows": detail_rows,

@@ -313,7 +313,7 @@ body.nav-open .support-fab-wrap,
 }
 
 .nb-logout {
-  color: #dc2626;
+  color: var(--danger);
 }
 
 /* Phone-only pieces (signed-in status, account card), hidden on desktop. */
