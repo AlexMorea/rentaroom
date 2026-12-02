@@ -35,6 +35,74 @@ def relist_on_browse(modeladmin, request, queryset):
         )
 
 
+@admin.action(description="Mark as reviewed: looks fine (stays out of the queue unless new warning signs appear)")
+def mark_risk_reviewed(modeladmin, request, queryset):
+    from django.utils import timezone
+
+    count = 0
+    for room in queryset:
+        room.risk_reviewed_at = timezone.now()
+        room.risk_reviewed_flags = [f["code"] for f in room.risk_flags or []]
+        room.risk_reviewed_by = request.user
+        room.save(update_fields=["risk_reviewed_at", "risk_reviewed_flags", "risk_reviewed_by"])
+        count += 1
+    modeladmin.message_user(request, f"{count} listing(s) marked as reviewed.", messages.SUCCESS)
+
+
+@admin.action(description="Re-check warning signs now")
+def recheck_risk(modeladmin, request, queryset):
+    from .risk import assess_rooms
+
+    results = assess_rooms(list(queryset))
+    flagged = sum(1 for r in results.values() if r.flags)
+    modeladmin.message_user(request, f"Re-checked {len(results)} listing(s): {flagged} with warning signs.")
+
+
+@admin.action(description="Hide from Browse (marks the listing unavailable)")
+def hide_from_browse(modeladmin, request, queryset):
+    hidden = queryset.filter(is_available=True).update(is_available=False)
+    clear_room_list_cache()
+    modeladmin.message_user(request, f"{hidden} listing(s) hidden from Browse.", messages.SUCCESS)
+
+
+class NeedsReviewFilter(admin.SimpleListFilter):
+    """The review queue: medium or high warning signs nobody has looked
+    at yet (or new ones since the last look)."""
+
+    title = "needs safety review"
+    parameter_name = "needs_review"
+
+    def lookups(self, request, model_admin):
+        return (("yes", "Yes, check these"), ("reviewed", "Reviewed"))
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.filter(risk_level__in=("medium", "high"), risk_reviewed_at__isnull=True)
+        if self.value() == "reviewed":
+            return queryset.filter(risk_reviewed_at__isnull=False)
+        return queryset
+
+
+class RiskFlagFilter(admin.SimpleListFilter):
+    title = "warning sign"
+    parameter_name = "risk_flag"
+
+    def lookups(self, request, model_admin):
+        from .risk import FLAG_LABELS
+
+        return tuple(FLAG_LABELS.items())
+
+    def queryset(self, request, queryset):
+        if not self.value():
+            return queryset
+        # JSON "contains" isn't available on SQLite; the list is small.
+        ids = [
+            pk for pk, flags in queryset.exclude(risk_flags=[]).values_list("pk", "risk_flags")
+            if any(f.get("code") == self.value() for f in flags or [])
+        ]
+        return queryset.filter(pk__in=ids)
+
+
 class RoomImageInline(admin.TabularInline):
     model = RoomImage
     extra = 1
@@ -49,20 +117,28 @@ class RoomAdmin(admin.ModelAdmin):
         "owner",
         "location",
         "price",
-        "room_type",
+        "risk_badge",
+        "owner_verified",
         "is_available",
-        "last_confirmed",
+        "created_at",
         "open_reports_count",
     )
 
-    actions = (relist_on_browse,)
+    actions = (mark_risk_reviewed, recheck_risk, hide_from_browse, relist_on_browse)
 
     list_filter = (
+        NeedsReviewFilter,
+        "risk_level",
+        RiskFlagFilter,
         "room_type",
         "is_available",
         "city",
         "province",
     )
+
+    readonly_fields = ("risk_summary", "risk_score", "risk_level", "risk_checked_at",
+                       "risk_reviewed_at", "risk_reviewed_by")
+    exclude = ("risk_flags", "risk_reviewed_flags", "risk_alerted_at")
 
     search_fields = (
         "title",
@@ -71,7 +147,7 @@ class RoomAdmin(admin.ModelAdmin):
     )
 
     def get_queryset(self, request):
-        return super().get_queryset(request).annotate(
+        return super().get_queryset(request).select_related("owner__profile").annotate(
             _open_reports=Count(
                 "fraud_reports",
                 filter=Q(fraud_reports__status__in=_OPEN_REPORT_STATUSES),
@@ -87,6 +163,44 @@ class RoomAdmin(admin.ModelAdmin):
     def last_confirmed(self, obj):
         # Same wording tenants see on the room page.
         return obj.freshness_label
+
+    @admin.display(description="Risk", ordering="-risk_score")
+    def risk_badge(self, obj):
+        colours = {"high": "#dc2626", "medium": "#d97706", "low": "#64748b"}
+        if obj.risk_level == "none":
+            return "-"
+        reviewed = " ✓ reviewed" if obj.risk_reviewed_at else ""
+        return format_html(
+            '<strong style="color:{}">{} ({})</strong>{}',
+            colours.get(obj.risk_level, "#64748b"), obj.get_risk_level_display(), obj.risk_score, reviewed,
+        )
+
+    @admin.display(description="Verified", boolean=True, ordering="owner__profile__is_verified_landlord")
+    def owner_verified(self, obj):
+        profile = getattr(obj.owner, "profile", None)
+        return bool(profile and profile.is_verified_landlord)
+
+    @admin.display(description="Scam warning signs")
+    def risk_summary(self, obj):
+        from .risk import FLAG_LABELS
+
+        if not obj.risk_flags:
+            return "None found." if obj.risk_checked_at else "Not checked yet."
+        rows = []
+        for flag in obj.risk_flags:
+            links = format_html_join(", ", '<a href="{}">{}</a>', ((url, label) for label, url in flag.get("links", [])))
+            rows.append(format_html(
+                "<li><strong>{}</strong>: {}{}</li>",
+                FLAG_LABELS.get(flag.get("code"), flag.get("code")),
+                flag.get("detail", ""),
+                format_html(" ({})", links) if flag.get("links") else "",
+            ))
+        return format_html(
+            '<ul style="margin:0;padding-left:18px">{}</ul><p style="margin:8px 0 0;color:#64748b">'
+            "Warning signs only: nothing has been hidden. Check the listing and the account, then hide it, "
+            "suspend the account, or use “Mark as reviewed” if it looks fine.</p>",
+            format_html_join("", "{}", ((r,) for r in rows)),
+        )
 
 
 @admin.action(description="Suspend account (deactivate + hide all listings + pause billing)")
@@ -118,6 +232,37 @@ def _accounts_on_same_phone():
     return Coalesce(Subquery(shared, output_field=IntegerField()), 0)
 
 
+def _users_sharing_a_device():
+    """User ids whose browser (our login cookie, accounts.devices) was
+    also used by another account. Families share phones, so it's a hint
+    to look closer, not proof."""
+    from collections import defaultdict
+
+    from accounts.models import TrustedDevice
+
+    users_by_device = defaultdict(set)
+    for token_hash, user_id in TrustedDevice.objects.values_list("token_hash", "user_id"):
+        users_by_device[token_hash].add(user_id)
+    shared = set()
+    for users in users_by_device.values():
+        if len(users) > 1:
+            shared |= users
+    return shared
+
+
+class SharedDeviceFilter(admin.SimpleListFilter):
+    title = "browser shared with other accounts"
+    parameter_name = "shared_device"
+
+    def lookups(self, request, model_admin):
+        return (("yes", "Yes"),)
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.filter(user_id__in=_users_sharing_a_device())
+        return queryset
+
+
 class SharedPhoneFilter(admin.SimpleListFilter):
     title = "phone shared with other accounts"
     parameter_name = "shared_phone"
@@ -145,10 +290,12 @@ class ProfileAdmin(admin.ModelAdmin):
         "is_email_verified",
         "open_reports_count",
         "phone_accounts",
+        "device_accounts",
     )
 
     list_filter = (
         SharedPhoneFilter,
+        SharedDeviceFilter,
         "role",
         "lister_type",
         "is_verified_landlord",
@@ -170,7 +317,45 @@ class ProfileAdmin(admin.ModelAdmin):
 
     actions = (suspend_selected_accounts,)
 
-    readonly_fields = ("other_accounts_on_phone", "ppra_check")
+    readonly_fields = (
+        "other_accounts_on_phone", "other_accounts_on_device", "ppra_check",
+        "verification_reminders_sent", "last_verification_reminder_at",
+    )
+
+    def _device_mates(self, obj):
+        from accounts.models import TrustedDevice
+
+        hashes = TrustedDevice.objects.filter(user_id=obj.user_id).values("token_hash")
+        return (
+            Profile.objects.filter(user__trusted_devices__token_hash__in=hashes)
+            .exclude(pk=obj.pk)
+            .select_related("user")
+            .distinct()
+        )
+
+    @admin.display(description="Same browser")
+    def device_accounts(self, obj):
+        mates = self._device_mates(obj).count()
+        if not mates:
+            return "-"
+        url = reverse("admin:listings_profile_changelist") + "?shared_device=yes"
+        return format_html('<a href="{}">⚠️ {} other account(s)</a>', url, mates)
+
+    @admin.display(description="Other accounts on this browser")
+    def other_accounts_on_device(self, obj):
+        if not obj.pk:
+            return "-"
+        mates = self._device_mates(obj)
+        if not mates:
+            return "None"
+        return format_html_join(
+            ", ",
+            '<a href="{}">{} ({})</a>',
+            (
+                (reverse("admin:listings_profile_change", args=[p.pk]), p.user.get_full_name() or p.user.username, p.user.email)
+                for p in mates
+            ),
+        )
 
     @admin.display(description="Account type", ordering="lister_type")
     def account_type(self, obj):

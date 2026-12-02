@@ -16,6 +16,8 @@ from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 from django.utils import timezone
 
+from .risk import LEVEL_CHOICES as RISK_LEVEL_CHOICES
+
 logger = logging.getLogger(__name__)
 
 
@@ -118,6 +120,25 @@ class Room(models.Model):
     hits = models.PositiveIntegerField(default=0)
     # materialized composite score (optional performance optimization)
     score = models.PositiveIntegerField(default=0, db_index=True)
+
+    # ----------------- Scam warning signs (admin only) -----------------
+    # Worked out by listings/risk.py (on save and hourly). Flag only:
+    # nothing hides a listing because of these. Never shown to tenants
+    # or landlords.
+    risk_score = models.PositiveSmallIntegerField(default=0, db_index=True)
+    risk_level = models.CharField(max_length=10, choices=RISK_LEVEL_CHOICES, default="none", db_index=True)
+    risk_flags = models.JSONField(default=list, blank=True)
+    risk_checked_at = models.DateTimeField(null=True, blank=True)
+    # An admin looked and it's fine. Comes back into the queue if a new
+    # kind of warning sign appears (risk_reviewed_flags holds the kinds
+    # that were reviewed).
+    risk_reviewed_at = models.DateTimeField(null=True, blank=True)
+    risk_reviewed_flags = models.JSONField(default=list, blank=True)
+    risk_reviewed_by = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+    )
+    # When the safety team was emailed about it reaching "high".
+    risk_alerted_at = models.DateTimeField(null=True, blank=True)
 
     # ----------------- Freshness -----------------
     # When the landlord last actively confirmed this listing is accurate
@@ -377,6 +398,11 @@ class Profile(models.Model):
     # nudge them to post their first room. One-time (not re-sent on a
     # timer) - see that command for why.
     no_listing_nudge_sent_at = models.DateTimeField(null=True, blank=True)
+
+    # "Get your Verified badge" reminders for unverified landlords with a
+    # listing (see remind_unverified_landlords): how many, and the last.
+    verification_reminders_sent = models.PositiveSmallIntegerField(default=0)
+    last_verification_reminder_at = models.DateTimeField(null=True, blank=True)
 
     # keep old for compatibility
     is_verified = models.BooleanField(default=False)
@@ -740,6 +766,38 @@ class RoomImage(models.Model):
     def __str__(self):
         return f"Room {self.room_id} image"
     
+
+@receiver(post_save, sender=Room)
+def recheck_risk_after_save(sender, instance, created, update_fields=None, **kwargs):
+    """Re-checks the scam warning signs after a landlord posts or edits a
+    listing - in the background, after the save commits, so posting is
+    never slowed or broken by it. Saves that only touch counters or the
+    risk fields themselves are skipped."""
+    from django.db import transaction
+
+    from utils import background
+
+    from .risk import assess_owner
+
+    if update_fields and set(update_fields) <= _RISK_IRRELEVANT_FIELDS:
+        return
+    owner_id = instance.owner_id
+
+    def run():
+        try:
+            assess_owner(owner_id)
+        except Exception:
+            logger.exception("Risk check failed for owner %s", owner_id)
+
+    transaction.on_commit(lambda: background.submit(run))
+
+
+_RISK_IRRELEVANT_FIELDS = {
+    "hits", "score", "last_confirmed_at", "risk_score", "risk_level", "risk_flags",
+    "risk_checked_at", "risk_reviewed_at", "risk_reviewed_flags", "risk_reviewed_by",
+    "risk_alerted_at",
+}
+
 
 @receiver(post_delete, sender=RoomImage)
 def delete_room_image(sender, instance, **kwargs):

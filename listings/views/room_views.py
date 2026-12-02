@@ -88,7 +88,7 @@ ROOM_CARD_FIELDS = (
     "available_units", "total_units", "availability_status", "available_from",
 )
 
-ROOM_LIST_FILTER_PARAMS = ("q", "location", "type", "sort", "min_price", "max_price", "exact")
+ROOM_LIST_FILTER_PARAMS = ("q", "location", "type", "sort", "min_price", "max_price", "exact", "verified")
 
 
 class _RoomIdPage:
@@ -202,7 +202,7 @@ def _popular_room_ids():
     return popular_ids
 
 
-def _search_room_ids(request, *, q, location, room_type, sort, min_price, max_price, exact):
+def _search_room_ids(request, *, q, location, room_type, sort, min_price, max_price, exact, verified=False):
     """Runs the search. Returns (payload, ordered_ids_qs): `payload` is
     what gets cached (the first ROOM_LIST_MAX_CACHED_IDS matching ids in
     display order, the total and the "did you mean" bits); the queryset
@@ -212,6 +212,9 @@ def _search_room_ids(request, *, q, location, room_type, sort, min_price, max_pr
     # search step, count() and id list - for all matching rooms, not
     # just the 8 on screen. Cards are built from the page's ids instead.
     rooms_qs = Room.objects.filter(is_available=True)
+    # "Verified landlords only" on Browse.
+    if verified:
+        rooms_qs = rooms_qs.filter(owner__profile__is_verified_landlord=True)
 
     suggested_location = ""
     searched_location = location
@@ -415,6 +418,7 @@ def room_list(request):
     max_price = (request.GET.get("max_price") or "").strip()
     # "Search instead for <exactly what I typed>" - no spelling fixes.
     exact = request.GET.get("exact") == "1"
+    verified = request.GET.get("verified") == "1"
 
     # ================= SANITIZE INPUT =================
     # whitelist sort values and room types to avoid unexpected filters
@@ -456,7 +460,7 @@ def room_list(request):
     if payload is None or needs_live_page:
         payload, live_ids_qs = _search_room_ids(
             request, q=q, location=location, room_type=room_type, sort=sort,
-            min_price=min_price, max_price=max_price, exact=exact,
+            min_price=min_price, max_price=max_price, exact=exact, verified=verified,
         )
         cache.set(ids_key, payload, ROOM_LIST_CACHE_SECONDS)
 
@@ -534,6 +538,7 @@ def room_list(request):
                 "sort": sort,
                 "min_price": min_price,
                 "max_price": max_price,
+                "verified": verified,
             },
             "sort_selected": sort_selected,
             "suggested_location": suggested_location,
@@ -695,6 +700,7 @@ def room_detail(request, pk):
             # "landlord", "agent" or "agency" - how the page refers to
             # whoever listed the room.
             "lister_word": owner_profile.lister_word if owner_profile else "landlord",
+            "owner_verified": bool(owner_profile and owner_profile.is_verified_landlord),
             # Short name for "WhatsApp Lerato" / "Sign in to contact
             # Sunrise Rentals": the agency's name, else the person's.
             "lister_short_name": (

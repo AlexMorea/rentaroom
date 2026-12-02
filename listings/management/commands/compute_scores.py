@@ -4,7 +4,7 @@ from django.db.models import Count, Q, Sum
 from django.utils import timezone
 
 from accounts.models import Membership
-from listings.models import Favorite, Room, RoomStat
+from listings.models import Favorite, Profile, Room, RoomStat
 
 
 # Head start for brand-new listings (see below). 40 points is roughly ten
@@ -12,6 +12,12 @@ from listings.models import Favorite, Room, RoomStat
 # tenants are actually contacting (each contact is worth 8).
 NEW_LISTING_BOOST_DAYS = 14
 NEW_LISTING_BOOST_POINTS = 40
+
+# Listings from landlords our team has verified sit above otherwise equal
+# unverified ones - about six real views' worth. Tenants are told to
+# prefer verified listings, and the verification reminders say verified
+# listings get a boost in search, so this has to be true.
+VERIFIED_BOOST_POINTS = 25
 
 
 class Command(BaseCommand):
@@ -76,6 +82,10 @@ class Command(BaseCommand):
             "id", "owner_id", "hits", "score", "created_at", "is_available", "last_confirmed_at"
         )
 
+        verified_owner_ids = set(
+            Profile.objects.filter(is_verified_landlord=True).values_list("user_id", flat=True)
+        )
+
         pro_owner_ids = {
             m.user_id
             for m in Membership.objects.filter(tier=Membership.TIER_PRO)
@@ -128,6 +138,9 @@ class Command(BaseCommand):
             age_days = (timezone.now() - room.created_at).days
             if age_days < NEW_LISTING_BOOST_DAYS:
                 score += NEW_LISTING_BOOST_POINTS * (NEW_LISTING_BOOST_DAYS - age_days) // NEW_LISTING_BOOST_DAYS
+
+            if room.owner_id in verified_owner_ids:
+                score += VERIFIED_BOOST_POINTS
 
             # Pro landlords get a small, bounded lift (10%). It only
             # multiplies real engagement - a listing nobody looks at
