@@ -90,6 +90,14 @@
 .rl-scam-warning {
   max-width: 980px;
   margin: 6px auto 18px;
+  line-height: 1.45;
+}
+.rl-scam-warning a {
+  margin-left: 4px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  white-space: nowrap;
 }
 
 @media (max-width: 640px) {
@@ -327,23 +335,6 @@
   font-weight: 700;
 }
 
-.rl-trust-tip {
-  max-width: 1000px;
-  margin: 0 auto 18px;
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--dm-bg-f0fdf4, #f0fdf4);
-  border: 1px solid rgba(22, 163, 74, 0.3);
-}
-.rl-trust-tip p { margin: 0; font-size: 0.9rem; line-height: 1.5; color: var(--text); }
-.rl-trust-tip a { color: var(--link); font-weight: 700; white-space: nowrap; }
-.rl-trust-tip-icon {
-  flex: 0 0 24px; height: 24px; display: grid; place-items: center; border-radius: 50%;
-  background: #16a34a; color: #fff; font-weight: 800; font-size: 0.85rem;
-}
 .rl-verified-check {
   display: flex;
   align-items: center;
@@ -646,8 +637,15 @@
     </form>
   </div>
 
-<div class="scam-warning rl-scam-warning">
-  🛡 Never pay deposits upfront without viewing the property and confirming the landlord's identity.
+<!-- One short safety line: prefer verified landlords, never pay before
+     viewing. Kept to a line or two so the first listing stays close. -->
+<div class="scam-warning rl-scam-warning" role="note">
+  🛡 Look for <strong>&#10003; Verified</strong> landlords, and never pay a deposit before you've viewed the room.
+  {% if values.verified %}
+    <a href="{% querystring verified=None page=None %}">Show all</a>
+  {% else %}
+    <a href="{% querystring verified=1 page=None %}">Verified only</a>
+  {% endif %}
 </div>
 
 <!-- HOW IT WORKS - three steps that teach "open the room, then contact
@@ -784,19 +782,6 @@
   {% endif %}
 </div>
 {% endif %}
-
-<div class="rl-trust-tip" role="note">
-  <span class="rl-trust-tip-icon" aria-hidden="true">&#10003;</span>
-  <p>
-    <strong>Look for the Verified badge.</strong> It means our team has checked the landlord. With
-    listings that aren't verified yet, always view the room first and never pay before you have.
-    {% if values.verified %}
-      <a href="{% querystring verified=None page=None %}">Show all listings</a>
-    {% else %}
-      <a href="{% querystring verified=1 page=None %}">Show verified only</a>
-    {% endif %}
-  </p>
-</div>
 
 {% if show_location_suggestion %}
 <div class="rl-suggestion">
