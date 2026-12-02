@@ -344,13 +344,13 @@ class SchedulerTests(TestCase):
         from listings.scheduler import claim_due_jobs
 
         first = claim_due_jobs(self.sast(2026, 11, 17, 10, 5))
-        self.assertEqual(self.names(first), ["clearsessions", "compute_response_stats", "compute_scores", "purge_guardian_data"])
+        self.assertEqual(self.names(first), ["clearsessions", "compute_response_stats", "compute_scores", "flag_risky_listings", "purge_guardian_data"])
 
         # Same hour again: nothing (another worker or a restart).
         self.assertEqual(claim_due_jobs(self.sast(2026, 11, 17, 10, 30)), [])
 
-        # Next hour: ranking only.
-        self.assertEqual(self.names(claim_due_jobs(self.sast(2026, 11, 17, 11, 1))), ["compute_scores"])
+        # Next hour: the hourly quiet jobs only.
+        self.assertEqual(self.names(claim_due_jobs(self.sast(2026, 11, 17, 11, 1))), ["compute_scores", "flag_risky_listings"])
 
         # Next morning after 07:15: the daily email jobs run for the first time.
         tomorrow = self.names(claim_due_jobs(self.sast(2026, 11, 18, 7, 20)))
@@ -376,7 +376,7 @@ class SchedulerTests(TestCase):
         with override_settings(SCHEDULED_EMAIL_JOBS_ENABLED=False):
             claim_due_jobs(self.sast(2026, 11, 17, 10, 0))
             claimed = self.names(claim_due_jobs(self.sast(2026, 11, 23, 9, 0)))
-        self.assertEqual(claimed, ["clearsessions", "compute_response_stats", "compute_scores", "purge_guardian_data"])
+        self.assertEqual(claimed, ["clearsessions", "compute_response_stats", "compute_scores", "flag_risky_listings", "purge_guardian_data"])
 
     def test_job_outcome_is_recorded(self):
         from listings.models import ScheduledJobRun

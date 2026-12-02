@@ -1,0 +1,36 @@
+{% extends "emails/base_email.html" %}
+{% block eyebrow %}Get verified{% endblock %}
+{% block preheader %}Tenants are told to look for the Verified badge. It takes about 5 minutes on WhatsApp.{% endblock %}
+
+{% block content %}
+<h1>{% if first %}Get your Verified badge{% else %}Your listing{{ listings|pluralize }} {{ listings|pluralize:"isn't,aren't" }} verified yet{% endif %}</h1>
+
+<p>
+Hi {{ user.first_name|default:"there" }}, your {{ listings }} listing{{ listings|pluralize }} on Rooms4You
+{{ listings|pluralize:"is,are" }} live, but your {{ profile.lister_word }} account isn't verified yet.
+</p>
+
+<h2>Why it matters</h2>
+<ul>
+  <li>We tell tenants to look for the <strong>&#10003; Verified</strong> badge, and to take extra care with listings that don't have it.</li>
+  <li>Unverified listings show a "Not verified yet" note to tenants.</li>
+  <li>Verified listings get a boost in search results.</li>
+</ul>
+
+<h2>What we need</h2>
+<p>It takes about 5 minutes on WhatsApp. We already have your name and address from when you signed up.</p>
+<ol class="steps">
+  {% for item in needed %}<li>{{ item|capfirst }}</li>{% endfor %}
+</ol>
+
+<p style="text-align:center;">
+  <a href="{{ whatsapp_url }}" class="btn">Send my details on WhatsApp</a>
+</p>
+
+<div class="info-card">
+  <p style="margin:0;">
+    We only use these details to verify you, and we never show your address. Rooms4You will never ask
+    you for a password or for money on WhatsApp.
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "emails/base_email.html" %}
+{% block eyebrow %}Trust &amp; Safety{% endblock %}
+{% block preheader %}{{ rows|length }} new listing{{ rows|length|pluralize }} with strong scam warning signs.{% endblock %}
+{% block signoff %}{% endblock %}
+{% block help %}{% endblock %}
+{% block why %}Internal: sent to the Rooms4You Trust &amp; Safety team.{% endblock %}
+
+{% block content %}
+<h1>{{ rows|length }} listing{{ rows|length|pluralize }} to check</h1>
+<p>
+These new listings show strong scam warning signs. They're still live: nothing has been hidden.
+Check each one, then hide it, suspend the account, or mark it as reviewed if it looks fine.
+</p>
+
+{% for row in rows %}
+<div class="info-card">
+  <p style="margin:0 0 6px;"><strong>{{ row.room.title }}</strong> · R{{ row.room.price|floatformat:0 }} · {{ row.room.location }}</p>
+  <p style="margin:0 0 6px;">Risk {{ row.room.risk_score }}/100: {{ row.labels|join:", " }}</p>
+  <p style="margin:0;"><a href="{{ row.admin_url }}">Open in admin</a></p>
+</div>
+{% endfor %}
+
+<p style="text-align:center;">
+  <a href="{{ queue_url }}" class="btn">Open the review queue</a>
+</p>
+{% endblock %}

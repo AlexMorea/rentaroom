@@ -65,6 +65,9 @@ class Job:
 JOBS = (
     # Search ranking + trust signals (quiet, no emails).
     Job("compute_scores", "compute_scores", ("--force",), every="hourly"),
+    # Scam warning signs on recent listings; emails the safety team about
+    # new high-risk ones (flags only, nothing is hidden).
+    Job("flag_risky_listings", "flag_risky_listings", ("--force",), every="hourly"),
     Job("compute_response_stats", "compute_response_stats", ("--force",), hour=6, minute=30),
     # POPIA retention: Guardian location data after 30 days, panic records after 12 months.
     Job("purge_guardian_data", "purge_guardian_data", ("--force",), hour=3, minute=0),
@@ -76,6 +79,8 @@ JOBS = (
     Job("flag_landlords_without_listing", "flag_landlords_without_listing", ("--force",),
         hour=6, minute=15, sends_email=True),
     Job("check_move_ins", "check_move_ins", hour=7, minute=0, sends_email=True),
+    Job("remind_unverified_landlords", "remind_unverified_landlords", ("--force",),
+        hour=10, minute=0, sends_email=True),
     Job("flag_stalled_placements", "flag_stalled_placements", hour=7, minute=15, sends_email=True),
     Job("send_landlord_digest", "send_landlord_digest", ("--force",),
         every="weekly", weekday=0, hour=8, minute=0, sends_email=True),

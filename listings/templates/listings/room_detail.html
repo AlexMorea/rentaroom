@@ -84,6 +84,21 @@
           <p class="rd-location">📍 {{ room.location }}</p>
         </div>
 
+        <!-- TRUST NOTE: gentle, for every visitor. Unverified isn't an
+             accusation - it means we haven't checked the details yet. -->
+        {% url 'trust:verification' as verification_url %}
+        {% if owner_verified %}
+        <div class="rd-trust rd-trust-ok" role="note">
+          <span class="rd-trust-icon" aria-hidden="true">&#10003;</span>
+          <p><strong>Verified {{ lister_word }}.</strong> Our team has checked their details. Still view the room before you pay anything. <a href="{{ verification_url }}">What we check</a></p>
+        </div>
+        {% else %}
+        <div class="rd-trust rd-trust-wait" role="note">
+          <span class="rd-trust-icon" aria-hidden="true">!</span>
+          <p><strong>Not verified yet.</strong> We haven't checked this {{ lister_word }}'s details. Many good listings start this way, but take extra care: view the room in person, and never pay a deposit or any fee before you have. Where you can, choose verified listings. <a href="{{ verification_url }}">What Verified means</a></p>
+        </div>
+        {% endif %}
+
         <!-- QUICK FACTS -->
         <div class="detail-meta-grid rd-facts">
           <div class="meta-card rd-fact">
@@ -528,6 +543,24 @@
   /* Signature price chip - sits beside the title now, no longer
      overlapping the photo (it looked like it was cutting into the
      room photos rather than reading as an intentional tag) */
+  .rd-trust {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border-radius: 14px;
+  }
+  .rd-trust p { margin: 0; font-size: 0.92rem; line-height: 1.5; color: var(--text); }
+  .rd-trust a { color: var(--link); font-weight: 700; }
+  .rd-trust-icon {
+    flex: 0 0 26px; height: 26px; display: grid; place-items: center; border-radius: 50%;
+    color: #fff; font-weight: 800; font-size: 0.9rem;
+  }
+  .rd-trust-ok { background: var(--dm-bg-f0fdf4, #f0fdf4); border: 1px solid rgba(22, 163, 74, 0.3); }
+  .rd-trust-ok .rd-trust-icon { background: #16a34a; }
+  .rd-trust-wait { background: var(--dm-bg-fffbeb, #fffbeb); border: 1px solid rgba(245, 158, 11, 0.45); }
+  .rd-trust-wait .rd-trust-icon { background: #f59e0b; }
   .rd-price-chip {
     display: inline-flex;
     align-items: baseline;

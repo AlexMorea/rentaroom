@@ -18,6 +18,8 @@ from ..models import Contact, Message, Review, Room, RoomImage, RoomStat
 
 logger = logging.getLogger(__name__)
 
+from ..verification import needed_items as verification_needed_items
+from ..verification import whatsapp_url as verification_whatsapp_url
 from .helpers import get_or_create_membership, is_landlord
 
 
@@ -251,14 +253,6 @@ def _dashboard_attention(user, rooms):
             "action": "Add photos",
         })
 
-    profile = getattr(user, "profile", None)
-    if rooms and profile is not None and not profile.is_verified_landlord:
-        items.append({
-            "icon": "✅",
-            "text": "Get the Verified Landlord badge. Tenants trust verified landlords and contact them more often.",
-            "url": reverse("trust:verification"),
-            "action": "How it works",
-        })
 
     return items, week_views, week_contacts
 
@@ -337,6 +331,11 @@ def dashboard(request):
             # Placements summary
             "active_placements_count": active_placements_count,
             "fees_due_count": fees_due_count,
+
+            # "Get verified" banner for unverified landlords with a listing
+            "verify_needed": verification_needed_items(request.user.profile)
+            if hasattr(request.user, "profile") else [],
+            "verify_whatsapp_url": verification_whatsapp_url(request.user),
         },
     )
 

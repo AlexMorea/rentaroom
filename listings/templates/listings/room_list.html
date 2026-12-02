@@ -327,6 +327,34 @@
   font-weight: 700;
 }
 
+.rl-trust-tip {
+  max-width: 1000px;
+  margin: 0 auto 18px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--dm-bg-f0fdf4, #f0fdf4);
+  border: 1px solid rgba(22, 163, 74, 0.3);
+}
+.rl-trust-tip p { margin: 0; font-size: 0.9rem; line-height: 1.5; color: var(--text); }
+.rl-trust-tip a { color: var(--link); font-weight: 700; white-space: nowrap; }
+.rl-trust-tip-icon {
+  flex: 0 0 24px; height: 24px; display: grid; place-items: center; border-radius: 50%;
+  background: #16a34a; color: #fff; font-weight: 800; font-size: 0.85rem;
+}
+.rl-verified-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+.rl-verified-check input { width: 18px; height: 18px; accent-color: #16a34a; }
+
 /* ================= EMPTY STATE ================= */
 .rl-empty {
   max-width: 1000px;
@@ -590,6 +618,11 @@
             </option>
           </select>
 
+          <label class="rl-verified-check">
+            <input type="checkbox" name="verified" value="1" {% if values.verified %}checked{% endif %}>
+            <span>&#10003; Verified landlords only</span>
+          </label>
+
           <div class="filter-actions">
             <button
               type="submit"
@@ -752,6 +785,19 @@
 </div>
 {% endif %}
 
+<div class="rl-trust-tip" role="note">
+  <span class="rl-trust-tip-icon" aria-hidden="true">&#10003;</span>
+  <p>
+    <strong>Look for the Verified badge.</strong> It means our team has checked the landlord. With
+    listings that aren't verified yet, always view the room first and never pay before you have.
+    {% if values.verified %}
+      <a href="{% querystring verified=None page=None %}">Show all listings</a>
+    {% else %}
+      <a href="{% querystring verified=1 page=None %}">Show verified only</a>
+    {% endif %}
+  </p>
+</div>
+
 {% if show_location_suggestion %}
 <div class="rl-suggestion">
   Showing results for <strong>{{ suggested_location }}</strong>
@@ -834,6 +880,7 @@
   data-max-price="{{ values.max_price|default:'' }}"
   data-type="{{ values.type|default:'' }}"
   data-sort="{{ values.sort|default:'' }}"
+  data-verified="{% if values.verified %}1{% endif %}"
   data-page="{{ page_obj.number }}"
   data-pages="{{ paginator.num_pages }}"
 >
@@ -967,6 +1014,7 @@
         sort: wrap.dataset.sort || "",
         min_price: wrap.dataset.minPrice || "",
         max_price: wrap.dataset.maxPrice || "",
+        verified: wrap.dataset.verified || "",
       };
     }
 
@@ -980,6 +1028,7 @@
       if (p.max_price) params.set("max_price", p.max_price);
       if (p.type) params.set("type", p.type);
       if (p.sort) params.set("sort", p.sort);
+      if (p.verified) params.set("verified", p.verified);
 
       params.set("page", page);
       params.set("ajax", "1");

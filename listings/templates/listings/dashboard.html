@@ -26,6 +26,31 @@ Dashboard | Rooms4You
   <a href="{{ create_room_url }}" class="btn-primary ld-hello-btn">+ Add a room</a>
 </div>
 
+{% if rooms and not user.profile.is_verified_landlord %}
+<!-- ================= GET VERIFIED ================= -->
+<section class="form-card ld-verify" aria-labelledby="ld-verify-title">
+  <div class="ld-verify-head">
+    <span class="ld-verify-icon" aria-hidden="true">!</span>
+    <div>
+      <h2 id="ld-verify-title" class="ld-verify-title">Your listing{{ rooms|length|pluralize }} {{ rooms|length|pluralize:"isn't,aren't" }} verified yet</h2>
+      <p class="ld-verify-text">
+        We tell tenants to look for the <strong>&#10003; Verified</strong> badge and to take extra care with
+        listings that don't have it. Unverified listings show a "Not verified yet" note, and verified
+        listings get a boost in search.
+      </p>
+    </div>
+  </div>
+  <p class="ld-verify-text"><strong>Send us, on WhatsApp</strong> (about 5 minutes):</p>
+  <ul class="ld-verify-list">
+    {% for item in verify_needed %}<li>{{ item|capfirst }}</li>{% endfor %}
+  </ul>
+  <a class="btn-primary ld-verify-btn" href="{{ verify_whatsapp_url }}" target="_blank" rel="noopener noreferrer">
+    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Send my details on WhatsApp
+  </a>
+  <p class="ld-verify-small">Already sent them? We'll add your badge once we've checked. <a href="{% url 'trust:verification' %}">What we check</a></p>
+</section>
+{% endif %}
+
 {% if rooms %}
 <!-- ================= NEEDS YOUR ATTENTION ================= -->
 <section class="form-card ld-attention" aria-labelledby="ld-attention-title">
@@ -375,6 +400,22 @@ Dashboard | Rooms4You
   .ld-upgrade-btn {
     flex-shrink: 0;
   }
+  .ld-verify {
+    margin-bottom: 16px;
+    border: 2px solid #f59e0b;
+    background: var(--dm-bg-fffbeb, #fffbeb);
+  }
+  .ld-verify-head { display: flex; gap: 12px; align-items: flex-start; }
+  .ld-verify-icon {
+    flex: 0 0 32px; height: 32px; display: grid; place-items: center; border-radius: 50%;
+    background: #f59e0b; color: #fff; font-weight: 800;
+  }
+  .ld-verify-title { margin: 0 0 6px; font-size: 1.1rem; color: var(--text); }
+  .ld-verify-text { margin: 0 0 8px; color: var(--text); line-height: 1.55; font-size: 0.93rem; }
+  .ld-verify-list { margin: 0 0 14px; padding-left: 20px; color: var(--text); line-height: 1.7; font-size: 0.93rem; }
+  .ld-verify-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; background: #16a34a !important; }
+  .ld-verify-small { margin: 10px 0 0; font-size: 0.84rem; color: var(--text-muted); }
+  .ld-verify-small a { color: var(--link); font-weight: 600; }
   .ld-founding-card {
     border: 1px solid #fcd34d;
   }
