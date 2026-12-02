@@ -15,6 +15,7 @@ from billing import pricing
 from placements.models import Placement
 
 from ..forms import ContactMessageForm
+from ..seasonal import hero_season
 from utils import ratelimit
 
 from ..models import Contact, Profile, Review, Room, RoomStat
@@ -72,6 +73,8 @@ def home(request):
 
     context = {
         **stats,
+        # Seasonal hero decorations ("festive" in December) - see listings/seasonal.py.
+        "hero_season": hero_season(),
 
         "values": {
             "q": q,
