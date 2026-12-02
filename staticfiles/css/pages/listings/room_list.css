@@ -422,3 +422,33 @@
   .rl-howto-steps { font-size: 0.74rem; }
   .rl-howto-steps li + li::before { margin: 0 5px; }
 }
+
+/* Classes that replaced inline style="" attributes */
+.rl-search-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.rl-search-field {
+  flex: 1;
+  position: relative;
+  min-width: 280px;
+}
+.rl-search-input {
+  padding-right: 55px;
+}
+.rl-search-btn {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  bottom: 6px;
+  width: 42px;
+  border: none;
+  border-radius: 10px;
+  background: #0B6FBF;
+  color: white;
+  cursor: pointer;
+  font-size: 18px;
+}

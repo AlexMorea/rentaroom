@@ -44,7 +44,7 @@
   </div>
 
   {% if landlord.profile.response_time_label %}
-  <p class="text-muted landlord-since" style="margin-top:-8px;">
+  <p class="text-muted landlord-since lp-response">
     💬 {{ landlord.profile.response_time_label }}
     {% if landlord.profile.response_rate_percent is not None %}
       · replies to {{ landlord.profile.response_rate_percent }}% of enquiries
@@ -68,7 +68,7 @@
 
 {% if not landlord.profile.is_verified_landlord and not landlord.profile.is_email_verified %}
 <div class="form-card landlord-trust-note">
-  <p class="text-muted" style="margin:0;">
+  <p class="text-muted m-0">
     🔒 As with any online marketplace, view the room in person and confirm details
     directly with the landlord before making any payment. Read our
     <a href="{% url 'trust:stay_safe' %}" class="landlord-trust-link">safety tips</a>.
@@ -88,7 +88,7 @@
 
 {% if not rooms %}
 <div class="form-card landlord-empty-state">
-  <p class="text-muted" style="margin:0;">No active listings from this landlord right now.</p>
+  <p class="text-muted m-0">No active listings from this landlord right now.</p>
 </div>
 {% endif %}
 

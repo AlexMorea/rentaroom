@@ -1,6 +1,10 @@
 {% extends "services/shared/services_base.html" %}
 {% load static %}
 
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/services/bakkie_register.css' %}" />
+{% endblock %}
+
 {% block services_content %}
 
 {% include "services/shared/service_hero.html" with badge="🚚 DRIVER REGISTRATION" title="Become a Bakkie4You Driver" description="Turn your vehicle into income by helping people move rooms, furniture and essentials." %}
@@ -20,8 +24,8 @@
 
 <!-- EARNINGS -->
 <div class="service-card">
-   <h3 style="margin: 0 0 8px 0">💸 How You Earn (Beta Model)</h3>
-   <p style="margin: 0; font-size: 0.95rem; line-height: 1.5">
+   <h3 class="br-earn-title">💸 How You Earn (Beta Model)</h3>
+   <p class="br-earn-text">
         ✔ You earn <strong>85% – 90% per job</strong><br />
         ✔ Rooms4You takes only <strong>10% – 15% + small R5–R15 fee</strong
         ><br />
@@ -93,23 +97,11 @@
 
             <!-- ✅ CONSENT -->
             <div
-                class="form-group form-full"
-                style="margin-top:20px;text-align:center;"
+                class="form-group form-full br-terms"
             >
 
                 <label
-                    style="
-                        display:flex;
-                        align-items:center;
-                        justify-content:center;
-                        gap:8px;
-                        font-size:.85rem;
-                        line-height:1.4;
-                        text-align:left;
-                        max-width:100%;
-                        margin:0 auto;
-                    "
-                >
+                 class="br-terms-label">
 
                     {{ form.terms_accepted }}
 
@@ -118,16 +110,14 @@
                         <a
                             href="{% url 'services:driver_terms' %}"
                             target="_blank"
-                            style="color:var(--link);font-weight:600;text-decoration:underline;"
-                        >
+                         class="br-terms-link">
                             Driver Terms & Conditions
                         </a>
                         and
                         <a
                             href="{% url 'privacy' %}"
                             target="_blank"
-                            style="color:var(--link);font-weight:600;text-decoration:underline;"
-                        >
+                         class="br-terms-link">
                             Privacy Policy
                         </a>
                         and consent to the processing of my personal information under POPIA.
@@ -147,8 +137,7 @@
 
         <button
             type="submit"
-            class="btn-primary"
-            style="width:100%;margin-top:20px;"
+            class="btn-primary br-submit"
         >
             Submit Driver Application
         </button>

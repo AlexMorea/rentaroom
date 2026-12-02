@@ -1,0 +1,48 @@
+/* Styles for listings/templates/listings/support.html
+   (replaced inline style="" attributes so browsers cache them). */
+
+.su-intro {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.su-intro-title {
+  margin-bottom: 10px;
+}
+.su-intro-text {
+  opacity: .85;
+  max-width: 650px;
+  margin: auto;
+}
+.su-topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.su-topic-text {
+  opacity: .8;
+}
+.su-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+.su-quick {
+  background: var(--dm-bg-ecfdf5, #ecfdf5);
+  border: 1px solid #86efac;
+  padding: 16px;
+  border-radius: 14px;
+}
+.su-quick-text {
+  margin: 8px 0 0;
+}
+.su-hours-days {
+  margin-bottom: 8px;
+}
+.su-hours-time {
+  opacity: .85;
+}
+.su-checklist {
+  line-height: 1.8;
+}

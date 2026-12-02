@@ -1,0 +1,24 @@
+/* Styles for listings/templates/listings/delete_account.html
+   (replaced inline style="" attributes so browsers cache them). */
+
+.da-card {
+  max-width: 500px;
+  margin: 60px auto;
+  text-align: center;
+}
+.da-title {
+  color: var(--danger);
+}
+.da-warning {
+  margin: 20px 0;
+}
+.da-note {
+  opacity: 0.7;
+}
+.da-form {
+  margin-top: 20px;
+}
+.da-cancel {
+  margin-top: 12px;
+  display: inline-block;
+}

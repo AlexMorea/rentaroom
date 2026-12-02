@@ -206,3 +206,9 @@
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   }
 }
+
+/* Classes that replaced inline style="" attributes */
+.eri-count {
+  margin: 6px 0 14px;
+  opacity: 0.8;
+}

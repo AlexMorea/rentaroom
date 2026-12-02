@@ -8,8 +8,7 @@
 
     <!-- HERO -->
 
-    <div class="form-card trust-hero"
-         style="background:linear-gradient(135deg,#CC6D00,#c2410c);">
+    <div class="form-card trust-hero trust-hero--orange">
 
         <div class="trust-hero-icon">
             🚨
@@ -127,7 +126,7 @@
 
         <hr>
 
-        <ul style="line-height:2;">
+        <ul class="list-relaxed">
 
             <li>✔ Listing link (if available)</li>
 
@@ -151,8 +150,7 @@
 
     <!-- HOW TO REPORT -->
 
-    <div class="form-card mt-4"
-         style="background:var(--dm-bg-eff6ff, #eff6ff);border:1px solid #bfdbfe;">
+    <div class="form-card mt-4 callout--info">
 
         <h2>
             📨 Report Fraud
@@ -165,7 +163,7 @@
             team's review queue, and you'll get a reference number to keep.
         </p>
 
-        <form method="post" style="display:grid; gap:14px; margin-top:10px;">
+        <form method="post" class="rf-form">
             {% csrf_token %}
 
             {% if form.non_field_errors %}
@@ -196,14 +194,14 @@
                 {{ form.reporter_contact }}
             </div>
 
-            <button type="submit" class="btn-primary" style="justify-self:start;">
+            <button type="submit" class="btn-primary rf-submit">
                 🚨 Submit Report
             </button>
         </form>
 
-        <hr style="margin:22px 0;">
+        <hr class="rf-divider">
 
-        <p class="text-muted" style="margin-bottom:10px;">
+        <p class="text-muted rf-contact-intro">
             Prefer to talk to someone directly? You can also reach the Trust & Safety Team here:
         </p>
 
@@ -271,7 +269,7 @@
 
         <hr>
 
-        <ol style="line-height:2;">
+        <ol class="list-relaxed">
 
             <li>We acknowledge receipt of your report.</li>
 
@@ -289,8 +287,7 @@
 
     <!-- PRIVACY -->
 
-    <div class="form-card mt-4"
-         style="background:var(--dm-bg-ecfdf5, #ecfdf5);border:1px solid #86efac;">
+    <div class="form-card mt-4 callout--success">
 
         <h2>
             🔒 Your Privacy
@@ -308,8 +305,7 @@
 
     <!-- TRANSPARENCY -->
 
-    <div class="form-card mt-4"
-         style="background:var(--dm-bg-fff7ed, #fff7ed);border:1px solid #fdba74;">
+    <div class="form-card mt-4 callout--warning">
 
         <h2>
             📊 Trust & Safety, In Numbers
@@ -332,7 +328,7 @@
             </div>
         </div>
 
-        <p class="text-muted" style="margin-top:14px;">
+        <p class="text-muted rf-roadmap">
             Still on the roadmap: screenshot uploads on reports, and a way for you
             to track your own report's status without contacting us directly.
         </p>
@@ -341,10 +337,9 @@
 
     <!-- COMMUNITY -->
 
-    <div class="form-card mt-4"
-         style="text-align:center;background: var(--card-sunken);">
+    <div class="form-card mt-4 trust-help">
 
-        <div style="font-size:55px;">
+        <div class="rf-thanks-icon">
             ❤️
         </div>
 

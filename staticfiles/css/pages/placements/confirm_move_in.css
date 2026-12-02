@@ -1,0 +1,31 @@
+/* Styles for placements/templates/placements/confirm_move_in.html
+   (replaced inline style="" attributes so browsers cache them). */
+
+.cm-card {
+  max-width: 520px;
+  margin: 0 auto;
+  text-align: center;
+}
+.cm-title {
+  margin: 0 0 6px;
+}
+.cm-date {
+  margin: 0 0 20px;
+}
+.cm-question {
+  margin-bottom: 20px;
+}
+.cm-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+  max-width: 280px;
+  margin: 0 auto 20px;
+}
+.cm-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}

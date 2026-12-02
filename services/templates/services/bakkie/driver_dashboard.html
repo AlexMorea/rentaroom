@@ -1,4 +1,9 @@
 {% extends "services/shared/services_base.html" %}
+{% load static %}
+
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/services/bakkie_driver_dashboard.css' %}" />
+{% endblock %}
 
 {% block title %}
 Driver Dashboard • Rooms4You
@@ -113,7 +118,7 @@ Driver Dashboard • Rooms4You
 
   {% endif %}
 
-  <p style="margin-top:15px;">
+  <p class="dd-availability-note">
     Your availability controls whether tenants can see you as available for transport requests.
   </p>
 

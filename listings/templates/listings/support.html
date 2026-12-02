@@ -1,5 +1,10 @@
 {% extends "listings/base.html" %}
+{% load static %}
 {% load support_tags %}
+
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/listings/support.css' %}" />
+{% endblock %}
 {% block content %}
 
 <h1 class="page-title">Support Centre</h1>
@@ -8,13 +13,13 @@
 
   <div class="form-card">
 
-    <div style="text-align:center;margin-bottom:24px;">
+    <div class="su-intro">
 
-      <h2 style="margin-bottom:10px;">
+      <h2 class="su-intro-title">
         Need Help?
       </h2>
 
-      <p style="opacity:.85;max-width:650px;margin:auto;">
+      <p class="su-intro-text">
         Our team is here to help with listings, account issues,
         landlord reports, safety concerns and platform feedback.
       </p>
@@ -24,31 +29,25 @@
     <!-- Quick Actions -->
 
     <div
-      style="
-        display:grid;
-        grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-        gap:14px;
-        margin-bottom:24px;
-      "
-    >
+     class="su-topics">
 
-      <div class="form-card" style="margin:0;">
+      <div class="form-card m-0">
         <h3>🏠 Listing Issues</h3>
-        <p style="opacity:.8;">
+        <p class="su-topic-text">
           Report suspicious, inaccurate or duplicate listings.
         </p>
       </div>
 
-      <div class="form-card" style="margin:0;">
+      <div class="form-card m-0">
         <h3>🔒 Account Support</h3>
-        <p style="opacity:.8;">
+        <p class="su-topic-text">
           Login problems, verification and profile issues.
         </p>
       </div>
 
-      <div class="form-card" style="margin:0;">
+      <div class="form-card m-0">
         <h3>🛡 Safety Reports</h3>
-        <p style="opacity:.8;">
+        <p class="su-topic-text">
           Report scams, abuse or unsafe behaviour.
         </p>
       </div>
@@ -60,13 +59,7 @@
     <h3>Contact Options</h3>
 
     <div
-      style="
-        display:flex;
-        flex-wrap:wrap;
-        gap:12px;
-        margin-top:14px;
-      "
-    >
+     class="su-actions">
 
       <a
         href="mailto:support@rooms4you.co.za"
@@ -88,22 +81,16 @@
 
     </div>
 
-    <hr style="margin:24px 0;opacity:.2;">
+    <hr class="divider-soft">
 
     <!-- WhatsApp Notice -->
 
     <div
-      style="
-        background:var(--dm-bg-ecfdf5, #ecfdf5);
-        border:1px solid #86efac;
-        padding:16px;
-        border-radius:14px;
-      "
-    >
+     class="su-quick">
 
       <strong>💬 Quickest Response</strong>
 
-      <p style="margin:8px 0 0;">
+      <p class="su-quick-text">
         For faster assistance, use the green WhatsApp button
         floating at the bottom-right corner of every page.
         This is usually the fastest way to reach us during beta.
@@ -111,23 +98,23 @@
 
     </div>
 
-    <hr style="margin:24px 0;opacity:.2;">
+    <hr class="divider-soft">
 
     <h3>Support Hours</h3>
 
-    <p style="margin-bottom:8px;">
+    <p class="su-hours-days">
       Monday to Friday
     </p>
 
-    <p style="opacity:.85;">
+    <p class="su-hours-time">
       09:00 to 17:00 (SAST)
     </p>
 
-    <hr style="margin:24px 0;opacity:.2;">
+    <hr class="divider-soft">
 
     <h3>Before Contacting Support</h3>
 
-    <ul style="line-height:1.8;">
+    <ul class="su-checklist">
       <li>Include your account email address.</li>
       <li>Include the room title if reporting a listing.</li>
       <li>Provide screenshots where possible.</li>

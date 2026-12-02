@@ -12,3 +12,41 @@
 .home-svc-live { background: var(--dm-bg-dcfce7, #dcfce7); color: var(--dm-fg-166534, #166534); }
 .home-svc-hold { background: var(--dm-bg-fef3c7, #fef3c7); color: var(--dm-fg-78350f, #78350f); }
 .trust-card a { color: var(--link); font-weight: 600; }
+
+/* Classes that replaced inline style="" attributes */
+.home-what-title {
+  margin-bottom: 10px;
+}
+.home-stat {
+  text-align: center;
+  background: linear-gradient(135deg, var(--card-sunken), var(--card));
+  border: 1px solid var(--border);
+}
+.home-trust-link {
+  text-align: center;
+  margin-top: 18px;
+}
+.home-why-header {
+  margin-bottom: 18px;
+}
+.home-steps {
+  margin-top: 20px;
+}
+.home-cta {
+  text-align: center;
+  background: linear-gradient(135deg, #0f172a, #111827);
+  color: white;
+  border: none;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.2);
+}
+.home-cta-title {
+  color: white;
+  margin-bottom: 8px;
+}
+.home-cta-text {
+  color: #cbd5e1;
+}
+.home-cta-btn {
+  margin-top: 14px;
+  display: inline-block;
+}

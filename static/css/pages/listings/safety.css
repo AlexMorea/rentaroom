@@ -1,0 +1,16 @@
+/* Styles for listings/templates/listings/safety.html
+   (replaced inline style="" attributes so browsers cache them). */
+
+.safety-intro {
+  opacity: 0.9;
+  line-height: 1.7;
+}
+.safety-list {
+  line-height: 1.9;
+  opacity: 0.95;
+}
+.safety-closing {
+  margin-top: 22px;
+  font-weight: 700;
+  color: var(--success);
+}

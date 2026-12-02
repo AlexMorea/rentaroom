@@ -1,0 +1,35 @@
+/* Styles for services/templates/services/bakkie/register.html
+   (replaced inline style="" attributes so browsers cache them). */
+
+.br-earn-title {
+  margin: 0 0 8px 0;
+}
+.br-earn-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.br-terms {
+  margin-top: 20px;
+  text-align: center;
+}
+.br-terms-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: .85rem;
+  line-height: 1.4;
+  text-align: left;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.br-terms-link {
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.br-submit {
+  width: 100%;
+  margin-top: 20px;
+}

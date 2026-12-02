@@ -3016,3 +3016,58 @@ gap: 12px;
   white-space: nowrap;
   border: 0;
 }
+
+
+/* =====================================================================
+   UTILITIES
+   Small single-purpose classes that replaced inline style="" attributes.
+   !important on purpose: an inline style beat every stylesheet rule, so
+   these keep the same precedence.
+   ===================================================================== */
+.text-center {
+  text-align: center !important;
+}
+.m-0 {
+  margin: 0 !important;
+}
+.mt-0 {
+  margin-top: 0 !important;
+}
+.mb-0 {
+  margin-bottom: 0 !important;
+}
+.w-100 {
+  width: 100% !important;
+}
+.text-link {
+  color: var(--link) !important;
+}
+.text-success {
+  color: var(--success) !important;
+}
+.text-danger {
+  color: var(--danger) !important;
+}
+.text-warning {
+  color: var(--warning) !important;
+}
+.fw-bold {
+  font-weight: 700 !important;
+}
+
+/* Shared bits that replaced repeated inline styles */
+/* Faint divider between sections (Contact, Support) */
+.divider-soft {
+  margin: 24px 0;
+  opacity: .2;
+}
+/* Secondary line under a heading on small auth-style cards */
+.auth-note {
+  opacity: .8;
+  margin: 0 0 14px;
+}
+/* Form-level error line (placements forms) */
+.form-error-text {
+  color: var(--danger);
+  margin-bottom: 14px;
+}

@@ -1,19 +1,24 @@
-{% extends "listings/base.html" %} {% block content %}
+{% extends "listings/base.html" %}{% load static %}
+
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/listings/external_link.css' %}" />
+{% endblock %}
+ {% block content %}
 
 <div class="auth-shell">
-  <div class="auth-card" style="text-align: center">
+  <div class="auth-card text-center">
     <h2 class="auth-title">{{ title }}</h2>
-    <p style="opacity: 0.8; margin: 0 0 14px">{{ fallback_text }}</p>
+    <p class="auth-note">{{ fallback_text }}</p>
 
     <a class="btn-primary auth-btn" href="{{ link }}">{{ button_text }}</a>
 
-    <p class="auth-small" style="margin-top: 12px; opacity: 0.75">
+    <p class="auth-small el-hint">
       If nothing happens, your browser may block opening apps automatically.
     </p>
 
     {% if copy_value %}
-    <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid #e5e7eb;">
-      <p class="auth-small" style="margin: 0 0 8px; opacity: 0.75;">
+    <div class="el-copy">
+      <p class="auth-small el-copy-label">
         No email app set up? Copy the address instead:
       </p>
       <button
@@ -24,7 +29,7 @@
       >
         📋 {{ copy_label|default:"Copy" }}
       </button>
-      <p id="copyValueMsg" aria-live="polite" style="margin-top: 8px; font-weight: 700; font-size: 0.85rem;"></p>
+      <p id="copyValueMsg" aria-live="polite" class="el-copied"></p>
     </div>
     {% endif %}
   </div>

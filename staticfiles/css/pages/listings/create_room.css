@@ -66,3 +66,9 @@
   .cr-progress li { font-size: 0.68rem; }
   .cr-actions > * { flex: 1; text-align: center; }
 }
+
+/* Photo error under the uploader. Its display stays inline: the page's
+   script shows and hides it by setting style.display. */
+.cr-images-error {
+  margin-top: .5rem;
+}

@@ -73,10 +73,10 @@
   <!-- =========================
        2. WHAT IS ROOMS4YOU?
   ========================== -->
-  <div class="form-card premium-card landing-section" style="text-align: center;">
-    <div class="section-header" style="margin-bottom: 0;">
+  <div class="form-card premium-card landing-section text-center">
+    <div class="section-header mb-0">
       <span class="section-badge">WHAT IS ROOMS4YOU?</span>
-      <h2 class="page-title" style="margin-bottom: 10px;">
+      <h2 class="page-title home-what-title">
         A Simpler Way To Rent
       </h2>
       <p class="section-subtitle">
@@ -170,52 +170,32 @@
        show, no template change needed later.
   ========================== -->
   {% if room_count >= 20 %}
-  <div class="dashboard-grid landing-section" style="margin-bottom: 0;">
+  <div class="dashboard-grid landing-section mb-0">
     <div
-      class="form-card premium-card"
-      style="
-        text-align: center;
-        background: linear-gradient(135deg, var(--card-sunken), var(--card));
-        border: 1px solid var(--border);
-      "
+      class="form-card premium-card home-stat"
     >
-      <h2 style="margin: 0">{{ room_count }}</h2>
+      <h2 class="m-0">{{ room_count }}</h2>
       <p class="text-muted">Available Rooms</p>
     </div>
 
     <div
-      class="form-card premium-card"
-      style="
-        text-align: center;
-        background: linear-gradient(135deg, var(--card-sunken), var(--card));
-        border: 1px solid var(--border);
-      "
+      class="form-card premium-card home-stat"
     >
-      <h2 style="margin: 0">{{ landlord_count }}</h2>
+      <h2 class="m-0">{{ landlord_count }}</h2>
       <p class="text-muted">Landlords</p>
     </div>
 
     <div
-      class="form-card premium-card"
-      style="
-        text-align: center;
-        background: linear-gradient(135deg, var(--card-sunken), var(--card));
-        border: 1px solid var(--border);
-      "
+      class="form-card premium-card home-stat"
     >
-      <h2 style="margin: 0">{{ contact_count }}</h2>
+      <h2 class="m-0">{{ contact_count }}</h2>
       <p class="text-muted">Connections</p>
     </div>
 
     <div
-      class="form-card premium-card"
-      style="
-        text-align: center;
-        background: linear-gradient(135deg, var(--card-sunken), var(--card));
-        border: 1px solid var(--border);
-      "
+      class="form-card premium-card home-stat"
     >
-      <h2 style="margin: 0">{{ review_count }}</h2>
+      <h2 class="m-0">{{ review_count }}</h2>
       <p class="text-muted">Reviews</p>
     </div>
   </div>
@@ -333,7 +313,7 @@
 
     </div>
 
-    <div style="text-align: center; margin-top: 18px;">
+    <div class="home-trust-link">
       <a href="{% url 'trust:home' %}" class="btn-secondary">See the Full Trust Centre</a>
     </div>
 
@@ -397,8 +377,8 @@
   <!-- =========================
        7. WHY ROOMS4YOU?
   ========================== -->
-  <div class="form-card premium-card landing-section" style="text-align: center;">
-    <div class="section-header" style="margin-bottom: 18px;">
+  <div class="form-card premium-card landing-section text-center">
+    <div class="section-header home-why-header">
       <span class="section-badge">WHY ROOMS4YOU?</span>
       <h2 class="page-title">Simple Reasons To Choose Us</h2>
     </div>
@@ -416,10 +396,10 @@
        HOW IT WORKS (existing)
   ========================== -->
   <div class="form-card premium-card landing-section">
-    <h2 class="page-title" style="text-align: center">How Rooms4You Works</h2>
+    <h2 class="page-title text-center">How Rooms4You Works</h2>
 
-    <div class="dashboard-grid" style="margin-top: 20px">
-      <div style="text-align: center">
+    <div class="dashboard-grid home-steps">
+      <div class="text-center">
         <div class="step-number">1</div>
         <h3>Discover</h3>
         <p class="text-muted">
@@ -427,7 +407,7 @@
         </p>
       </div>
 
-      <div style="text-align: center">
+      <div class="text-center">
         <div class="step-number">2</div>
         <h3>Connect</h3>
         <p class="text-muted">
@@ -435,7 +415,7 @@
         </p>
       </div>
 
-      <div style="text-align: center">
+      <div class="text-center">
         <div class="step-number">3</div>
         <h3>Move In</h3>
         <p class="text-muted">Arrange a viewing and move with confidence.</p>
@@ -451,7 +431,7 @@
        find a room. This keeps the credibility signal (real founder,
        real company) without the duplication.
   ========================== -->
-  <div class="form-card premium-card landing-section" style="text-align: center;">
+  <div class="form-card premium-card landing-section text-center">
     <span class="section-badge">ABOUT THE COMPANY</span>
     <h2 class="page-title">Built by 4You (Pty) Ltd</h2>
 
@@ -467,7 +447,7 @@
   <!-- =========================
        12. CORE VALUES
   ========================== -->
-  <div class="form-card premium-card landing-section" style="text-align: center;">
+  <div class="form-card premium-card landing-section text-center">
     <span class="section-badge">WHAT DRIVES US</span>
     <h2 class="page-title">Core Values</h2>
 
@@ -502,27 +482,19 @@
        FINAL CTA (existing)
   ========================== -->
   <div
-    class="form-card landing-section"
-    style="
-      text-align: center;
-      background: linear-gradient(135deg, #0f172a, #111827);
-      color: white;
-      border: none;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.2);
-    "
+    class="form-card landing-section home-cta"
   >
-    <h2 style="color: white; margin-bottom: 8px">
+    <h2 class="home-cta-title">
       Ready to Find Your Next Home?
     </h2>
 
-    <p class="text-muted" style="color: #cbd5e1">
+    <p class="text-muted home-cta-text">
       Rooms4You makes finding and renting a room safe and simple. We're starting with the township market in Pretoria, where the need is greatest, and growing from there.
     </p>
 
     <a
       href="{% url 'room_list' %}"
-      class="btn-primary"
-      style="margin-top: 14px; display: inline-block"
+      class="btn-primary home-cta-btn"
     >
       Browse Available Rooms
     </a>
@@ -534,7 +506,7 @@
        and on the dedicated Contact page - repeating the email/social
        grid here was pure duplication.
   ========================== -->
-  <div class="form-card premium-card landing-section" style="text-align: center;">
+  <div class="form-card premium-card landing-section text-center">
     <span class="section-badge">GET IN TOUCH</span>
     <h2 class="page-title">Get in touch</h2>
     <p class="section-subtitle">

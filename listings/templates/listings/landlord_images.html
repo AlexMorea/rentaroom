@@ -1,68 +1,45 @@
-{% extends "listings/base.html" %} {% load image_tags %} {% load static %} {% block content %}
+{% extends "listings/base.html" %} {% load image_tags %} {% load static %}
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/listings/landlord_images.css' %}" />
+{% endblock %}
+ {% block content %}
 
 <div
-  style="
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 18px;
-  "
->
-  <h1 class="page-title" style="margin: 0">All Images</h1>
+ class="li-header">
+  <h1 class="page-title m-0">All Images</h1>
   <a href="{% url 'dashboard' %}" class="btn-secondary">Back</a>
 </div>
 
 <div
-  style="
-    background: var(--card);
-    padding: 14px 16px;
-    border-radius: 14px;
-    box-shadow: var(--shadow);
-    margin-bottom: 16px;
-  "
->
+ class="li-total">
   <strong>Total images:</strong> {{ image_count }}
 </div>
 
 <!-- ✅ One loop only, no if/else around it -->
 <div class="form-card">
-  <h3 style="margin: 0 0 12px; font-weight: 900">Your uploaded images</h3>
+  <h3 class="li-heading">Your uploaded images</h3>
 
   <div
-    style="
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 14px;
-    "
-  >
+   class="li-grid">
     {% for img in images %}
     <div
-      style="
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        overflow: hidden;
-        background: var(--card);
-      "
-    >
-      <a href="{% url 'edit_room_images' img.room.id %}" style="display: block">
+     class="li-item">
+      <a href="{% url 'edit_room_images' img.room.id %}" class="li-thumb-link">
         <img
           src="{{ img.image|cl_url:'thumb' }}" srcset="{{ img.image|cl_srcset:'thumb' }}" sizes="160px" loading="lazy" decoding="async"
           alt="Room image"
-          style="width: 100%; height: 140px; object-fit: cover; display: block"
-        />
+        / class="li-thumb">
       </a>
 
-      <div style="padding: 10px 12px">
-        <div style="font-weight: 900; margin-bottom: 4px">
+      <div class="li-item-body">
+        <div class="li-item-title">
           {{ img.room.title }}
         </div>
-        <div style="opacity: 0.8; font-size: 0.9rem">
+        <div class="li-item-location">
           {{ img.room.location }}
         </div>
 
-        <div style="margin-top: 10px">
+        <div class="li-item-actions">
           <a
             class="btn-secondary"
             href="{% url 'edit_room_images' img.room.id %}"
@@ -74,16 +51,8 @@
     </div>
     {% empty %}
     <div
-      style="
-        background: var(--card);
-        padding: 18px;
-        border-radius: 14px;
-        box-shadow: var(--shadow);
-        text-align: center;
-        grid-column: 1 / -1;
-      "
-    >
-      <p style="margin: 0 0 12px">No images uploaded yet.</p>
+     class="li-empty">
+      <p class="li-empty-text">No images uploaded yet.</p>
       <a href="{% url 'create_room' %}" class="btn-primary">List Your Room in 2 Minutes</a>
     </div>
     {% endfor %}
