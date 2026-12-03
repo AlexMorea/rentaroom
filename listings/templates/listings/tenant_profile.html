@@ -22,7 +22,7 @@
 
   <div class="tp-badges">
     {% if tenant.profile.is_email_verified %}
-      <span class="badge badge-email-verified">✓ Email Verified</span>
+      <span class="badge badge-email-verified">Email verified</span>
     {% endif %}
     {% if tenant.profile.persona %}
       <span class="badge tp-persona" title="Chosen by the tenant, not verified by Rooms4You">{{ tenant.profile.get_persona_display }}</span>
@@ -30,7 +30,7 @@
   </div>
 
   <p class="text-muted tp-note">
-    🔒 You can see this profile because {{ tenant.first_name|default:"this tenant" }} has contacted you about one of your listings.
+    You can see this profile because {{ tenant.first_name|default:"this tenant" }} has contacted you about one of your listings.
   </p>
 </div>
 
@@ -45,7 +45,7 @@
   {% endfor %}
 </div>
 {% else %}
-  <div class="form-card tp-empty"><p class="text-muted m-0">No engagement on record yet.</p></div>
+  <div class="form-card tp-empty"><p class="text-muted m-0">No contact on record yet.</p></div>
 {% endif %}
 
 {% if waitlist_entries %}
@@ -70,7 +70,7 @@
     {% csrf_token %}
     <input type="hidden" name="tenant_id" value="{{ tenant.id }}">
     <span class="tp-add-room-title">{{ room.title }}</span>
-    <button type="submit" class="btn-secondary tp-add-btn">+ Waitlist for this room</button>
+    <button type="submit" class="btn-secondary tp-add-btn">Add to this room's waitlist</button>
   </form>
   {% endfor %}
 </div>

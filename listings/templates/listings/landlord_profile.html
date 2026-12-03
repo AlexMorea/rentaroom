@@ -33,13 +33,13 @@
       {% endif %}
     {% endif %}
     {% if landlord.membership.is_founding %}
-      <span class="badge badge-founding">🏅 Founding {% if landlord.profile.is_agent_or_agency %}Partner{% else %}Landlord{% endif %}</span>
+      <span class="badge badge-founding">Founding {% if landlord.profile.is_agent_or_agency %}Partner{% else %}Landlord{% endif %}</span>
     {% endif %}
     {% if landlord.profile.is_email_verified %}
-      <span class="badge badge-email-verified">✓ Email Verified</span>
+      <span class="badge badge-email-verified">Email verified</span>
     {% endif %}
     {% if landlord.profile.is_fast_responder %}
-      <span class="badge badge-fast-responder">⚡ Fast Responder</span>
+      <span class="badge badge-fast-responder">Fast responder</span>
     {% endif %}
   </div>
 
@@ -56,7 +56,7 @@
     <div class="landlord-stat-card">
       <div class="landlord-stat-icon">🏠</div>
       <p class="landlord-stat-value">{{ active_room_count }}</p>
-      <p class="text-muted landlord-stat-label">Active Listing{{ active_room_count|pluralize }}</p>
+      <p class="text-muted landlord-stat-label">Active listing{{ active_room_count|pluralize }}</p>
     </div>
     <div class="landlord-stat-card">
       <div class="landlord-stat-icon">⭐</div>
@@ -69,7 +69,7 @@
 {% if not landlord.profile.is_verified_landlord and not landlord.profile.is_email_verified %}
 <div class="form-card landlord-trust-note">
   <p class="text-muted m-0">
-    🔒 As with any online marketplace, view the room in person and confirm details
+    As with any online marketplace, view the room in person and confirm details
     directly with the landlord before making any payment. Read our
     <a href="{% url 'trust:stay_safe' %}" class="landlord-trust-link">safety tips</a>.
   </p>

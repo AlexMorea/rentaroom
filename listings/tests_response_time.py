@@ -180,7 +180,7 @@ class ResponseTimeTemplateTests(TestCase):
     def test_landlord_profile_shows_response_time(self):
         resp = self.client.get(reverse("landlord_profile", args=[self.landlord.id]))
         body = resp.content.decode()
-        self.assertIn("Fast Responder", body)
+        self.assertIn("Fast responder", body)
         self.assertIn("Usually responds within an hour", body)
         self.assertIn("90%", body)
 
@@ -205,4 +205,4 @@ class ResponseTimeTemplateTests(TestCase):
         resp = self.client.get(reverse("room_detail", args=[room.id]))
         body = resp.content.decode()
         self.assertNotIn("Usually responds", body)
-        self.assertNotIn("Fast Responder", body)
+        self.assertNotIn("Fast responder", body)

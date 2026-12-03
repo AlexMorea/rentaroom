@@ -4,16 +4,16 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/placements/tenant_dashboard.css' %}" />
 {% endblock %}
-{% block title %}My Placement | Rooms4You{% endblock %}
+{% block title %}My enquiries | Rooms4You{% endblock %}
 {% block content %}
 
-<h1 class="page-title">My rooms and enquiries</h1>
+<h1 class="page-title">My enquiries</h1>
 
 {% if not current_placement %}
   <div class="form-card pl-empty">
     <div class="pl-empty-icon">🏠</div>
-    <p class="text-muted">You don't have an active placement yet. Contact a landlord about a room to get started.</p>
-    <a href="{% url 'room_list' %}" class="btn-primary pl-empty-cta">Browse Rooms</a>
+    <p class="text-muted">No enquiries yet. Contact a landlord about a room and you can track it here.</p>
+    <a href="{% url 'room_list' %}" class="btn-primary pl-empty-cta">Browse rooms</a>
   </div>
 {% else %}
 
@@ -28,34 +28,34 @@
 
   <div class="pl-dates">
     <div class="pl-date-item">
-      <p class="pl-date-label">📅 Viewing Date</p>
+      <p class="pl-date-label">Viewing date</p>
       <p class="pl-date-value">{{ current_placement.viewing_date|date:"d M Y, H:i"|default:"Not scheduled yet" }}</p>
     </div>
     <div class="pl-date-item">
-      <p class="pl-date-label">🏠 Move-in Date</p>
+      <p class="pl-date-label">Move-in date</p>
       <p class="pl-date-value">{{ current_placement.move_in_date|date:"d M Y"|default:"Not set yet" }}</p>
     </div>
   </div>
 
   {% if current_placement.status == "verification_required" %}
     <div class="pl-alert pl-alert-danger">
-      ⚠ Your move-in confirmation didn't match your landlord's. Our team is reviewing this and will be in touch.
+      ⚠ Your answer and your landlord's don't match. Our team is checking and will be in touch.
     </div>
   {% elif current_placement.awaiting_move_in_confirmation and current_placement.tenant_confirmed_move_in is None %}
     <a href="{% url 'placements:confirm_move_in' current_placement.id %}" class="btn-primary pl-confirm-btn">
-      Confirm Your Move-In
+      Confirm your move-in
     </a>
   {% endif %}
 </div>
 
-<h3 class="page-title pl-section-title">Status Timeline</h3>
+<h3 class="page-title pl-section-title">Progress</h3>
 <div class="form-card pl-timeline-card">
   <div class="pl-timeline">
     {% for entry in current_placement.status_history.all %}
       <div class="pl-timeline-step {% if forloop.last %}pl-timeline-step-current{% endif %}">
         <div class="pl-timeline-dot">{% if not forloop.last %}✓{% else %}{{ forloop.counter }}{% endif %}</div>
         <div class="pl-timeline-content">
-          <p class="pl-timeline-title">{{ entry.to_status|title }}</p>
+          <p class="pl-timeline-title">{{ entry.to_status_label }}</p>
           <p class="text-muted pl-timeline-date">{{ entry.created_at|date:"d M Y, H:i" }}</p>
         </div>
       </div>
@@ -66,7 +66,7 @@
 {% endif %}
 
 {% if all_placements|length > 1 %}
-  <h3 class="page-title pl-section-title">Other Placements</h3>
+  <h3 class="page-title pl-section-title">Other enquiries</h3>
   <div class="dashboard-grid">
     {% for placement in all_placements %}
       {% if placement != current_placement %}
@@ -80,7 +80,7 @@
 {% endif %}
 
 {% if waitlist_entries %}
-  <h3 class="page-title pl-section-title">Your Waitlists</h3>
+  <h3 class="page-title pl-section-title">Your waitlists</h3>
   <div class="dashboard-grid">
     {% for entry in waitlist_entries %}
     <div class="form-card pl-card wl-card">
@@ -93,13 +93,13 @@
       </div>
 
       {% if entry.status == "notified" %}
-        <p class="text-muted wl-meta">🎉 This room opened up - check it out and contact the landlord.</p>
-        <a href="{% url 'room_detail' entry.room.id %}" class="btn-primary pl-action-btn">View Room</a>
+        <p class="text-muted wl-meta">This room has opened up. Contact the landlord soon.</p>
+        <a href="{% url 'room_detail' entry.room.id %}" class="btn-primary pl-action-btn">View room</a>
       {% else %}
-        <p class="text-muted wl-meta">#{{ entry.position }} in line - we'll notify you the moment it opens up.</p>
+        <p class="text-muted wl-meta">#{{ entry.position }} in line. We'll let you know when it opens up.</p>
         <form method="post" action="{% url 'placements:leave_waitlist' entry.room.id %}" class="wl-remove-form">
           {% csrf_token %}
-          <button type="submit" class="btn-secondary pl-action-btn">Leave Waitlist</button>
+          <button type="submit" class="btn-secondary pl-action-btn">Leave waitlist</button>
         </form>
       {% endif %}
     </div>

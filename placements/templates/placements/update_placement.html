@@ -4,10 +4,10 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/placements/update_placement.css' %}" />
 {% endblock %}
-{% block title %}Update Placement{% endblock %}
+{% block title %}Update enquiry | Rooms4You{% endblock %}
 {% block content %}
 
-<h1 class="page-title">Update Placement</h1>
+<h1 class="page-title">Update enquiry</h1>
 <p class="text-muted up-subtitle">
   {{ placement.room.title }} · {{ placement.tenant.get_full_name|default:placement.tenant.username }}
 </p>
@@ -22,12 +22,12 @@
     </div>
 
     <div class="up-field">
-      <label class="auth-label" for="{{ form.viewing_date.id_for_label }}">Viewing Date &amp; Time {% mark form.viewing_date %}</label>
+      <label class="auth-label" for="{{ form.viewing_date.id_for_label }}">Viewing date and time {% mark form.viewing_date %}</label>
       {{ form.viewing_date }}
     </div>
 
     <div class="up-field-last">
-      <label class="auth-label" for="{{ form.move_in_date.id_for_label }}">Move-in Date {% mark form.move_in_date %}</label>
+      <label class="auth-label" for="{{ form.move_in_date.id_for_label }}">Move-in date {% mark form.move_in_date %}</label>
       {{ form.move_in_date }}
     </div>
 
@@ -35,7 +35,7 @@
       <p class="form-error-text">Please check the fields above.</p>
     {% endif %}
 
-    <button type="submit" class="btn-primary w-100">Save Changes</button>
+    <button type="submit" class="btn-primary w-100">Save changes</button>
   </form>
 </div>
 

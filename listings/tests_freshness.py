@@ -117,16 +117,17 @@ class RoomCompletenessTests(TestCase):
         self.assertLess(room.completeness_percent, 100)
         self.assertIn("Add at least 3 photos", room.completeness_missing)
         self.assertIn("Write a fuller description (30+ words)", room.completeness_missing)
-        self.assertIn("Add a WhatsApp number so tenants can reach you fast", room.completeness_missing)
+        # Optional by design (WhatsApp falls back to the call number), and
+        # the listing form has no map, so neither is asked for.
+        self.assertNotIn("Add a WhatsApp number so tenants can reach you fast", room.completeness_missing)
+        self.assertNotIn("Pin the exact location on the map", room.completeness_missing)
 
     def test_complete_room_reaches_100_percent(self):
         room = make_room(
             self.owner,
             description=" ".join(["word"] * 35),
-            contact_whatsapp="0821234567",
+            contact_whatsapp="",
             full_address="123 Main Road, Suburb",
-            latitude=-25.7,
-            longitude=28.2,
         )
         for i in range(3):
             RoomImage.objects.create(room=room, image=f"rooms/test{i}.jpg")

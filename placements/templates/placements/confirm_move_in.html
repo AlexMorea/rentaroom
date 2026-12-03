@@ -4,10 +4,10 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/placements/confirm_move_in.css' %}" />
 {% endblock %}
-{% block title %}Confirm Move-In{% endblock %}
+{% block title %}Confirm move-in | Rooms4You{% endblock %}
 {% block content %}
 
-<h1 class="page-title">Confirm Move-In</h1>
+<h1 class="page-title">Confirm move-in</h1>
 
 <div class="form-card cm-card">
   <h3 class="cm-title">{{ placement.room.title }}</h3>
@@ -16,7 +16,7 @@
   </p>
 
   {% if already_answered %}
-    <p class="text-muted">You've already responded to this. We're waiting on the other party to confirm too.</p>
+    <p class="text-muted">You've already answered. We're waiting for the other person to confirm.</p>
   {% else %}
     <p class="cm-question">
       {% if is_this_tenant %}
@@ -40,7 +40,7 @@
         <p class="form-error-text">Please choose an option.</p>
       {% endif %}
 
-      <button type="submit" class="btn-primary w-100">Submit</button>
+      <button type="submit" class="btn-primary w-100">Send answer</button>
     </form>
   {% endif %}
 </div>

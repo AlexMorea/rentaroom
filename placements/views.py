@@ -50,7 +50,7 @@ def update_placement(request, placement_id):
         form = PlacementUpdateForm(request.POST, instance=placement)
         if form.is_valid():
             form.save()
-            messages.success(request, "Placement updated.")
+            messages.success(request, "Enquiry updated.")
             return redirect("placements:landlord_dashboard")
     else:
         form = PlacementUpdateForm(instance=placement)
@@ -73,7 +73,7 @@ def report_tenant_unreachable(request, placement_id):
     placement = get_object_or_404(Placement, id=placement_id, landlord=request.user)
 
     if placement.status != Placement.STATUS_MOVED_IN:
-        messages.error(request, "This can only be reported for a moved-in placement.")
+        messages.error(request, "You can only report this once the tenant has moved in.")
         return redirect("placements:landlord_dashboard")
 
     if placement.tenant_flagged_unreachable_at:
@@ -272,11 +272,11 @@ def confirm_move_in(request, placement_id):
     is_this_landlord = placement.landlord_id == request.user.id
 
     if not (is_this_tenant or is_this_landlord):
-        messages.error(request, "You don't have access to this placement.")
+        messages.error(request, "You don't have access to this enquiry.")
         return redirect("home")
 
     if not placement.awaiting_move_in_confirmation:
-        messages.info(request, "This placement isn't awaiting move-in confirmation yet.")
+        messages.info(request, "This enquiry isn't ready for a move-in confirmation yet.")
         return redirect(
             "placements:tenant_dashboard" if is_this_tenant else "placements:landlord_dashboard"
         )

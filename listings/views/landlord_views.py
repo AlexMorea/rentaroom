@@ -247,7 +247,7 @@ def _dashboard_attention(user, rooms):
         room = no_photos[0]
         items.append({
             "icon": "📷",
-            "text": (f'"{room.title}" has no photos. Listings with photos get far more enquiries.'
+            "text": (f'"{room.title}" has no photos yet. Add some so tenants can see the room.'
                      if len(no_photos) == 1 else f"{len(no_photos)} listings have no photos yet."),
             "url": reverse("upload_room_images", args=[room.id]),
             "action": "Add photos",

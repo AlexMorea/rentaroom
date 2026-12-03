@@ -4,7 +4,7 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/listings/edit_profile.css' %}" />
 {% endblock %}
-{% block title %}Edit Profile | Rooms4You{% endblock %}
+{% block title %}Edit profile | Rooms4You{% endblock %}
 {% block content %}
 
 <div class="form-shell">
@@ -14,7 +14,7 @@
         {{ user.first_name|default:user.username|slice:":1"|upper }}
       </div>
       <div>
-        <h1 class="page-title ep-title">Edit Profile</h1>
+        <h1 class="page-title ep-title">Edit profile</h1>
         <p class="text-muted ep-subtitle">Keep your account details up to date.</p>
       </div>
     </div>
@@ -33,7 +33,7 @@
 
       {% form_legend %}
 
-      <div class="ep-section-title">👤 Basic</div>
+      <div class="ep-section-title">Your details</div>
 
       <div class="ep-grid-2">
         <div class="ep-field">
@@ -58,7 +58,7 @@
       <hr class="ep-divider" />
 
       {% if user.profile.role == "tenant" %}
-      <div class="ep-section-title">🔍 Tenant details</div>
+      <div class="ep-section-title">About you</div>
 
       <div class="ep-grid-2">
         <div class="ep-field">
@@ -67,7 +67,7 @@
         </div>
 
         <div class="ep-input-group">
-          <label>Cell Number</label>
+          <label>Cell number</label>
           <div class="ep-locked-row">
             <div class="input ep-locked-input ep-locked-display">{{ p.full_phone }}</div>
             <a href="{% url 'change_phone' %}" class="ep-change-link">Change</a>
@@ -81,12 +81,12 @@
       </div>
 
       <div class="ep-field">
-        <label for="{{ p_form.persona.id_for_label }}">Persona {% mark p_form.persona %}</label>
+        <label for="{{ p_form.persona.id_for_label }}">Renting as {% mark p_form.persona %}</label>
         {{ p_form.persona }} {{ p_form.persona.errors }}
       </div>
 
       {% elif user.profile.role == "landlord" %}
-      <div class="ep-section-title">🔑 Listing account &amp; verification details</div>
+      <div class="ep-section-title">Listing account and verification</div>
 
       <div class="ep-field">
         <label for="{{ p_form.lister_type.id_for_label }}">I list as {% mark p_form.lister_type %}</label>
@@ -117,7 +117,7 @@
         </div>
 
         <div class="ep-input-group">
-          <label>Cell Number</label>
+          <label>Cell number</label>
           <div class="ep-locked-row">
             <div class="input ep-locked-input ep-locked-display">{{ p.full_phone }}</div>
             <a href="{% url 'change_phone' %}" class="ep-change-link">Change</a>
@@ -131,7 +131,7 @@
       </div>
 
       <div class="ep-field">
-        <label for="{{ p_form.alt_no.id_for_label }}">Alternative number {% mark p_form.alt_no %}</label>
+        <label for="{{ p_form.alt_no.id_for_label }}">Other number {% mark p_form.alt_no %}</label>
         {{ p_form.alt_no }} {{ p_form.alt_no.errors }}
       </div>
 

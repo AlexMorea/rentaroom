@@ -106,17 +106,17 @@ def profile(request):
             {
                 "href": reverse("landlord_rooms"),
                 "number": rooms_count,
-                "label": "Rooms"
+                "label": "Listings"
             },
             {
                 "href": reverse("landlord_images_hub"),
                 "number": image_count,
-                "label": "Images"
+                "label": "Photos"
             },
             {
                 "href": reverse("contacts_analytics"),
                 "number": contact_count,
-                "label": "Contacts"
+                "label": "Contact taps"
             },
         ]
 
@@ -131,21 +131,21 @@ def profile(request):
             "value": dash(user.email)
         },
         {
-            "label": "Cell",
+            "label": "Phone",
             "value": dash(p.full_phone())   # <-- now works for BOTH
         },
     ]
 
     if p.role == "tenant":
         detail_rows.append({
-            "label": "Persona",
+            "label": "Renting as",
             "value": persona_text
         })
 
     elif p.role == "landlord":
         detail_rows.extend([
             {
-                "label": "Alt",
+                "label": "Other number",
                 "value": dash(p.alt_no)
             },
             {
@@ -153,7 +153,7 @@ def profile(request):
                 "value": dash(p.home_address)
             },
             {
-                "label": "Postal",
+                "label": "Postal code",
                 "value": dash(p.postal_code)
             },
         ])
@@ -273,7 +273,7 @@ def edit_profile(request):
             else:
                 messages.success(
                     request,
-                    "Profile updated successfully."
+                    "Profile updated."
                 )
             return redirect("profile")
 

@@ -570,6 +570,9 @@ class UserUpdateForm(forms.ModelForm):
         return email
 
 
+PROFILE_PHONE_INVALID_MESSAGE = "Please enter a valid SA cell number, e.g. 082 123 4567."
+
+
 class ProfileUpdateForm(forms.ModelForm):
     COUNTRY_CHOICES: ClassVar[tuple[tuple[str, str], ...]] = (
         ("+27", "+27 🇿🇦"),
@@ -633,7 +636,7 @@ class ProfileUpdateForm(forms.ModelForm):
         phone = phone.removeprefix("0")
 
         if len(phone) != 9:
-            raise forms.ValidationError("Enter valid SA number. Example: 841234567")
+            raise forms.ValidationError(PROFILE_PHONE_INVALID_MESSAGE)
 
         return phone
 
@@ -659,7 +662,7 @@ class ProfileUpdateForm(forms.ModelForm):
         whatsapp = whatsapp.removeprefix("0")
 
         if len(whatsapp) != 9:
-            raise forms.ValidationError("Enter valid SA number. Example: 841234567")
+            raise forms.ValidationError(PROFILE_PHONE_INVALID_MESSAGE)
 
         return whatsapp
 

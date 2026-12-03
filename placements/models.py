@@ -39,13 +39,13 @@ class Placement(models.Model):
 
     STATUS_CHOICES: ClassVar[list[tuple[str, str]]] = [
         (STATUS_INTERESTED, "Interested"),
-        (STATUS_VIEWING_SCHEDULED, "Viewing Scheduled"),
-        (STATUS_VIEWING_COMPLETED, "Viewing Completed"),
+        (STATUS_VIEWING_SCHEDULED, "Viewing scheduled"),
+        (STATUS_VIEWING_COMPLETED, "Viewing completed"),
         (STATUS_APPROVED, "Approved"),
-        (STATUS_MOVED_IN, "Moved In"),
-        (STATUS_SUCCESS_FEE_DUE, "Success Fee Due"),
+        (STATUS_MOVED_IN, "Moved in"),
+        (STATUS_SUCCESS_FEE_DUE, "Success fee due"),
         (STATUS_PAID, "Paid"),
-        (STATUS_VERIFICATION_REQUIRED, "Verification Required"),
+        (STATUS_VERIFICATION_REQUIRED, "Verification required"),
         (STATUS_CANCELLED, "Cancelled"),
     ]
 
@@ -358,6 +358,11 @@ class PlacementStatusHistory(models.Model):
 
     def __str__(self):
         return f"{self.placement_id}: {self.from_status or '—'} → {self.to_status}"
+
+    @property
+    def to_status_label(self):
+        """The status as people read it ("Viewing scheduled"), not the stored code."""
+        return dict(Placement.STATUS_CHOICES).get(self.to_status, self.to_status)
 
 
 class PlacementInvoice(models.Model):
