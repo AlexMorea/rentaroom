@@ -3,7 +3,7 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/stays/booking_detail.css' %}" />
 {% endblock %}
-{% block title %}Booking Details | Rooms4You{% endblock %}
+{% block title %}Booking details | Rooms4You{% endblock %}
 {% block content %}
 
 <div class="bd-shell">
@@ -12,7 +12,7 @@
   <div class="form-card bd-card">
     <div class="bd-status-row">
       {% if booking.status == "requested" %}
-        <span class="availability-badge upcoming">Awaiting host response</span>
+        <span class="availability-badge upcoming">Waiting for the host's reply</span>
       {% elif booking.status == "confirmed" %}
         <span class="availability-badge available">Confirmed</span>
       {% elif booking.status == "declined" %}
@@ -27,11 +27,11 @@
     <div class="bd-facts">
       <div class="meta-card">
         <span class="meta-label">Check-in</span>
-        <strong>{{ booking.check_in|date:"D, M j, Y" }}</strong>
+        <strong>{{ booking.check_in|date:"D j M Y" }}</strong>
       </div>
       <div class="meta-card">
         <span class="meta-label">Check-out</span>
-        <strong>{{ booking.check_out|date:"D, M j, Y" }}</strong>
+        <strong>{{ booking.check_out|date:"D j M Y" }}</strong>
       </div>
       <div class="meta-card">
         <span class="meta-label">Nights</span>
@@ -46,7 +46,7 @@
         <strong>R{{ booking.total_estimate|floatformat:0|intcomma }}</strong>
       </div>
     </div>
-    <p class="bd-estimate-note">This is an estimate only - the host will confirm the final amount, and payment happens directly between you.</p>
+    <p class="bd-estimate-note">This is an estimate. The host confirms the final amount, and the guest pays the host directly.</p>
 
     {% if booking.message %}
     <div class="bd-message">
@@ -64,7 +64,7 @@
 
     {% if show_contact %}
     <div class="bd-contact-reveal">
-      <h3 class="bd-contact-title">✓ Contact details</h3>
+      <h3 class="bd-contact-title">Contact details</h3>
       {% if is_host %}
         <p><strong>Guest:</strong> {{ booking.guest.get_full_name|default:booking.guest.username }}</p>
         <p><strong>Email:</strong> {{ booking.guest.email }}</p>
@@ -93,7 +93,7 @@
       {% if is_host and booking.status == "requested" %}
         <form method="post" action="{% url 'stays:accept_booking' booking.id %}" class="bd-inline-form">
           {% csrf_token %}
-          <button type="submit" class="btn-primary">Accept Booking</button>
+          <button type="submit" class="btn-primary">Accept request</button>
         </form>
         <form method="post" action="{% url 'stays:decline_booking' booking.id %}" class="bd-inline-form">
           {% csrf_token %}
@@ -105,7 +105,7 @@
         <form method="post" action="{% url 'stays:cancel_booking' booking.id %}" class="bd-inline-form"
               onsubmit="return confirm('Cancel this booking?');">
           {% csrf_token %}
-          <button type="submit" class="bd-cancel-btn">Cancel Booking</button>
+          <button type="submit" class="bd-cancel-btn">Cancel booking</button>
         </form>
       {% endif %}
     </div>

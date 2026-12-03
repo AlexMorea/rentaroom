@@ -3,10 +3,10 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/stays/create_guesthouse.css' %}" />
 {% endblock %}
-{% block title %}List Your Guest House | Rooms4You{% endblock %}
+{% block title %}List a guest house | Rooms4You{% endblock %}
 {% block content %}
 
-<h1 class="page-title">List Your Guest House or BnB</h1>
+<h1 class="page-title">List a guest house or B&amp;B</h1>
 
 <div class="form-shell">
   <form method="post" class="form-card">
@@ -19,7 +19,7 @@
     {% form_legend %}
 
     <div class="form-grid">
-      <div class="form-section-title">🏡 Basic Info</div>
+      <div class="form-section-title">About the place</div>
 
       <div class="form-field full">
         <label for="id_name">Name {% mark form.name %}</label>
@@ -30,12 +30,12 @@
       <div class="form-field full">
         <label for="id_description">Description {% mark form.description %}</label>
         {{ form.description }}
-        <small class="field-hint">What makes your place worth staying at?</small>
+        <small class="field-hint">Describe the rooms, beds and bathroom, and what's nearby.</small>
         {% if form.description.errors %}<div class="field-error">{{ form.description.errors }}</div>{% endif %}
       </div>
 
       <div class="form-field">
-        <label for="id_price_per_night">Price per night (ZAR) {% mark form.price_per_night %}</label>
+        <label for="id_price_per_night">Price per night (R) {% mark form.price_per_night %}</label>
         {{ form.price_per_night }}
         {% if form.price_per_night.errors %}<div class="field-error">{{ form.price_per_night.errors }}</div>{% endif %}
       </div>
@@ -52,7 +52,7 @@
         {% if form.min_nights.errors %}<div class="field-error">{{ form.min_nights.errors }}</div>{% endif %}
       </div>
 
-      <div class="form-section-title">📍 Location</div>
+      <div class="form-section-title">Where it is</div>
 
       <div class="form-field">
         <label for="id_location">Location {% mark form.location %}</label>
@@ -62,7 +62,7 @@
       </div>
 
       <div class="form-field">
-        <label for="id_full_address">Full Address {% mark form.full_address %}</label>
+        <label for="id_full_address">Street address {% mark form.full_address %}</label>
         {{ form.full_address }}
         <small class="field-hint">Street address for verification. Not shown publicly.</small>
         {% if form.full_address.errors %}<div class="field-error">{{ form.full_address.errors }}</div>{% endif %}
@@ -85,11 +85,11 @@
         {{ form.province }}
       </div>
       <div class="form-field">
-        <label for="id_postal_code">Postal Code {% mark form.postal_code %}</label>
+        <label for="id_postal_code">Postal code {% mark form.postal_code %}</label>
         {{ form.postal_code }}
       </div>
 
-      <div class="form-section-title">🕒 Check-in / Check-out</div>
+      <div class="form-section-title">Check-in and check-out</div>
 
       <div class="form-field">
         <label for="id_check_in_time">Check-in time {% mark form.check_in_time %}</label>
@@ -104,10 +104,10 @@
         {{ form.house_rules }}
       </div>
 
-      <div class="form-section-title">✨ Amenities</div>
+      <div class="form-section-title">Amenities</div>
 
       <div class="form-field full gh-amenity-checks">
-        <label class="checkbox-wrap">{{ form.has_wifi }} <span>WiFi</span></label>
+        <label class="checkbox-wrap">{{ form.has_wifi }} <span>Wi-Fi</span></label>
         <label class="checkbox-wrap">{{ form.has_parking }} <span>Parking</span></label>
         <label class="checkbox-wrap">{{ form.has_breakfast }} <span>Breakfast included</span></label>
         <label class="checkbox-wrap">{{ form.has_pool }} <span>Pool</span></label>
@@ -115,19 +115,19 @@
         <label class="checkbox-wrap">{{ form.has_tv }} <span>TV</span></label>
       </div>
 
-      <div class="form-section-title">📞 Contact Details</div>
+      <div class="form-section-title">Contact details</div>
 
       <div class="form-field">
-        <label for="id_contact_phone">Phone {% mark form.contact_phone %}</label>
+        <label for="id_contact_phone">Phone number {% mark form.contact_phone %}</label>
         {{ form.contact_phone }}
         {% if form.contact_phone.errors %}<div class="field-error">{{ form.contact_phone.errors }}</div>{% endif %}
       </div>
       <div class="form-field">
-        <label for="id_contact_whatsapp">WhatsApp {% mark form.contact_whatsapp %}</label>
+        <label for="id_contact_whatsapp">WhatsApp number {% mark form.contact_whatsapp %}</label>
         {{ form.contact_whatsapp }}
       </div>
       <div class="form-field">
-        <label for="id_contact_email">Email {% mark form.contact_email %}</label>
+        <label for="id_contact_email">Email address {% mark form.contact_email %}</label>
         {{ form.contact_email }}
       </div>
 
@@ -142,7 +142,7 @@
 
     <div class="form-actions">
       <a href="{% url 'stays:guesthouse_list' %}" class="btn-secondary">Cancel</a>
-      <button type="submit" class="btn-primary">Create Listing</button>
+      <button type="submit" class="btn-primary">Publish listing</button>
     </div>
   </form>
 </div>

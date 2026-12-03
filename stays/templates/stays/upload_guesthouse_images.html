@@ -3,17 +3,17 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/stays/upload_guesthouse_images.css' %}" />
 {% endblock %}
-{% block title %}Add Photos | Rooms4You{% endblock %}
+{% block title %}Add photos | Rooms4You{% endblock %}
 {% block content %}
 
 <div class="ui-shell">
   <div class="ui-head">
-    <h2 class="ui-title">📸 Add Photos</h2>
+    <h2 class="ui-title">Add photos</h2>
     <p class="ui-sub">
       Listing: <strong>{{ guesthouse.name }}</strong>
     </p>
     <p class="ui-hint">
-      Great photos help guests picture the place. Add up to 15 - you can always add more later.
+      Guests look at photos first. Add up to 15 now, or come back later.
     </p>
   </div>
 
@@ -39,7 +39,7 @@
 
     <div class="ui-actions">
       <a href="{% url 'stays:my_guesthouses' %}" class="btn-secondary">Done for now</a>
-      <button type="submit" class="btn-primary">Upload Photos</button>
+      <button type="submit" class="btn-primary">Upload photos</button>
     </div>
   </form>
 

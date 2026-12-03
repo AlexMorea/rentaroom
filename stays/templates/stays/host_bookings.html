@@ -3,18 +3,18 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/stays/host_bookings.css' %}" />
 {% endblock %}
-{% block title %}Booking Requests | Rooms4You{% endblock %}
+{% block title %}Booking requests | Rooms4You{% endblock %}
 {% block content %}
 
-<h1 class="page-title">Booking Requests</h1>
+<h1 class="page-title">Booking requests</h1>
 
 <div class="hb-list">
   {% for booking in bookings %}
   <div class="room-row hb-row">
     <div class="room-row-content hb-row-content">
       <strong class="room-row-title hb-row-title">{{ booking.guesthouse.name }}</strong>
-      <div class="hb-row-guest">👤 {{ booking.guest.get_full_name|default:booking.guest.username }}</div>
-      <div class="hb-row-dates">{{ booking.check_in|date:"M j" }} - {{ booking.check_out|date:"M j, Y" }} · {{ booking.nights }} night{{ booking.nights|pluralize }} · {{ booking.num_guests }} guest{{ booking.num_guests|pluralize }}</div>
+      <div class="hb-row-guest">{{ booking.guest.get_full_name|default:booking.guest.username }}</div>
+      <div class="hb-row-dates">{{ booking.check_in|date:"j M" }} – {{ booking.check_out|date:"j M Y" }} · {{ booking.nights }} night{{ booking.nights|pluralize }} · {{ booking.num_guests }} guest{{ booking.num_guests|pluralize }}</div>
       {% if booking.message %}
         <div class="hb-row-message">"{{ booking.message }}"</div>
       {% endif %}
@@ -47,7 +47,7 @@
   </div>
   {% empty %}
   <div class="empty-card">
-    <p>No booking requests yet.</p>
+    <p>No booking requests yet. New requests appear here, so check back.</p>
   </div>
   {% endfor %}
 </div>
