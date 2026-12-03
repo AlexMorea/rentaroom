@@ -41,7 +41,7 @@ class FraudReport(models.Model):
         (CATEGORY_DEPOSIT_SCAM, "Deposit scam"),
         (CATEGORY_IMPERSONATION, "Someone impersonating Rooms4You"),
         (CATEGORY_SUSPICIOUS_PAYMENT, "Suspicious payment request"),
-        (CATEGORY_TENANT_UNREACHABLE, "Tenant unreachable / went AWOL"),
+        (CATEGORY_TENANT_UNREACHABLE, "Tenant can't be reached"),
         (CATEGORY_OTHER, "Other"),
     ]
 

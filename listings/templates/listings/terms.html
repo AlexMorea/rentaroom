@@ -1,10 +1,10 @@
 {% extends "listings/base.html" %}
-{% block title %}Terms of Service | Rooms4You{% endblock %}
+{% block title %}Terms of service | Rooms4You{% endblock %}
 {% block meta_description %}Rooms4You terms of service: who we are, how the platform works, paid services for landlords, payments, cancellation, and the responsibilities of tenants and landlords.{% endblock %}
 {% block content %}
 {# Lawyer review pending - see docs/pricing_terms_draft.md. Bump LEGAL_LAST_UPDATED when this changes materially. #}
 <div class="legal-page">
-  <h1 class="page-title">Terms of Service</h1>
+  <h1 class="page-title">Terms of service</h1>
   <p class="legal-updated">Last updated {{ COMPANY.legal_last_updated|date:"j F Y" }}</p>
 
   <div class="form-card legal-section">
@@ -19,7 +19,7 @@
 
     <h2>2. What Rooms4You is</h2>
     <p>
-      Rooms4You is an online marketplace that connects people looking for a room with landlords and hosts.
+      Rooms4You is an online marketplace that connects people looking for a room with landlords, agents and hosts.
       We are not a party to any rental agreement. We do not own, manage, inspect or guarantee listed properties,
       and we do not collect rent or deposits on anyone's behalf.
     </p>
@@ -43,14 +43,14 @@
     <p>
       Always view a room (in person or verified) and confirm the landlord before paying anything.
       Never send a deposit for a room you haven't seen. Rooms4You will never ask you to pay a deposit to us.
-      See our <a href="{% url 'trust:stay_safe' %}">Safety Centre</a>.
+      See our <a href="{% url 'trust:stay_safe' %}">Stay safe guide</a>.
     </p>
 
     <h2>6. Paid services for landlords</h2>
     <ul>
-      <li>Rooms4You offers optional paid services: <strong>Pro</strong> (a monthly or yearly subscription priced by number of rooms) and <strong>Boosts</strong> (once-off paid visibility, labelled "Featured"). Current prices, what's included, and our cancellation and refund policy are on the <a href="{% url 'pricing_refunds' %}">Pricing &amp; Refunds</a> page, which forms part of these Terms.</li>
+      <li>Rooms4You offers optional paid services: <strong>Pro</strong> (a monthly or yearly subscription priced by number of rooms) and <strong>Boosts</strong> (once-off paid visibility, labelled "Featured"). Current prices, what's included, and our cancellation and refund policy are on the <a href="{% url 'pricing_refunds' %}">Pricing and refunds</a> page, which forms part of these Terms.</li>
       <li>Payments are processed by PayFast. We never see or store card details.</li>
-      <li>Pro renews automatically until you cancel. You can cancel at any time from the Plans page; you keep Pro until the end of the paid period.</li>
+      <li>Pro renews automatically until you cancel. You can cancel at any time from the Plans and billing page; you keep Pro until the end of the paid period.</li>
       <li>Paid services improve visibility and add tools. They don't guarantee enquiries or tenants, and they never affect verification. Only verified landlords can buy them.</li>
       <li>We'll give at least 30 days' notice by email before changing the price of an active subscription.</li>
     </ul>
@@ -59,7 +59,7 @@
     <p>
       Landlords who registered on or before 31 January 2027 get Pro free until 30 April 2027, then a discount
       on Pro for their first 12 months while their subscription stays active, as described on the
-      <a href="{% url 'pricing_refunds' %}#pro">Pricing &amp; Refunds</a> page.
+      <a href="{% url 'pricing_refunds' %}#pro">Pricing and refunds</a> page.
     </p>
 
     <h2>8. Prohibited use</h2>
@@ -113,7 +113,7 @@
     <h2>15. Contact and company details</h2>
     {% include "listings/partials/_company_details.html" %}
 
-    <p class="legal-tagline">Connecting spaces to faces.</p>
+    
   </div>
 </div>
 {% endblock %}

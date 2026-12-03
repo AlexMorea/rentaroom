@@ -5,12 +5,12 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/listings/pricing_refunds.css' %}" />
 {% endblock %}
-{% block title %}Pricing &amp; Refunds | Rooms4You{% endblock %}
+{% block title %}Pricing and refunds | Rooms4You{% endblock %}
 {% block meta_description %}Rooms4You pricing for landlords: free listings, optional Pro membership and Boosts, how payment works, cancellation and our refund policy.{% endblock %}
 {% block content %}
 {# Lawyer review pending - see docs/pricing_terms_draft.md. Bump LEGAL_LAST_UPDATED when this changes materially. #}
 <div class="legal-page">
-  <h1 class="page-title">Pricing &amp; Refunds</h1>
+  <h1 class="page-title">Pricing and refunds</h1>
   <p class="legal-updated">Last updated {{ COMPANY.legal_last_updated|date:"j F Y" }}</p>
 
   <nav class="legal-toc" aria-label="On this page">
@@ -19,7 +19,7 @@
     <a href="#free">Free for everyone</a>
     <a href="#pro">Pro membership</a>
     <a href="#boosts">Boosts</a>
-    <a href="#payment">Payment &amp; security</a>
+    <a href="#payment">Payment and security</a>
     <a href="#delivery">When you get access</a>
     <a href="#cancel">Cancelling</a>
     <a href="#refunds">Refunds</a>
@@ -29,8 +29,7 @@
   <section id="money" class="form-card legal-section pr-money">
     <h2>How Rooms4You makes money</h2>
     <p class="pr-money-lead">
-      <strong>Right now, Rooms4You charges nothing.</strong> Tenants never pay, listing is free forever,
-      and there's no commission and no move-in fee.
+      <strong>Tenants never pay, and listing is free.</strong> There's no commission and no move-in fee.
     </p>
     <p>We earn only from two optional extras that landlords and agents can choose to buy:</p>
     <ol class="pr-money-list">
@@ -46,7 +45,7 @@
     </ol>
     <p>
       That's all. We never collect rent or deposits, we don't take a cut when a tenant moves in, and guest house
-      hosts list and take bookings free. Bakkie4You and Guardian4You are on hold, so there's nothing to pay for them.
+      hosts list and take bookings free.
     </p>
   </section>
 
@@ -64,7 +63,7 @@
     <h2>2. Pro membership (optional, for landlords)</h2>
     <p>
       Pro is a subscription. The price depends on how many rooms you have listed
-      (a listing with several identical rooms counts each room). The Plans page shows
+      (a listing with several identical rooms counts each room). The Plans and billing page shows
       your exact price before you pay.
     </p>
     <div class="legal-table-wrap">
@@ -114,7 +113,7 @@
   </section>
 
   <section id="payment" class="form-card legal-section">
-    <h2>4. Payment &amp; security</h2>
+    <h2>4. Payment and security</h2>
     <ul>
       <li>All prices are in South African Rand (ZAR) and are the full amount you pay{% if COMPANY.vat_number %}, including VAT{% endif %}. There are no setup or hidden fees.</li>
       <li>Payments are processed securely by <strong>PayFast</strong>, a licensed South African payment provider. You can pay by credit or debit card, Instant EFT, and other methods PayFast offers at checkout.</li>
@@ -136,7 +135,7 @@
   <section id="cancel" class="form-card legal-section">
     <h2>6. Cancelling</h2>
     <ul>
-      <li>You can cancel Pro at any time from the <a href="{% url 'membership' %}">Plans page</a> (or the link in any PayFast subscription email). There's no contract and no cancellation fee.</li>
+      <li>You can cancel Pro at any time from the <a href="{% url 'membership' %}">Plans and billing page</a> (or the link in any PayFast subscription email). There's no contract and no cancellation fee.</li>
       <li>Cancelling stops future payments. You keep Pro until the end of the period you've already paid for, then your account moves to the free plan.</li>
       <li>Your listings are never removed because a subscription ends.</li>
       <li>Boosts are once-off and end automatically; there's nothing to cancel.</li>
@@ -155,7 +154,7 @@
   </section>
 
   <section id="contact" class="form-card legal-section">
-    <h2>8. Billing questions &amp; complaints</h2>
+    <h2>8. Billing questions and complaints</h2>
     <p>
       Email <a href="mailto:{{ COMPANY.billing_email }}">{{ COMPANY.billing_email }}</a> with your name, the email on your
       Rooms4You account and the payment reference. We aim to reply within 2 working days and to resolve billing
@@ -163,7 +162,7 @@
       Commission or the Consumer Goods and Services Ombud.
     </p>
     {% include "listings/partials/_company_details.html" %}
-    <p class="legal-links">See also our <a href="{% url 'terms' %}">Terms of Service</a> and <a href="{% url 'privacy' %}">Privacy Policy</a>.</p>
+    <p class="legal-links">See also our <a href="{% url 'terms' %}">Terms of service</a> and <a href="{% url 'privacy' %}">Privacy policy</a>.</p>
   </section>
 </div>
 {% endblock %}
