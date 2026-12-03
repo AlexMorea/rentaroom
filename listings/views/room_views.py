@@ -40,7 +40,7 @@ from trust.models import FraudReport
 from trust.scam_detection import auto_flag_if_scammy
 
 from ..analytics import record_room_view
-from ..forms import RoomForm
+from ..forms import DUPLICATE_LISTING_MESSAGE, RoomForm
 from ..models import Contact, Favorite, Room, RoomImage
 from ..search import apply_search, best_correction, parse_query, suggestions
 from ..seasonal import hero_season
@@ -785,10 +785,7 @@ def create_room(request):
             return render(request, "listings/create_room.html", {"form": form})
 
         except IntegrityError:
-            form.add_error(
-                None,
-                "This listing already exists (same title, location, type and price)."
-            )
+            form.add_error(None, DUPLICATE_LISTING_MESSAGE)
             return render(request, "listings/create_room.html", {"form": form})
 
         # IMAGES
@@ -837,7 +834,7 @@ def create_room(request):
 def edit_room(request, pk):
 
     if not require_active_membership(request.user):
-        messages.error(request, "Your account is suspended. Please contact support@rooms4you.co.za.")
+        messages.error(request, "Your account is suspended, so you can't edit listings. Please contact support@rooms4you.co.za.")
         return redirect("dashboard")
 
     room = get_object_or_404(
@@ -881,7 +878,7 @@ def edit_room(request, pk):
 
                 messages.success(
                     request,
-                    "Listing updated successfully."
+                    "Listing updated."
                 )
 
                 return redirect("dashboard")
@@ -890,10 +887,7 @@ def edit_room(request, pk):
                 form.add_error(None, e)
 
             except IntegrityError:
-                form.add_error(
-                    None,
-                    "A similar listing already exists."
-                )
+                form.add_error(None, DUPLICATE_LISTING_MESSAGE)
 
     return render(
         request,
@@ -918,16 +912,15 @@ def delete_room(request, pk):
     except ProtectedError:
         messages.error(
             request,
-            "This listing can't be deleted because it has placement or "
-            "invoice history attached (a tenant was matched through it). "
-            "Mark it as occupied/unavailable instead to keep it out of "
-            "search results."
+            "This listing can't be deleted because a tenant was matched "
+            "through it. To hide it, edit the listing and untick "
+            '"Show this room publicly".'
         )
         return redirect("dashboard")
 
     messages.success(
         request,
-        "Listing deleted successfully."
+        "Listing deleted."
     )
 
     return redirect("dashboard")
@@ -987,7 +980,7 @@ def confirm_room_availability(request, room_id):
     """
     room = get_object_or_404(Room, id=room_id, owner=request.user)
     room.confirm_availability()
-    messages.success(request, f'Thanks — "{room.title}" is confirmed up to date.')
+    messages.success(request, f'Thanks, "{room.title}" is confirmed as up to date.')
     return redirect("landlord_rooms")
 
 
@@ -1060,11 +1053,11 @@ def toggle_favorite(request, room_id):
 
     if created:
         if not is_ajax:
-            messages.success(request, "❤️ Room added to saved listings.")
+            messages.success(request, "Room saved.")
     else:
         favorite.delete()
         if not is_ajax:
-            messages.info(request, "🗑️ Room removed from saved listings.")
+            messages.info(request, "Room removed from your saved rooms.")
 
     # The room-card grid (room_list.html) saves/unsaves in place via this
     # branch instead of navigating away - room_detail's existing form

@@ -63,7 +63,7 @@ class FormPagesShowMarksTests(TestCase):
         resp = self.client.get(reverse("create_room"))
 
         self.assertContains(resp, "Title " + REQUIRED, html=False)
-        self.assertContains(resp, "Deposit (ZAR) " + OPTIONAL, html=False)
+        self.assertContains(resp, "Deposit (R) " + OPTIONAL, html=False)
 
     def test_contact_form_is_marked(self):
         resp = self.client.get(reverse("contact"))

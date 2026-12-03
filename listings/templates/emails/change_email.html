@@ -3,7 +3,7 @@
 {% block preheader %}Confirm {{ new_email }} for your Rooms4You account with code {{ otp }}.{% endblock %}
 {% block content %}
 <h1>Confirm your new email address</h1>
-<p>Hello {{ user.first_name|default:"there" }},</p>
+<p>Hi {{ user.first_name|default:"there" }},</p>
 <p>
   You asked to use <strong>{{ new_email }}</strong> for your Rooms4You account. Enter this code on
   Rooms4You to confirm the change:

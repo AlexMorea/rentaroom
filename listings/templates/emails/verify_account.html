@@ -3,13 +3,13 @@
 {% block preheader %}Your Rooms4You code is {{ otp }}. It expires in 15 minutes.{% endblock %}
 {% block content %}
 <h1>Verify your account</h1>
-<p>Hello {{ user.first_name|default:"there" }},</p>
+<p>Hi {{ user.first_name|default:"there" }},</p>
 <p>Enter this code on Rooms4You to finish setting up your account:</p>
 <div class="otp-box">{{ otp }}</div>
 <p>It expires in 15 minutes.</p>
 <div class="info-card">
   <p style="margin:0;">
-    Never share this code. Rooms4You staff will never ask for it, by phone, email or WhatsApp.
+    Never share this code. No one from Rooms4You will ask for it by phone, email or WhatsApp.
     If you didn't create a Rooms4You account, you can safely ignore this email.
   </p>
 </div>

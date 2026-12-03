@@ -46,7 +46,7 @@ def _apply_pro(payment: Payment):
     notify_user(
         payment.user,
         title="You're on Rooms4You Pro",
-        body=f"We've received your payment of R{payment.amount}. Thank you!",
+        body=f"We've received your payment of R{payment.amount}. Thank you.",
         url=reverse("membership"),
     )
 
@@ -60,7 +60,7 @@ def _apply_boost(payment: Payment):
     create_boost(room=room, source=Boost.SOURCE_PAID, days=option.days, payment=payment)
     notify_user(
         payment.user,
-        title="Your boost is live",
+        title="Your Boost is live",
         body=f'"{room.title}" is now Featured for {option.label}.',
         url=reverse("landlord_rooms"),
     )

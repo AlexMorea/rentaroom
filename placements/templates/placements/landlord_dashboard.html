@@ -4,14 +4,14 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/placements/landlord_dashboard.css' %}" />
 {% endblock %}
-{% block title %}Placements Dashboard | Rooms4You{% endblock %}
+{% block title %}Tenant enquiries | Rooms4You{% endblock %}
 {% block content %}
 
-<h1 class="page-title">Your Placements</h1>
+<h1 class="page-title">Tenant enquiries</h1>
 
 <p class="scam-warning pl-intro">
-  Every enquiry on your listings automatically becomes a Placement here.
-  Track it from first contact to a confirmed move-in.
+  Every tenant who contacts you about a room shows up here.
+  Track each one from first contact to a confirmed move-in.
 </p>
 
 <details class="form-section-details pl-fee-details">
@@ -20,7 +20,7 @@
   <div class="pl-fee-body">
     <p class="pl-fee-copy">
       Rooms4You doesn't charge commission or a move-in fee when a tenant moves in.
-      Listing is free forever. We make our money from optional tools that help you fill
+      Listing is free. We make our money from optional tools that help you fill
       rooms faster: <a href="{% url 'membership' %}">Pro and Boosts</a>.
     </p>
     <p class="pl-fee-copy">
@@ -34,7 +34,7 @@
 {% if not active_placements %}
   <div class="form-card pl-empty">
     <div class="pl-empty-icon">🤝</div>
-    <p class="text-muted">No active placements yet. Once a tenant contacts you about a room, it'll show up here.</p>
+    <p class="text-muted">No enquiries yet. When a tenant contacts you about a room, they'll show up here.</p>
   </div>
 {% endif %}
 
@@ -55,10 +55,10 @@
 
     <div class="pl-inline-dates">
       {% if placement.viewing_date %}
-        <p class="pl-inline-date">📅 Viewing: {{ placement.viewing_date|date:"d M Y, H:i" }}</p>
+        <p class="pl-inline-date">Viewing: {{ placement.viewing_date|date:"d M Y, H:i" }}</p>
       {% endif %}
       {% if placement.move_in_date %}
-        <p class="pl-inline-date">🏠 Move-in: {{ placement.move_in_date|date:"d M Y" }}</p>
+        <p class="pl-inline-date">Move-in: {{ placement.move_in_date|date:"d M Y" }}</p>
       {% endif %}
     </div>
 
@@ -78,24 +78,24 @@
 
     {% if placement.status == "verification_required" %}
       <div class="pl-alert pl-alert-danger">
-        ⚠ Move-in confirmations don't match. Our team is reviewing this - we'll be in touch.
+        ⚠ Your answer and the tenant's don't match. Our team is checking and will be in touch.
       </div>
     {% elif placement.awaiting_move_in_confirmation and placement.landlord_confirmed_move_in is None %}
       <a href="{% url 'placements:confirm_move_in' placement.id %}" class="btn-primary pl-action-btn">
-        Confirm Move-In
+        Confirm move-in
       </a>
     {% endif %}
 
     <a href="{% url 'placements:update_placement' placement.id %}" class="btn-secondary pl-action-btn">
-      Update Placement
+      Update enquiry
     </a>
 
     {% if placement.status == "moved_in" %}
       {% if placement.tenant_flagged_unreachable_at %}
-        <p class="text-muted pl-meta">⚠ Reported unreachable - Trust &amp; Safety is on it.</p>
+        <p class="text-muted pl-meta">⚠ Reported as unreachable. Our Trust &amp; Safety team is following up.</p>
       {% else %}
         <form method="post" action="{% url 'placements:report_tenant_unreachable' placement.id %}"
-              onsubmit="return confirm('Report this tenant as unreachable/gone AWOL? Our Trust & Safety team will follow up.');">
+              onsubmit="return confirm('Report this tenant as unreachable? Our Trust & Safety team will follow up.');">
           {% csrf_token %}
           <button type="submit" class="btn-secondary pl-action-btn pl-action-danger">
             Tenant unreachable?
@@ -108,7 +108,7 @@
 </div>
 
 {% if all_placements|length > active_placements|length %}
-  <h2 class="page-title pl-section-title">Placement History</h2>
+  <h2 class="page-title pl-section-title">Past enquiries</h2>
   <div class="dashboard-grid">
     {% for placement in all_placements %}
       {% if placement.status == "paid" or placement.status == "cancelled" %}

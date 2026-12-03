@@ -3,7 +3,7 @@
 {% block preheader %}Tenants searching in {{ room.location }} can now find "{{ room.title }}" and contact you.{% endblock %}
 {% block content %}
 <h1>Your room is live</h1>
-<p>Hello {{ room.owner.first_name|default:"there" }},</p>
+<p>Hi {{ room.owner.first_name|default:"there" }},</p>
 <p>
   <strong>{{ room.title }}</strong> is now on Rooms4You. Tenants searching in {{ room.location }} can find it
   and contact you straight away.

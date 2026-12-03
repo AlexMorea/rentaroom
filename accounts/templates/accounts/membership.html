@@ -5,20 +5,20 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/accounts/membership.css' %}" />
 {% endblock %}
-{% block title %}Plans &amp; Pricing | Rooms4You{% endblock %}
+{% block title %}Plans and billing | Rooms4You{% endblock %}
 {% block content %}
 
 <div class="mp-wrap">
   <h1 class="page-title">Your plan</h1>
   <p class="mp-lead">
-    Listing on Rooms4You is <strong>free forever</strong>, with unlimited rooms, no commission and no move-in fee.
+    Listing on Rooms4You is <strong>free</strong>, with unlimited rooms, no commission and no move-in fee.
     Pro is for landlords who want to fill rooms faster.
   </p>
 
   <!-- CURRENT PLAN -->
   <div class="form-card mp-current">
     {% if membership.has_pro %}
-      <h2 class="mp-current-title">⭐ You're on Pro</h2>
+      <h2 class="mp-current-title">You're on Pro</h2>
       {% if membership.on_pro_trial %}
         <p>Free until <strong>{{ membership.trial_end|date:"j F Y" }}</strong>. Nothing to pay before then.</p>
       {% elif membership.paid_until %}
@@ -42,7 +42,7 @@
 
   {% if membership.is_founding %}
   <div class="form-card mp-founding">
-    🏅 <strong>Founding Landlord discount:</strong>
+    <strong>Founding Landlord discount:</strong>
     {% if discount %}
       {{ discount }}% off Pro until {{ membership.founding_discount_ends_at|date:"j F Y" }}, while you stay subscribed.
       {% if membership.on_pro_trial %}After {{ membership.trial_end|date:"j F Y" }} your Pro price is
@@ -57,12 +57,12 @@
   <div class="mp-plans">
     <div class="form-card mp-plan">
       <h3>Free</h3>
-      <p class="mp-price">R0 <span>forever</span></p>
+      <p class="mp-price">R0</p>
       <ul class="mp-list">
         <li>✔ Unlimited listings</li>
-        <li>✔ Verified Landlord badge (after our checks)</li>
+        <li>✔ Verified badge (after our checks)</li>
         <li>✔ Tenant enquiries, in-app chat &amp; WhatsApp</li>
-        <li>✔ Placement tracking to move-in</li>
+        <li>✔ Enquiry tracking to move-in</li>
         <li>✔ Listing analytics</li>
         <li>✔ No commission, no move-in fee</li>
       </ul>
@@ -86,7 +86,7 @@
       {% if membership.on_pro_trial %}
         <p class="mp-note">Pro is free for you until {{ membership.trial_end|date:"j F Y" }}.</p>
       {% elif membership.has_pro and membership.auto_renew %}
-        <p class="mp-note">You're subscribed. Thank you!</p>
+        <p class="mp-note">You're subscribed. Thank you.</p>
       {% elif payments_enabled and not is_verified %}
         <p class="mp-note">
           Pro and Boosts are only for verified landlords, so scammers can't pay to be seen.
@@ -100,8 +100,8 @@
         </form>
         <p class="mp-small text-muted">Secure checkout by PayFast: card, Instant EFT or SnapScan.</p>
         <p class="pay-consent">
-          By paying you agree to our <a href="{% url 'terms' %}">Terms</a> and
-          <a href="{% url 'pricing_refunds' %}">Pricing &amp; Refunds</a> policy. Pro renews automatically
+          By paying you agree to our <a href="{% url 'terms' %}">Terms</a> and our
+          <a href="{% url 'pricing_refunds' %}">Pricing and refunds</a> policy. Pro renews automatically
           every month (or year) until you cancel; cancel any time on this page.
         </p>
       {% else %}
@@ -130,7 +130,7 @@
 
   <!-- BOOSTS -->
   <div class="form-card mp-bands">
-    <h3>⭐ Boosts: pay as you go</h3>
+    <h3>Boosts: pay as you go</h3>
     <p>
       Put one room at the top of its area's results, labelled <strong>Featured</strong>.
       {% for option in boost_options %}<strong>R{{ option.price }}</strong> for {{ option.label }}{% if not forloop.last %} · {% endif %}{% endfor %}.
@@ -147,7 +147,7 @@
   <div class="form-card mp-promise">
     <h3>Our promise to landlords</h3>
     <ul class="mp-list">
-      <li>Listing is free forever. We never charge you to be on Rooms4You.</li>
+      <li>Listing is free. We never charge you just to be on Rooms4You.</li>
       <li>No commission and no move-in fee.</li>
       <li>Trust is never for sale: the Verified badge comes only from our checks.</li>
       <li>Tenants never pay to search or contact you.</li>

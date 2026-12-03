@@ -3,9 +3,9 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/stays/guesthouse_detail.css' %}" />
 {% endblock %}
-{% block title %}{{ guesthouse.name }} - R{{ guesthouse.price_per_night|floatformat:0|intcomma }}/night in {{ guesthouse.location }} | Rooms4You{% endblock %}
+{% block title %}{{ guesthouse.name }} – R{{ guesthouse.price_per_night|floatformat:0|intcomma }}/night in {{ guesthouse.location }} | Rooms4You{% endblock %}
 {% block meta_description %}{{ guesthouse.name }} in {{ guesthouse.location }}. R{{ guesthouse.price_per_night|floatformat:0|intcomma }}/night, sleeps {{ guesthouse.max_guests }}.{% endblock %}
-{% block og_title %}{{ guesthouse.name }} - R{{ guesthouse.price_per_night|floatformat:0|intcomma }}/night{% endblock %}
+{% block og_title %}{{ guesthouse.name }} – R{{ guesthouse.price_per_night|floatformat:0|intcomma }}/night{% endblock %}
 {% block og_image %}{% with img=guesthouse.images.first %}{% if img %}{{ img.image.url }}{% else %}https://rooms4you.co.za{% static 'images/logo-social.png' %}{% endif %}{% endwith %}{% endblock %}
 
 {% block content %}
@@ -18,7 +18,7 @@
         <img src="{{ image.image|cl_url:'detail' }}" srcset="{{ image.image|cl_srcset:'detail' }}" sizes="(max-width: 900px) 100vw, 900px" alt="{{ guesthouse.name }}" class="gh-gallery-img {% if forloop.first %}gh-gallery-main{% endif %}" loading="lazy">
       {% endfor %}
     {% else %}
-      <div class="gh-gallery-placeholder">🏡</div>
+      <div class="gh-gallery-placeholder"><i class="fa-solid fa-house" aria-hidden="true"></i></div>
     {% endif %}
   </div>
 
@@ -37,11 +37,11 @@
           <strong>{{ guesthouse.max_guests }} guests</strong>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Min. stay</span>
+          <span class="meta-label">Minimum stay</span>
           <strong>{{ guesthouse.min_nights }} night{{ guesthouse.min_nights|pluralize }}</strong>
         </div>
         <div class="meta-card">
-          <span class="meta-label">Check-in / out</span>
+          <span class="meta-label">Check-in / check-out</span>
           <strong>{{ guesthouse.check_in_time|time:"H:i" }} / {{ guesthouse.check_out_time|time:"H:i" }}</strong>
         </div>
       </div>
@@ -52,12 +52,12 @@
       {% if guesthouse.has_wifi or guesthouse.has_parking or guesthouse.has_breakfast or guesthouse.has_pool or guesthouse.has_aircon or guesthouse.has_tv %}
       <h2 class="gh-section-title">Amenities</h2>
       <ul class="gh-amenities">
-        {% if guesthouse.has_wifi %}<li>📶 WiFi</li>{% endif %}
-        {% if guesthouse.has_parking %}<li>🚗 Parking</li>{% endif %}
-        {% if guesthouse.has_breakfast %}<li>🍳 Breakfast included</li>{% endif %}
-        {% if guesthouse.has_pool %}<li>🏊 Pool</li>{% endif %}
-        {% if guesthouse.has_aircon %}<li>❄️ Air conditioning</li>{% endif %}
-        {% if guesthouse.has_tv %}<li>📺 TV</li>{% endif %}
+        {% if guesthouse.has_wifi %}<li><i class="fa-solid fa-wifi" aria-hidden="true"></i> Wi-Fi</li>{% endif %}
+        {% if guesthouse.has_parking %}<li><i class="fa-solid fa-square-parking" aria-hidden="true"></i> Parking</li>{% endif %}
+        {% if guesthouse.has_breakfast %}<li><i class="fa-solid fa-mug-hot" aria-hidden="true"></i> Breakfast included</li>{% endif %}
+        {% if guesthouse.has_pool %}<li><i class="fa-solid fa-person-swimming" aria-hidden="true"></i> Pool</li>{% endif %}
+        {% if guesthouse.has_aircon %}<li><i class="fa-solid fa-snowflake" aria-hidden="true"></i> Air conditioning</li>{% endif %}
+        {% if guesthouse.has_tv %}<li><i class="fa-solid fa-tv" aria-hidden="true"></i> TV</li>{% endif %}
       </ul>
       {% endif %}
 
@@ -70,7 +70,7 @@
       <h2 class="gh-section-title">Already booked</h2>
       <ul class="gh-unavailable-list">
         {% for start, end in unavailable_ranges %}
-          <li>{{ start|date:"M j" }} - {{ end|date:"M j, Y" }}</li>
+          <li>{{ start|date:"j M" }} – {{ end|date:"j M Y" }}</li>
         {% endfor %}
       </ul>
       {% endif %}
@@ -104,13 +104,14 @@
             {{ form.message }}
           </div>
 
-          <button type="submit" class="btn-primary gh-booking-submit">Request to Book</button>
-          <p class="gh-booking-note">You won't be charged - the host will confirm, then you'll arrange payment directly.</p>
+          <button type="submit" class="btn-primary gh-booking-submit">Send request</button>
+          <p class="gh-booking-note">You don't pay anything now. If the host accepts, you'll both see each other's contact details and you pay the host directly.</p>
         </form>
       {% else %}
         <div class="gh-host-notice">
-          <p>Log in to request a booking.</p>
+          <p>Log in or create a free account to request dates.</p>
           <a href="{% url 'login' %}?next={{ request.path }}" class="btn-primary">Log in</a>
+          <a href="{% url 'register' %}?next={{ request.path }}" class="btn-secondary">Create a free account</a>
         </div>
       {% endif %}
     </div>

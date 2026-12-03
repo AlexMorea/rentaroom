@@ -66,3 +66,19 @@ def support_whatsapp_link() -> str:
 @register.simple_tag(takes_context=True)
 def support_whatsapp_url(context):
     return support_whatsapp_link()
+
+
+def format_sa_number(number: str) -> str:
+    """27717243852 -> "071 724 3852". Anything that isn't a South African
+    mobile in that form comes back as +<digits>, unformatted."""
+    digits = "".join(ch for ch in (number or "") if ch.isdigit())
+    if digits.startswith("27") and len(digits) == 11:
+        local = "0" + digits[2:]
+        return f"{local[:3]} {local[3:6]} {local[6:]}"
+    return f"+{digits}" if digits else ""
+
+
+@register.simple_tag
+def support_whatsapp_display():
+    """The support number as people read it, from the same setting as the link."""
+    return format_sa_number(settings.SUPPORT_WHATSAPP_NUMBER)

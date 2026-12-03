@@ -210,9 +210,9 @@ def payment_return(request, payment_id):
     landlord what's happening."""
     payment = get_object_or_404(Payment, pk=payment_id, user=request.user)
     if payment.status == Payment.STATUS_COMPLETE:
-        messages.success(request, "Payment received. Thank you!")
+        messages.success(request, "Payment received. Thank you.")
     else:
-        messages.info(request, "Thanks! We're confirming your payment with PayFast, which usually takes less than a minute.")
+        messages.info(request, "Thanks. We're confirming your payment with PayFast, which usually takes less than a minute.")
     return redirect("membership" if payment.kind == Payment.KIND_PRO else "landlord_rooms")
 
 

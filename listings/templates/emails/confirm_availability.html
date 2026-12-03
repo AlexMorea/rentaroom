@@ -6,7 +6,7 @@
 
 <h1>Is "{{ room.title }}" still available?</h1>
 
-<p>Hello {{ room.owner.first_name|default:"there" }},</p>
+<p>Hi {{ room.owner.first_name|default:"there" }},</p>
 
 <p>
 It's been {{ days }} days since you last confirmed this listing, and tenants are still seeing it as available.
@@ -23,7 +23,7 @@ Please let us know whether that's still true. Listings that are kept up to date 
   <a href="{{ confirm_url }}" class="btn">Yes, it's still available</a>
 </p>
 <p style="text-align:center;">
-  <a href="{{ vacate_url }}" class="btn btn-secondary">It's been rented, mark it occupied</a>
+  <a href="{{ vacate_url }}" class="btn btn-secondary">No, it's been rented</a>
 </p>
 
 <p class="muted" style="margin-top:24px;">

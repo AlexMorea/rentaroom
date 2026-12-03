@@ -12,7 +12,7 @@ def landlord_only(request):
     try:
         profile = request.user.profile
     except Profile.DoesNotExist:
-        messages.error(request, "Profile missing.")
+        messages.error(request, "We couldn't find your profile. Please contact support.")
         return redirect("room_list")
 
     if profile.role == "landlord":
@@ -21,18 +21,18 @@ def landlord_only(request):
     if profile.role == "tenant":
         messages.error(
             request,
-            "Only landlords can access memberships."
+            "Plans are for landlords and agents."
         )
         return redirect("room_list")
 
     if profile.role == "driver":
         messages.error(
             request,
-            "Drivers do not have memberships."
+            "Plans are for landlords and agents."
         )
         return redirect("driver_dashboard")
 
-    messages.error(request, "Access denied.")
+    messages.error(request, "You don't have access to that page.")
     return redirect("room_list")
 
 

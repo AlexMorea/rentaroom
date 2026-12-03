@@ -2,21 +2,20 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/listings/create_room.css' %}" />
 {% endblock %}
- {% block title %}Add New Room | Rooms4You{% endblock %} {% block content %}
+ {% block title %}List a room | Rooms4You{% endblock %} {% block content %}
 
-<h1 class="page-title">Add a room</h1>
+<h1 class="page-title">List a room</h1>
 <p class="cr-lead">It takes about two minutes. Listing is free, and tenants never see your street address.</p>
 
 <div class="form-shell">
   <details class="cr-tips">
-    <summary>💡 Tips for a listing that gets enquiries</summary>
+    <summary>Tips for a listing that gets enquiries</summary>
   <!-- Guidance tabs -->
   <div class="guide-box" aria-label="Landlord form guide">
     <div class="guide-head">
-      <h3 class="guide-title">How to fill this form (Landlords)</h3>
+      <h3 class="guide-title">How to fill in this form</h3>
       <p class="guide-sub">
-        Quick tips so tenants understand your listing and you don’t get rejected
-        during checks.
+        Short tips so tenants understand your listing and it passes our checks.
       </p>
     </div>
 
@@ -30,7 +29,7 @@
         id="guide-tab-1"
         data-guide-tab="1"
       >
-        📍 Location (Public)
+        Area
       </button>
 
       <button
@@ -42,7 +41,7 @@
         id="guide-tab-2"
         data-guide-tab="2"
       >
-        🏠 Full Address (Required)
+        Street address
       </button>
 
       <button
@@ -54,7 +53,7 @@
         id="guide-tab-3"
         data-guide-tab="3"
       >
-        📦 Availability (1 unit)
+        One room
       </button>
 
       <button
@@ -66,7 +65,7 @@
         id="guide-tab-4"
         data-guide-tab="4"
       >
-        🏘️ Availability (multiple units)
+        Several rooms
       </button>
     </div>
 
@@ -79,17 +78,17 @@
         aria-labelledby="guide-tab-1"
       >
         <div class="guide-card">
-          <div class="guide-label">📍 Location (Public)</div>
+          <div class="guide-label">Area (tenants see this)</div>
           <div class="guide-text">
-            Tenants will see this on the cards and search results. Use
-            suburb/town only (no street number).<br />
+            Shown on Browse and on your listing. Use the suburb and town only,
+            without a street number.<br />
             <strong>Example:</strong> “Mamelodi East, Pretoria”
           </div>
           <div class="guide-mini">
-            <span class="guide-pill">✅ Good:</span> “Soshanguve, Pretoria”
+            <span class="guide-pill">Good:</span> “Soshanguve, Pretoria”
           </div>
           <div class="guide-mini">
-            <span class="guide-pill bad">🚫 Avoid:</span> “123 Tsutsuma St,
+            <span class="guide-pill bad">Avoid:</span> “123 Tsutsuma St,
             Mamelodi”
           </div>
         </div>
@@ -103,16 +102,15 @@
         aria-labelledby="guide-tab-2"
       >
         <div class="guide-card">
-          <div class="guide-label">🏠 Full Address (Required)</div>
+          <div class="guide-label">Street address (private)</div>
           <div class="guide-text">
-            Used for safety & authenticity checks. Keep it accurate so tenants
-            don’t get misled.<br />
+            We use it to check that the listing is real, so please make it
+            accurate.<br />
             <strong>Example:</strong> “123 Tsutsuma St, Mamelodi East, Pretoria”
           </div>
           <div class="guide-mini">
-            <span class="guide-pill">Privacy:</span> We show only the
-            <strong>public location</strong> to tenants. Your street number
-            stays private.
+            <span class="guide-pill">Privacy:</span> Tenants see only the
+            <strong>area</strong>, never your street address.
           </div>
         </div>
       </div>
@@ -125,17 +123,17 @@
         aria-labelledby="guide-tab-3"
       >
         <div class="guide-card">
-          <div class="guide-label">📦 Availability for 1 unit</div>
+          <div class="guide-label">Availability: one room</div>
           <div class="guide-text">
-            If it’s a single room: set <strong>Total units = 1</strong>.<br />
-            If it's available now, set <strong>Available units = 1</strong>.<br />
-            If it's occupied, choose
-            <strong>Occupied (available from)</strong> (units auto →
-            <strong>0</strong> + date becomes required)
+            Set <strong>Total units</strong> to 1.<br />
+            If it's free now, set <strong>Units available now</strong> to 1.<br />
+            If it's occupied, choose <strong>Occupied (available from)</strong>
+            and add the date it frees up. Units available now changes to
+            <strong>0</strong> on its own.
           </div>
           <div class="guide-mini">
-            <span class="guide-pill">Rule:</span> Occupied listings must show a
-            future “Available from” date.
+            <span class="guide-pill">Note:</span> An occupied listing needs an
+            “Available from” date.
           </div>
         </div>
       </div>
@@ -148,12 +146,12 @@
         aria-labelledby="guide-tab-4"
       >
         <div class="guide-card">
-          <div class="guide-label">🏘️ Availability for multiple units</div>
+          <div class="guide-label">Availability: several identical rooms</div>
           <div class="guide-text">
-            If you have identical rooms: set total units (e.g. 12) and units
-            available now (e.g. 6).<br />
-            Choose <strong>Some available now</strong> to display
-            <strong>6/12 available</strong>.
+            Enter how many rooms there are (e.g. 12) and how many are free now
+            (e.g. 6).<br />
+            Choose <strong>Some available now</strong>, and tenants see
+            <strong>6/12 units</strong>.
           </div>
           <div class="guide-mini">
             <span class="guide-pill">Example:</span> Total = 12, Available now =
@@ -172,7 +170,7 @@
     <!-- Non-field errors -->
     {% if form.non_field_errors %}
     <div class="form-alert form-alert-error">
-      <strong>Fix these issues:</strong>
+      <strong>Please fix these first:</strong>
       <div>{{ form.non_field_errors }}</div>
     </div>
     {% endif %}
@@ -188,7 +186,7 @@
 
     <fieldset class="cr-step form-grid" data-step="1" data-title="The room">
       <legend class="cr-step-legend">Step 1 of 4 · The room</legend>
-      <div class="form-section-title">🏡 Basic Info</div>
+      <div class="form-section-title">The room</div>
 
       <div class="form-field">
         <label for="id_title">Title {% mark form.title %}</label>
@@ -198,14 +196,14 @@
       </div>
 
       <div class="form-field">
-        <label for="id_price">Price (ZAR) {% mark form.price %}</label>
+        <label for="id_price">Monthly rent (R) {% mark form.price %}</label>
         {{ form.price }} {% if form.price.errors %}
         <div class="field-error">{{ form.price.errors }}</div>
         {% endif %}
       </div>
 
       <div class="form-field">
-        <label for="id_deposit_amount">Deposit (ZAR) {% mark form.deposit_amount %}</label>
+        <label for="id_deposit_amount">Deposit (R) {% mark form.deposit_amount %}</label>
         {{ form.deposit_amount }}
         <small class="field-hint">Leave blank if this room has no deposit.</small>
         {% if form.deposit_amount.errors %}
@@ -214,7 +212,7 @@
       </div>
 
       <div class="form-field">
-        <label for="id_room_type">Room Type {% mark form.room_type %}</label>
+        <label for="id_room_type">Room type {% mark form.room_type %}</label>
         {{ form.room_type }} {% if form.room_type.errors %}
         <div class="field-error">{{ form.room_type.errors }}</div>
         {% endif %}
@@ -231,7 +229,7 @@
 
     <fieldset class="cr-step form-grid" data-step="2" data-title="Where it is">
       <legend class="cr-step-legend">Step 2 of 4 · Where it is</legend>
-      <div class="form-section-title">📍 Location</div>
+      <div class="form-section-title">Where it is</div>
 
       <div class="form-field">
         <label for="id_location">Location {% mark form.location %}</label>
@@ -245,7 +243,7 @@
       </div>
 
       <div class="form-field">
-        <label for="id_full_address">Full Address {% mark form.full_address %}</label>
+        <label for="id_full_address">Street address {% mark form.full_address %}</label>
         {{ form.full_address }}
         <small class="field-hint">
           Street address for verification. Tenants see only the public location.
@@ -284,7 +282,7 @@
       </div>
 
       <div class="form-field">
-        <label for="id_postal_code">Area / Postal Code {% mark form.postal_code %}</label>
+        <label for="id_postal_code">Postal code {% mark form.postal_code %}</label>
         {{ form.postal_code }}
         <small class="field-hint">Example: “0122”.</small>
         {% if form.postal_code.errors %}
@@ -296,7 +294,7 @@
 
     <fieldset class="cr-step form-grid" data-step="3" data-title="Contact and availability">
       <legend class="cr-step-legend">Step 3 of 4 · Contact and availability</legend>
-      <div class="form-section-title">📞 Contact Details</div>
+      <div class="form-section-title">Contact details</div>
 
       <div class="form-field">
         <label for="id_contact_phone">Phone number for calls {% mark form.contact_phone %}</label>
@@ -313,13 +311,13 @@
       </div>
 
       <div class="form-field">
-        <label for="id_contact_email">Email Address {% mark form.contact_email %}</label>
+        <label for="id_contact_email">Email address {% mark form.contact_email %}</label>
         {{ form.contact_email }} {% if form.contact_email.errors %}
         <div class="field-error">{{ form.contact_email.errors }}</div>
         {% endif %}
       </div>
 
-      <div class="form-section-title">📦 Availability</div>
+      <div class="form-section-title">Availability</div>
 
       <div class="form-field inline">
         <label for="id_is_available">Available</label>
@@ -337,7 +335,7 @@
 
         <div class="form-grid">
           <div class="form-field">
-            <label for="id_total_units">Total Units (Identical rooms) {% mark form.total_units %}</label>
+            <label for="id_total_units">Total units (identical rooms) {% mark form.total_units %}</label>
             {{ form.total_units }}
             <small class="field-hint"
               >If you only have one room, leave this as <strong>1</strong>.</small
@@ -348,7 +346,7 @@
           </div>
 
           <div class="form-field">
-            <label for="id_available_units">Units Available Now {% mark form.available_units %}</label>
+            <label for="id_available_units">Units available now {% mark form.available_units %}</label>
             {{ form.available_units }}
             <small class="field-hint">
               If you choose <strong>Occupied (available from)</strong>, this
@@ -360,7 +358,7 @@
           </div>
 
           <div class="form-field">
-            <label for="id_availability_status">Availability Status {% mark form.availability_status %}</label>
+            <label for="id_availability_status">Availability {% mark form.availability_status %}</label>
             {{ form.availability_status }} {% if form.availability_status.errors %}
             <div class="field-error">{{ form.availability_status.errors }}</div>
             {% endif %}
@@ -385,7 +383,7 @@
     <fieldset class="cr-step form-grid" data-step="4" data-title="Photos">
       <legend class="cr-step-legend">Step 4 of 4 · Photos</legend>
       <div class="form-field full">
-        <label>Room images (max 10)</label>
+        <label>Photos (up to 10)</label>
 
         <input
           type="file"
@@ -397,7 +395,7 @@
         />
 
         <p class="help-text">
-          Upload up to 10 photos. You can select images multiple times and remove any before saving.
+          Add up to 10 photos. You can add them in batches and remove any before you publish.
         </p>
 
         <div id="imagesError" class="field-error cr-images-error" role="alert" aria-live="polite" style="display:none;"></div>
@@ -414,7 +412,7 @@
       <a href="{% url 'dashboard' %}" class="btn-secondary" data-cr-cancel>Cancel</a>
       <button type="button" class="btn-secondary" data-cr-back hidden>← Back</button>
       <button type="button" class="btn-primary" data-cr-next hidden>Next →</button>
-      <button type="submit" class="btn-primary" data-cr-submit>Publish my room</button>
+      <button type="submit" class="btn-primary" data-cr-submit>Publish listing</button>
     </div>
   </form>
 </div>
@@ -560,7 +558,7 @@
       } catch (e) {
         const data = await readFileToDataURL(file);
         if (data) img.src = data;
-        else img.alt = "Preview unavailable";
+        else img.alt = "No preview";
       }
 
       const removeBtn = document.createElement("button");
@@ -580,7 +578,7 @@
         } catch (e) {
           // Some mobile browsers restrict programmatic setting of input.files
           // If that's the case, inform the user and allow them to reselect
-          showError("Could not update selected files programmatically on this device. To remove an image, reselect images without the ones you want removed.");
+          showError("This device won't let us remove a single photo. To remove one, choose your photos again without it.");
         }
 
         renderPreviews();
@@ -601,13 +599,13 @@
       newFiles = Array.from(input.files || []);
     } catch (e) {
       // input.files access may throw if permissions were denied on mobile
-      showError("Could not access selected images. If you denied permissions, please allow access to your Photos or choose 'Photo Library' instead of 'Camera'.");
+      showError("We can't open your photos. Allow access to Photos in your phone's settings, or choose Photo Library instead of Camera.");
       return;
     }
 
     if (!newFiles.length) {
       // No files selected — could be a permission denial or cancel
-      showError("No images were selected. If you cancelled or denied permission, please try again and allow access to photos.");
+      showError("No photos were chosen. Try again, and allow access to your photos if asked.");
       return;
     }
 
@@ -617,7 +615,7 @@
     ];
 
     if (selectedFiles.length > 10) {
-      showError("Maximum 10 images allowed. Extra images were ignored.");
+      showError("You can add up to 10 photos. We left out the extras.");
       selectedFiles = selectedFiles.slice(0, 10);
     }
 
@@ -628,7 +626,7 @@
       input.files = dt.files;
     } catch (e) {
       // Some browsers (esp older mobile) disallow setting input.files; continue but warn
-      showError("Your browser restricts programmatic file updates; images will still upload on submit but removing individual images may require reselecting.");
+      showError("Your photos will still upload, but this browser won't let us remove a single one. To remove one, choose your photos again without it.");
     }
 
     renderPreviews();

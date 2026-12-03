@@ -10,7 +10,7 @@
       <h2 class="imgmgr-title">Room photos</h2>
 
       <p class="eri-count">
-        You have <strong>{{ img_count }}/{{ max_images }}</strong> images used.
+        <strong>{{ img_count }} of {{ max_images }}</strong> photos added.
       </p>
 
       <p class="imgmgr-sub">Room: <strong>{{ room.title }}</strong></p>
@@ -46,7 +46,7 @@
       </div>
 
       <small class="imgmgr-hint"
-        >Tip: You can select multiple images at once. Max 10 per upload.</small
+        >Tip: you can choose several photos at once.</small
       >
     </div>
 
@@ -90,7 +90,7 @@
           {% if forloop.first %}hidden{% endif %}>&#9733; Make cover photo</button>
       </div>
       {% empty %}
-      <p class="imgmgr-empty">No photos yet. Upload your first images above.</p>
+      <p class="imgmgr-empty">No photos yet. Add your first ones above.</p>
       {% endfor %}
     </div>
     <p class="im-save-status" id="imSaveStatus" role="status" aria-live="polite"></p>

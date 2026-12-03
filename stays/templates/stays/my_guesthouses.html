@@ -3,18 +3,18 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/stays/my_guesthouses.css' %}" />
 {% endblock %}
-{% block title %}My Guest Houses | Rooms4You{% endblock %}
+{% block title %}My guest houses | Rooms4You{% endblock %}
 {% block content %}
 
 <div class="mgh-header">
-  <h1 class="page-title mgh-title">My Guest Houses</h1>
+  <h1 class="page-title mgh-title">My guest houses</h1>
   <div class="mgh-header-actions">
     {% if pending_count %}
       <a href="{% url 'stays:host_bookings' %}" class="btn-secondary mgh-pending-link">
-        🔔 {{ pending_count }} pending request{{ pending_count|pluralize }}
+        {{ pending_count }} request{{ pending_count|pluralize }} waiting for your reply
       </a>
     {% endif %}
-    <a href="{% url 'stays:create_guesthouse' %}" class="btn-primary">+ Add Listing</a>
+    <a href="{% url 'stays:create_guesthouse' %}" class="btn-primary">Add a guest house</a>
   </div>
 </div>
 
@@ -26,7 +26,7 @@
         {% if img %}
           <img src="{{ img.image|cl_url:'thumb' }}" loading="lazy" alt="{{ guesthouse.name }}">
         {% else %}
-          <div class="mgh-row-media-placeholder">🏡</div>
+          <div class="mgh-row-media-placeholder"><i class="fa-solid fa-house" aria-hidden="true"></i></div>
         {% endif %}
       {% endwith %}
     </div>

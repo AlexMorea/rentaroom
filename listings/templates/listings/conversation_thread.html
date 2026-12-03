@@ -4,7 +4,7 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/listings/conversation_thread.css' %}" />
 {% endblock %}
-{% block title %}Messages with {{ other_user.first_name|default:"user" }} | Rooms4You{% endblock %}
+{% block title %}Messages with {{ other_user.first_name|default:"this person" }} | Rooms4You{% endblock %}
 {% block content %}
 
 <div class="conversation-wrap"
@@ -52,7 +52,7 @@
   <div class="form-card conv-thread" id="convThread" aria-live="polite">
     {% if not is_owner %}
     <p class="conv-safety">
-      🛡 Never pay a deposit or any money before you've viewed the room and met the landlord.
+      <i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Never pay a deposit or any money before you've viewed the room and met the landlord.
       If someone pressures you to pay first, please report the conversation from the ⋯ menu.
     </p>
     {% endif %}
@@ -123,7 +123,7 @@
   {% endif %}
 
   <p class="text-muted conv-privacy-note">
-    🔒 Your email address isn't shared through messages. Only share your phone number if you're comfortable doing so.
+    <i class="fa-solid fa-lock" aria-hidden="true"></i> Your email address isn't shared through messages. Only share your phone number if you're comfortable doing so.
   </p>
 
 </div>

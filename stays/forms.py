@@ -116,7 +116,7 @@ class GuestHouseForm(forms.ModelForm):
             "house_rules": forms.Textarea(attrs={
                 "class": "input",
                 "rows": 3,
-                "placeholder": "e.g. No smoking indoors, quiet after 10pm"
+                "placeholder": "e.g. No smoking indoors, quiet after 22:00"
             }),
 
             "contact_phone": forms.TextInput(attrs={
@@ -138,7 +138,7 @@ class GuestHouseForm(forms.ModelForm):
     def clean_max_guests(self):
         value = self.cleaned_data["max_guests"]
         if value < 1:
-            raise forms.ValidationError("Must allow at least 1 guest.")
+            raise forms.ValidationError("Your place must sleep at least 1 guest.")
         return value
 
 
@@ -169,6 +169,11 @@ class BookingForm(forms.ModelForm):
     def __init__(self, *args, guesthouse=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.guesthouse = guesthouse
+        # These show as messages on the guest house page, away from the
+        # fields, so each one names its field.
+        self.fields["check_in"].error_messages["required"] = "Please choose a check-in date."
+        self.fields["check_out"].error_messages["required"] = "Please choose a check-out date."
+        self.fields["num_guests"].error_messages["required"] = "Please enter the number of guests."
 
     def clean(self):
         cleaned = super().clean()
@@ -181,10 +186,13 @@ class BookingForm(forms.ModelForm):
 
         if check_in and check_out and self.guesthouse:
             nights = (check_out - check_in).days
-            if nights and nights < self.guesthouse.min_nights:
+            # Only once the dates are in order: dates the wrong way round
+            # already have their own error above.
+            min_nights = self.guesthouse.min_nights
+            if 0 < nights < min_nights:
                 self.add_error(
                     "check_out",
-                    f"This host requires a minimum stay of {self.guesthouse.min_nights} night(s)."
+                    f"This place has a minimum stay of {min_nights} night{'s' if min_nights != 1 else ''}."
                 )
 
         if num_guests and self.guesthouse and num_guests > self.guesthouse.max_guests:

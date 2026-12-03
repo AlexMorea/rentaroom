@@ -4,34 +4,34 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/listings/contacts_analytics.css' %}" />
 {% endblock %}
-{% block title %}Contacts Analytics | Rooms4You{% endblock %}
+{% block title %}Views and contacts | Rooms4You{% endblock %}
 {% block content %}
 
 <div class="ca-header">
   <div>
-    <h1 class="page-title ca-title">Contacts Analytics</h1>
+    <h1 class="page-title ca-title">Views and contacts</h1>
     <p class="text-muted ca-subtitle">See how tenants are finding and reaching out about your rooms.</p>
   </div>
-  <a href="{% url 'dashboard' %}" class="btn-secondary">← Back to Dashboard</a>
+  <a href="{% url 'dashboard' %}" class="btn-secondary">← Back to dashboard</a>
 </div>
 
 <div class="dashboard-grid ca-stats">
   <div class="stat-card">
     <div class="stat-number">{{ totals.views }}</div>
-    <div class="stat-label">👁️ Total Views</div>
+    <div class="stat-label">Total views</div>
   </div>
   <div class="stat-card">
     <div class="stat-number">{{ totals.contacts }}</div>
-    <div class="stat-label">💬 Total Contacts</div>
+    <div class="stat-label">Total contact taps</div>
   </div>
   <div class="stat-card">
     <div class="stat-number">{{ totals.success }}</div>
-    <div class="stat-label">✅ Success Clicks</div>
+    <div class="stat-label">Tenants who said they moved in</div>
   </div>
 </div>
 
 <div class="form-card ca-card">
-  <h3 class="ca-card-title">Per-room clickthrough</h3>
+  <h3 class="ca-card-title">By room</h3>
 
   {% if rooms %}
   <div class="ca-table-wrap">
@@ -40,12 +40,12 @@
         <tr>
           <th>Room</th>
           <th>Views</th>
-          <th>Contacts</th>
-          <th>CTR</th>
-          <th>📞 Phone</th>
-          <th>💬 WhatsApp</th>
-          <th>✉️ Email</th>
-          <th>✅ Success</th>
+          <th>Contact taps</th>
+          <th>Contact rate</th>
+          <th>Calls</th>
+          <th>WhatsApp</th>
+          <th>Email</th>
+          <th>Moved in</th>
         </tr>
       </thead>
       <tbody>

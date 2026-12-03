@@ -8,7 +8,7 @@
 {% block content %}
 
 {% if is_repeat_offender %}
-<h1>🚨 Repeat report: {{ report.get_category_display }}</h1>
+<h1>Repeat report: {{ report.get_category_display }}</h1>
 <p>
 This is at least the second <strong>open</strong> report against the same
 {% if report.room %}listing{% else %}account{% endif %}: worth reviewing
@@ -39,7 +39,7 @@ ahead of the queue.
 {% endif %}
 
 <p style="text-align:center;">
-  <a href="{{ admin_url }}" class="btn">Review in Admin</a>
+  <a href="{{ admin_url }}" class="btn">Review in admin</a>
 </p>
 
 {% endblock %}

@@ -153,6 +153,6 @@ class Command(BaseCommand):
         notify_user(
             room.owner,
             title="A listing was paused",
-            body=f'"{room.title}" was hidden after {days} days unconfirmed. Tap to reactivate.',
+            body=f'"{room.title}" was hidden because it wasn\'t confirmed for {days} days. Tap to show it again.',
             url=reverse("landlord_rooms"),
         )

@@ -1,10 +1,10 @@
 {% extends "listings/base.html" %}
-{% block title %}Privacy Policy | Rooms4You{% endblock %}
+{% block title %}Privacy policy | Rooms4You{% endblock %}
 {% block meta_description %}Rooms4You's privacy policy: what personal data we collect, how it's used, who processes it (including payments), and how tenants and landlords can control their information under POPIA.{% endblock %}
 {% block content %}
 {# Lawyer review pending. Bump LEGAL_LAST_UPDATED when this changes materially. #}
 <div class="legal-page">
-  <h1 class="page-title">Privacy Policy</h1>
+  <h1 class="page-title">Privacy policy</h1>
   <p class="legal-updated">Last updated {{ COMPANY.legal_last_updated|date:"j F Y" }}</p>
 
   <div class="form-card legal-section">
@@ -17,11 +17,12 @@
     <h2>1. Information we collect</h2>
     <ul>
       <li>Full name, email address and phone number</li>
-      <li>Account credentials (passwords are stored encrypted, never in plain text)</li>
+      <li>Home or business address, for landlords and agents (never shown publicly)</li>
+      <li>Account credentials (passwords are stored hashed, never in plain text)</li>
       <li>Profile and listing information, including photos you upload</li>
       <li>Messages between users on the platform</li>
-      <li>Location data, only if you enable it (for example Guardian safety mode)</li>
-      <li>Documents you upload for verification</li>
+      <li>Location data, only if you choose to share it</li>
+      <li>Photos, location pins and details (such as a PPRA number) you send us for verification</li>
       <li><strong>Payment records</strong> for paid services: amount, date, what was bought and the PayFast reference. <strong>We never receive or store card or bank details</strong>; those are entered on PayFast's secure page.</li>
       <li>Basic technical data such as device and browser type and pages visited, used for security and to improve the service</li>
     </ul>
@@ -46,6 +47,7 @@
       <li><strong>Cloudinary</strong>: stores listing and profile photos</li>
       <li><strong>Brevo</strong>: sends our emails</li>
       <li><strong>Google</strong>: maps, site analytics, and sign-in if you choose "Continue with Google"</li>
+      <li><strong>Meta (WhatsApp)</strong>: verification chats with our support team, and sign-up codes and alerts sent by WhatsApp</li>
     </ul>
     <p>Some providers store data outside South Africa. We only use providers that protect personal information to a standard comparable to POPIA.</p>
     <p>Other users see what you choose to publish, such as your listing, first name and public profile. A landlord's full street address is not shown publicly.</p>
@@ -71,14 +73,14 @@
 
     <h2>7. Security</h2>
     <p>
-      We use encrypted connections (HTTPS), encrypted passwords, access controls and a licensed payment provider
+      We use encrypted connections (HTTPS), hashed passwords, access controls and a licensed payment provider
       to protect your information. No system is 100% secure, and we'll notify you and the Information Regulator
       if a breach puts your information at risk.
     </p>
 
     <h2>8. Information Officer</h2>
     <p>
-      Alex 'MathMetiX' Morea<br>
+      Alex Morea<br>
       {{ COMPANY.legal_name }}<br>
       <a href="mailto:{{ COMPANY.privacy_email }}">{{ COMPANY.privacy_email }}</a>
     </p>
@@ -90,7 +92,7 @@
     <h2>9. Updates</h2>
     <p>We may update this policy as the platform evolves. We'll tell you about material changes before they take effect.</p>
 
-    <p class="legal-tagline">Your trust is our infrastructure.</p>
+    
   </div>
 </div>
 {% endblock %}

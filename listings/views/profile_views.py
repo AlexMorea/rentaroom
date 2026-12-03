@@ -106,17 +106,17 @@ def profile(request):
             {
                 "href": reverse("landlord_rooms"),
                 "number": rooms_count,
-                "label": "Rooms"
+                "label": "Listings"
             },
             {
                 "href": reverse("landlord_images_hub"),
                 "number": image_count,
-                "label": "Images"
+                "label": "Photos"
             },
             {
                 "href": reverse("contacts_analytics"),
                 "number": contact_count,
-                "label": "Contacts"
+                "label": "Contact taps"
             },
         ]
 
@@ -131,21 +131,21 @@ def profile(request):
             "value": dash(user.email)
         },
         {
-            "label": "Cell",
+            "label": "Phone",
             "value": dash(p.full_phone())   # <-- now works for BOTH
         },
     ]
 
     if p.role == "tenant":
         detail_rows.append({
-            "label": "Persona",
+            "label": "Renting as",
             "value": persona_text
         })
 
     elif p.role == "landlord":
         detail_rows.extend([
             {
-                "label": "Alt",
+                "label": "Other number",
                 "value": dash(p.alt_no)
             },
             {
@@ -153,7 +153,7 @@ def profile(request):
                 "value": dash(p.home_address)
             },
             {
-                "label": "Postal",
+                "label": "Postal code",
                 "value": dash(p.postal_code)
             },
         ])
@@ -273,7 +273,7 @@ def edit_profile(request):
             else:
                 messages.success(
                     request,
-                    "Profile updated successfully."
+                    "Profile updated."
                 )
             return redirect("profile")
 
@@ -346,7 +346,7 @@ def change_password(request):
             # who knew the old one has to confirm by email again.
             forget_devices(user, keep_request=request)
 
-            messages.success(request, "Password changed. Other devices will need to confirm it's you next time they sign in.")
+            messages.success(request, "Password changed. Other devices will need to confirm it's you next time they log in.")
             return redirect("account_settings")
 
         messages.error(request, "Please fix the errors below.")
@@ -366,7 +366,7 @@ def revoke_trusted_device(request, device_id):
 
     messages.success(
         request,
-        "Device removed. It will need to verify again next time it signs in.",
+        "Device removed. It will need a code next time it logs in.",
     )
     return redirect("account_settings")
 

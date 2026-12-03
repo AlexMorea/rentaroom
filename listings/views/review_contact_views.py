@@ -44,7 +44,7 @@ def add_review(request, room_id):
 
     # ROLE CHECK (SYSTEM MESSAGE INSTEAD OF RAW ERROR)
     if hasattr(request.user, "profile") and request.user.profile.role != "tenant":
-        messages.warning(request, "Only tenants are allowed to review rooms.")
+        messages.warning(request, "Only tenants can review rooms.")
         return redirect(reviews_url)
 
     # Only tenants who've actually reached out about this room can review
@@ -209,10 +209,10 @@ def track_contact(request, room_id, method):
             request,
             "listings/external_link.html",
             {
-                "title": "Calling landlord…",
+                "title": "Calling…",
                 "link": f"tel:{tel}",
-                "button_text": "Tap to Call",
-                "fallback_text": "If your phone didn't open the dialer automatically, tap the button below.",
+                "button_text": "Call now",
+                "fallback_text": "If your phone app didn't open, tap the button below.",
             },
         )
 
@@ -229,7 +229,7 @@ def track_contact(request, room_id, method):
                 "title": "Opening WhatsApp…",
                 "link": whatsapp_url,
                 "button_text": "Open WhatsApp",
-                "fallback_text": "If WhatsApp didn't open automatically, tap the button below.",
+                "fallback_text": "If WhatsApp didn't open, tap the button below.",
             },
         )
 
@@ -257,7 +257,7 @@ def track_contact(request, room_id, method):
 
             notify_user(
                 room.owner,
-                title=f"New inquiry on {room.title}",
+                title=f"New enquiry on {room.title}",
                 body=f"{request.user.first_name or request.user.username} is interested in your listing.",
                 url=reverse("room_detail", args=[room.id]),
             )
@@ -268,8 +268,8 @@ def track_contact(request, room_id, method):
             {
                 "title": "Opening email…",
                 "link": mailto,
-                "button_text": "Open Email",
-                "fallback_text": "If your email app didn't open automatically, tap the button below.",
+                "button_text": "Open email",
+                "fallback_text": "If your email app didn't open, tap the button below.",
                 # mailto: only works if the device has a mail app set as
                 # the default handler - not guaranteed, especially on
                 # Android. This gives anyone without one a way to still
@@ -422,6 +422,6 @@ def mark_success(request, room_id):
     # site a signed-in user visited (the page's own form already POSTs).
     room = get_object_or_404(Room, id=room_id)
     record_once(room, request.user, "success")
-    messages.success(request, "Thanks for confirming!")
+    messages.success(request, "Thanks for letting us know you moved in.")
     return redirect("room_detail", pk=room.id)
 

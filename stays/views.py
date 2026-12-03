@@ -9,6 +9,12 @@ from .availability import confirm_booking, get_unavailable_ranges
 from .forms import BookingForm, GuestHouseForm
 from .models import Booking, GuestHouse, GuestHouseImage
 
+MAX_GUESTHOUSE_PHOTOS = 15  # GuestHouseImage.clean enforces the same limit
+
+
+def _photos(n):
+    return f"{n} photo{'s' if n != 1 else ''}"
+
 
 def guesthouse_list(request):
     q = (request.GET.get("q") or "").strip()
@@ -63,7 +69,10 @@ def create_guesthouse(request):
             guesthouse = form.save(commit=False)
             guesthouse.host = request.user
             guesthouse.save()
-            messages.success(request, "Your listing is live. Add some photos to help guests picture the place.")
+            if guesthouse.is_active:
+                messages.success(request, "Your listing is live. Add photos so guests can picture the place.")
+            else:
+                messages.success(request, "Listing saved but hidden. Add photos, then make it visible when you're ready.")
             return redirect("stays:upload_guesthouse_images", pk=guesthouse.id)
     else:
         form = GuestHouseForm()
@@ -110,11 +119,14 @@ def upload_guesthouse_images(request, pk):
     if request.method == "POST":
         uploads = request.FILES.getlist("images")
         if not uploads:
-            messages.error(request, "Please select at least one image.")
+            messages.error(request, "Please choose at least one photo.")
             return redirect("stays:upload_guesthouse_images", pk=guesthouse.id)
 
         existing_count = guesthouse.images.count()
-        remaining = max(0, 15 - existing_count)
+        remaining = max(0, MAX_GUESTHOUSE_PHOTOS - existing_count)
+        if not remaining:
+            messages.error(request, f"This listing already has {MAX_GUESTHOUSE_PHOTOS} photos, the most it can have.")
+            return redirect("stays:my_guesthouses")
 
         uploaded_count = 0
         for f in uploads[:remaining]:
@@ -122,9 +134,12 @@ def upload_guesthouse_images(request, pk):
             uploaded_count += 1
 
         if uploaded_count:
-            messages.success(request, f"{uploaded_count} image(s) uploaded.")
+            messages.success(request, f"{_photos(uploaded_count)} added.")
         if len(uploads) > remaining:
-            messages.warning(request, f"Only {remaining} image(s) were added (max 15 per listing).")
+            messages.warning(
+                request,
+                f"A listing can have up to {MAX_GUESTHOUSE_PHOTOS} photos, so only {_photos(remaining)} could be added.",
+            )
 
         return redirect("stays:my_guesthouses")
 
@@ -150,7 +165,7 @@ def request_booking(request, pk):
         booking.save()
         messages.success(
             request,
-            "Your request has been sent to the host. You'll be notified once they respond."
+            "Request sent. The host's reply will show here in My bookings."
         )
         return redirect("stays:my_bookings")
 

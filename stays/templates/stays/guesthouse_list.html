@@ -3,17 +3,17 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/stays/guesthouse_list.css' %}" />
 {% endblock %}
-{% block title %}Guest Houses & BnBs | Rooms4You{% endblock %}
-{% block meta_description %}Find guest houses and BnBs in your area. Book directly with local hosts, no hidden fees.{% endblock %}
+{% block title %}Guest houses and B&amp;Bs | Rooms4You{% endblock %}
+{% block meta_description %}Find guest houses and B&amp;Bs in Pretoria and beyond. Request your dates and pay the host directly. Rooms4You doesn't charge a booking fee.{% endblock %}
 {% block content %}
 
 <div class="gh-list-header">
-  <h1 class="page-title">Guest Houses &amp; BnBs</h1>
-  <p class="gh-list-sub">Stay with local hosts across South Africa's townships and beyond.</p>
+  <h1 class="page-title">Guest houses and B&amp;Bs</h1>
+  <p class="gh-list-sub">Request your dates, and if the host accepts, you pay them directly.</p>
 
   <form method="get" class="gh-search-form">
     <input type="text" name="q" class="input" placeholder="Search by name" value="{{ q }}">
-    <input type="text" name="location" class="input" placeholder="Location (e.g. Soshanguve)" value="{{ location }}">
+    <input type="text" name="location" class="input" placeholder="Area, e.g. Soshanguve" value="{{ location }}">
     <button type="submit" class="btn-primary">Search</button>
   </form>
 </div>
@@ -26,7 +26,7 @@
         {% if first_image %}
           <img src="{{ first_image.image|cl_url:'card' }}" srcset="{{ first_image.image|cl_srcset:'card' }}" sizes="(max-width: 640px) 94vw, 380px" alt="{{ guesthouse.name }}" loading="lazy">
         {% else %}
-          <div class="gh-card-media-placeholder">🏡</div>
+          <div class="gh-card-media-placeholder"><i class="fa-solid fa-house" aria-hidden="true"></i></div>
         {% endif %}
       {% endwith %}
     </div>
@@ -34,12 +34,12 @@
       <div class="gh-card-price">R{{ guesthouse.price_per_night|floatformat:0|intcomma }}<span>/night</span></div>
       <h3 class="gh-card-title">{{ guesthouse.name }}</h3>
       <p class="gh-card-location">📍 {{ guesthouse.location }}</p>
-      <p class="gh-card-guests">👤 Sleeps {{ guesthouse.max_guests }}</p>
+      <p class="gh-card-guests">Sleeps {{ guesthouse.max_guests }}</p>
     </div>
   </a>
   {% empty %}
   <div class="empty-card">
-    <p>No guest houses found yet. Be the first to list one!</p>
+    <p>No guest houses here yet. Try another area, or list your own place for free.</p>
     <a href="{% url 'stays:create_guesthouse' %}" class="btn-primary">List your place</a>
   </div>
   {% endfor %}
@@ -48,7 +48,7 @@
 {% if page_obj.has_other_pages %}
 <div class="pagination-wrap">
   {% if page_obj.has_previous %}
-    <a href="?page={{ page_obj.previous_page_number }}&q={{ q }}&location={{ location }}" class="pagination-btn pagination-back">← Prev</a>
+    <a href="?page={{ page_obj.previous_page_number }}&q={{ q }}&location={{ location }}" class="pagination-btn pagination-back">← Previous</a>
   {% endif %}
   <span class="page-indicator">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
   {% if page_obj.has_next %}

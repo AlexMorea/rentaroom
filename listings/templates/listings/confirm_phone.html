@@ -5,23 +5,24 @@
 {% endblock %}
  
 
-{% block title %}Verify Phone Number{% endblock %}
+{% block title %}Confirm your new number | Rooms4You{% endblock %}
 {% block content %}
 
 <div class="sf-shell">
   <div class="form-card sf-card">
     <div class="sf-icon">🔑</div>
-    <h2 class="sf-title">Verify Phone Number</h2>
+    <h2 class="sf-title">Confirm your new number</h2>
     <p class="sf-sub">
-      Enter the OTP code we sent to your email.
+      Enter the 6-digit code we emailed you.
     </p>
 
     <form method="POST" class="sf-form">
       {% csrf_token %}
       <div class="sf-field">
-        <label>OTP Code</label>
+        <label for="cpOtp">Verification code</label>
         <input
           type="text"
+          id="cpOtp"
           name="otp"
           class="input sf-otp-input"
           placeholder="6-digit code"
@@ -33,7 +34,7 @@
       </div>
 
       <button type="submit" class="btn-primary sf-submit">
-        Verify Phone
+        Confirm number
       </button>
     </form>
   </div>

@@ -52,14 +52,16 @@ class Room(models.Model):
         ]
         
     ROOM_TYPES: ClassVar[list[tuple[str, str]]] = [
-        ("Single Room", "Single Room"),
-        ("Shared Room", "Shared Room"),
+        # The values are search keys and stored data (see listings/search.py)
+        # - change only the labels people see.
+        ("Single Room", "Single room"),
+        ("Shared Room", "Shared room"),
         ("Bachelor", "Bachelor"),
         ("Ensuite", "Ensuite"),
-        ("Student Accommodation", "Student Accommodation"),
+        ("Student Accommodation", "Student accommodation"),
         ("Backroom", "Backroom"),
         ("Cottage", "Cottage"),
-        ("Apartment", "Apartment")
+        ("Apartment", "Flat / apartment")
     ]
 
     AVAILABILITY_CHOICES: ClassVar[list[tuple[str, str]]] = [
@@ -293,11 +295,12 @@ class Room(models.Model):
     # Deliberately computed rather than stored - it only ever needs to be
     # read by the landlord viewing their own dashboard, so there's no
     # ranking/query reason to materialize it like `score`.
+    # Only things a landlord can do from the listing form. (No map pin:
+    # the form has no map. No WhatsApp number: it's optional, and the
+    # WhatsApp button falls back to the call number.)
     _COMPLETENESS_CHECKS: ClassVar[list[tuple[str, str]]] = [
         ("has_photos", "Add at least 3 photos"),
         ("has_description", "Write a fuller description (30+ words)"),
-        ("has_map_pin", "Pin the exact location on the map"),
-        ("has_whatsapp", "Add a WhatsApp number so tenants can reach you fast"),
         ("has_precise_address", "Add the full street address"),
     ]
 

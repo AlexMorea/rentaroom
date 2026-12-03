@@ -12,10 +12,10 @@
 
 <p class="scam-warning wl-intro">
   {{ entries|length }} tenant{{ entries|length|pluralize }} waiting for this room. The moment you mark it
-  available again, everyone still waiting is notified by email and push - in the order they joined.
+  available again, everyone still waiting is notified by email and push notification, in the order they joined.
 </p>
 
-<a href="{% url 'landlord_rooms' %}" class="btn-secondary wl-back-btn">← Back to My Rooms</a>
+<a href="{% url 'landlord_rooms' %}" class="btn-secondary wl-back-btn">← Back to my listings</a>
 
 {% if not entries %}
   <div class="form-card wl-empty">
@@ -56,12 +56,12 @@
   <form method="post" action="{% url 'placements:add_to_waitlist' room.id %}" class="wl-add-form">
     {% csrf_token %}
     <select name="tenant_id" class="input wl-add-select" required>
-      <option value="">Select a tenant...</option>
+      <option value="">Choose a tenant</option>
       {% for tenant in addable_tenants %}
         <option value="{{ tenant.id }}">{{ tenant.get_full_name|default:tenant.username }}</option>
       {% endfor %}
     </select>
-    <button type="submit" class="btn-primary wl-add-btn">+ Add to Waitlist</button>
+    <button type="submit" class="btn-primary wl-add-btn">Add to waitlist</button>
   </form>
 </div>
 {% endif %}

@@ -1,7 +1,7 @@
 {% extends "listings/base.html" %}
 {% block body_class %}page-reading{% endblock %}
 
-{% block title %}Fraud Alerts | Rooms4You{% endblock %}
+{% block title %}Fraud alerts | Rooms4You{% endblock %}
 
 {% block content %}
 
@@ -14,15 +14,14 @@
         <div class="trust-hero-icon">🚨</div>
 
         <h1>
-            Fraud Alerts
+
+            Fraud alerts
+
         </h1>
 
         <p>
 
-            Stay informed about common scams, suspicious activity and important
-            safety notices affecting the Rooms4You community.
-
-            We update this page whenever new scam trends are identified.
+            Scams we know about, and how to avoid them.
 
         </p>
 
@@ -34,7 +33,7 @@
 
         <h2>
 
-            🟢 Current Platform Status
+            Security
 
         </h2>
 
@@ -42,16 +41,14 @@
 
         <p>
 
-            There are currently <strong>no known security breaches</strong>
-            affecting Rooms4You.
+            If a security breach ever puts your information at risk, we'll tell you and the Information Regulator.
 
         </p>
 
         <p>
 
-            However, scammers may still attempt to impersonate landlords,
-            tenants or even Rooms4You staff.
-            Staying informed is your best protection.
+            Scammers may still pretend to be landlords, tenants or Rooms4You staff.
+            Knowing the signs is your best protection.
 
         </p>
 
@@ -63,21 +60,17 @@
 
         <span class="fa-alert-tag">
 
-            ACTIVE ALERT
+            Active alert
 
         </span>
 
         <h2>
 
-            Fake Deposit Requests
+            Fake deposit requests
 
         </h2>
 
-        <p class="text-muted">
-
-            Last Updated: July 2026
-
-        </p>
+        
 
         <hr>
 
@@ -93,7 +86,7 @@
 
         <h4>
 
-            How to Stay Safe
+            How to stay safe
 
         </h4>
 
@@ -115,7 +108,7 @@
 
     <h2 class="page-title mt-5">
 
-        Common Rental Scams
+        Common rental scams
 
     </h2>
 
@@ -123,7 +116,7 @@
 
         <div class="form-card">
 
-            <h3>💳 Deposit Scam</h3>
+            <h3>Deposit scam</h3>
 
             <p>
 
@@ -135,7 +128,7 @@
 
         <div class="form-card">
 
-            <h3>🏠 Fake Property</h3>
+            <h3>Fake property</h3>
 
             <p>
 
@@ -148,7 +141,7 @@
 
         <div class="form-card">
 
-            <h3>📱 WhatsApp Impersonation</h3>
+            <h3>WhatsApp impersonation</h3>
 
             <p>
 
@@ -161,7 +154,7 @@
 
         <div class="form-card">
 
-            <h3>📧 Fake Emails</h3>
+            <h3>Fake emails</h3>
 
             <p>
 
@@ -180,7 +173,7 @@
 
         <h2>
 
-            🚩 What Should You Do?
+            What to do
 
         </h2>
 
@@ -208,7 +201,7 @@
 
         <h2>
 
-            🔒 Safety Reminders
+            Remember
 
         </h2>
 
@@ -230,51 +223,26 @@
 
     </div>
 
-    <!-- UPCOMING -->
-
-    <div class="form-card mt-4 callout--warning">
-
-        <h2>
-
-            🚀 Coming Soon
-
-        </h2>
-
-        <hr>
-
-        <p>
-
-            Soon this page will display live fraud alerts,
-            community safety notices,
-            recent scam trends,
-            and security announcements directly from the Rooms4You Trust & Safety Team.
-
-        </p>
-
-    </div>
-
     <!-- REPORT -->
 
     <div class="form-card mt-4 text-center">
 
         <h2>
 
-            Have You Encountered a Scam?
+            Come across a scam?
 
         </h2>
 
         <p>
 
-            Reporting suspicious activity helps us investigate,
-            remove fraudulent listings,
-            and protect other members of our community.
+            Your report helps us remove fake listings and spot people who scam more than once.
 
         </p>
 
         <a href="{% url 'trust:report_fraud' %}"
            class="btn-primary">
 
-            🚨 Report Fraud
+            Report fraud
 
         </a>
 

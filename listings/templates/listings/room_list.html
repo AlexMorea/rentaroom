@@ -1,6 +1,6 @@
 {% extends "listings/base.html" %} {% load static %} 
-{% block title %}Browse Rooms | Rooms4You{% endblock %}
-{% block meta_description %}Browse rooms to rent across South Africa. Filter by location, price and room type - from single rooms to full apartments, with verified landlords.{% endblock %}
+{% block title %}Browse rooms | Rooms4You{% endblock %}
+{% block meta_description %}Browse rooms to rent across South Africa. Filter by area, price and room type, from single rooms to flats. Look for verified landlords.{% endblock %}
 {% block extra_css %}
 {% if hero_season == "festive" %}<link rel="stylesheet" href="{% static 'css/festive.css' %}" />{% endif %}
 <link rel="stylesheet" href="{% static 'css/pages/listings/room_list.css' %}" />
@@ -66,7 +66,7 @@
           aria-expanded="false"
           aria-controls="filterPanel"
         >
-          ⚙ Filters
+          <i class="fa-solid fa-sliders" aria-hidden="true"></i> Filters
         </button>
 
       </div>
@@ -84,19 +84,19 @@
             type="text"
             name="location"
             class="filter-input"
-            placeholder="Location"
+            placeholder="Area"
             value="{{ values.location }}"
           />
 
           <select name="type" class="filter-select">
-            <option value="">Any Type</option>
+            <option value="">Any room type</option>
             <option 
               value="Single Room"
               {% if values.type == "Single Room" %}
               selected
               {% endif %}
             >
-              Single Room
+              Single room
             </option>
 
             <option 
@@ -106,7 +106,7 @@
               {% endif %}
 
             >
-              Shared Room
+              Shared room
 
             </option>
 
@@ -137,7 +137,7 @@
               {% endif %}
             
             >
-              Student Accommodation
+              Student accommodation
             </option>
             <option 
               value="Backroom"
@@ -164,7 +164,7 @@
               {% endif %}
 
             >
-              Flat / Apartment
+              Flat / apartment
 
             </option>
           </select>
@@ -173,7 +173,7 @@
             type="number"
             name="min_price"
             class="filter-input"
-            placeholder="Min Price"
+            placeholder="Min rent (R)"
             value="{{ values.min_price }}"
           />
 
@@ -181,19 +181,19 @@
             type="number"
             name="max_price"
             class="filter-input"
-            placeholder="Max Price"
+            placeholder="Max rent (R)"
             value="{{ values.max_price }}"
           />
 
           <select name="sort" class="filter-select">
-            <option value="">Best Match</option>
+            <option value="">Best match</option>
             <option
               value="newest"
               {% if values.sort == "newest" %}
               selected
               {% endif %}
             >
-              Newest
+              Newest first
             </option>
             <option
               value="oldest"
@@ -201,7 +201,7 @@
               selected
               {% endif %}
             >
-              Oldest
+              Oldest first
             </option>
             <option
               value="price_low"
@@ -209,7 +209,7 @@
               selected
               {% endif %}
             >
-              Price: Low → High
+              Price: lowest first
             </option>
             <option
               value="price_high"
@@ -217,13 +217,13 @@
               selected
               {% endif %}
             >
-              Price: High → Low
+              Price: highest first
             </option>
           </select>
 
           <label class="rl-verified-check">
             <input type="checkbox" name="verified" value="1" {% if values.verified %}checked{% endif %}>
-            <span>&#10003; Verified landlords only</span>
+            <span>Verified landlords and agents only</span>
           </label>
 
           <div class="filter-actions">
@@ -231,7 +231,7 @@
               type="submit"
               class="btn-primary"
             >
-              Apply Filters
+              Apply filters
             </button>
 
             <a
@@ -252,7 +252,7 @@
 <!-- One short safety line: prefer verified landlords, never pay before
      viewing. Kept to a line or two so the first listing stays close. -->
 <div class="scam-warning rl-scam-warning" role="note">
-  🛡 Look for <strong>&#10003; Verified</strong> landlords, and never pay a deposit before you've viewed the room.
+  <i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Look for <strong>&#10003; Verified</strong> landlords, and never pay a deposit before you've viewed the room.
   {% if values.verified %}
     <a href="{% querystring verified=None page=None %}">Show all</a>
   {% else %}
@@ -369,11 +369,11 @@
     <li>✓ Increase your maximum budget</li>
     <li>✓ Search nearby areas</li>
     <li>✓ Remove some filters</li>
-    <li>✓ Try a <a href="{% url 'stays:guesthouse_list' %}" class="rl-empty-link">guest house or BnB</a> instead</li>
+    <li>✓ Try a <a href="{% url 'stays:guesthouse_list' %}" class="rl-empty-link">guest house or B&amp;B</a> instead</li>
   </ul>
 
   <a href="{% url 'room_list' %}" class="btn-primary rl-empty-cta">
-    Clear Filters
+    Clear filters
   </a>
 </div>
 {% endif %}
@@ -416,7 +416,7 @@
     id="btnNext"
     style="{% if not page_obj.has_next %}display:none{% endif %}"
   >
-    Browse More Rooms →
+    Show more rooms →
   </a>
 </div>
 {% endif %}
@@ -505,7 +505,7 @@
 
 <script>
   (function () {
-    // "Browse More Rooms" adds the next page's rooms under the ones
+    // "Show more rooms" adds the next page's rooms under the ones
     // already shown. Page 1 has no Back button, and this used to give up
     // when Back was missing - so the button fell through to its old
     // href="#" and jumped to the top of the page instead. Both buttons
@@ -592,7 +592,7 @@
       wrap.dataset.page = data.page;
       indicator.textContent = data.has_next
         ? `Page ${data.page} of ${data.num_pages}`
-        : `That's every room for now (${data.num_pages} pages)`;
+        : "You've seen every room that matches.";
 
       delete btnNext.dataset.loading;
       btnNext.removeAttribute("aria-busy");

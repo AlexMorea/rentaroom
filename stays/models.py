@@ -95,7 +95,7 @@ class GuestHouseImage(models.Model):
 
     def clean(self):
         if self.guesthouse.images.exclude(pk=self.pk).count() >= 15:
-            raise ValidationError("Maximum 15 images allowed per guest house.")
+            raise ValidationError("A listing can have up to 15 photos.")
 
     def __str__(self):
         return f"Image for {self.guesthouse.name}"

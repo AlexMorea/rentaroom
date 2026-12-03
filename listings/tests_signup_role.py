@@ -65,7 +65,7 @@ class BecomeLandlordTests(TestCase):
         resp = self.client.post(reverse("become_landlord"), {"home_address": "Mamelodi", "postal_code": "0122"})
 
         self.assertContains(resp, "Please add a bit more detail to your address")
-        self.assertContains(resp, "You must accept the Terms of Service")
+        self.assertContains(resp, "Please accept the terms of service and privacy policy")
         self.assertEqual(Profile.objects.get(user=self.user).role, "tenant")
 
     def test_landlord_is_sent_straight_to_listing(self):

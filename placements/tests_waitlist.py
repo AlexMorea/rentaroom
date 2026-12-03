@@ -181,17 +181,17 @@ class JoinLeaveWaitlistViewTests(TestCase):
 
     def test_room_detail_shows_join_button_for_full_room(self):
         resp = self.client.get(reverse("room_detail", args=[self.room.id]))
-        self.assertContains(resp, "Join Waitlist")
+        self.assertContains(resp, "Join the waitlist")
 
     def test_room_detail_shows_leave_button_once_joined(self):
         self.client.post(reverse("placements:join_waitlist", args=[self.room.id]))
         resp = self.client.get(reverse("room_detail", args=[self.room.id]))
-        self.assertContains(resp, "On waitlist (#1)")
+        self.assertContains(resp, "On the waitlist (#1)")
 
     def test_room_detail_has_no_waitlist_card_for_available_room(self):
         available_room = make_room(self.landlord, title="Open Room 2")
         resp = self.client.get(reverse("room_detail", args=[available_room.id]))
-        self.assertNotContains(resp, "Join Waitlist")
+        self.assertNotContains(resp, "Join the waitlist")
 
 
 class LandlordWaitlistManagementTests(TestCase):

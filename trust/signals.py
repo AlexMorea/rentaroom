@@ -37,9 +37,8 @@ def notify_staff_of_new_report(sender, instance, created, **kwargs):
         "year": timezone.now().year,
     }
 
-    subject = f"New fraud report: {instance.get_category_display()}"
-    if is_repeat:
-        subject = f"🚨 REPEAT — {subject}"
+    category = instance.get_category_display()
+    subject = f"Repeat fraud report: {category}" if is_repeat else f"New fraud report: {category}"
 
     try:
         send_template_email(

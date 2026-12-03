@@ -10,7 +10,7 @@
 <h1>Are you still interested in these rooms?</h1>
 {% endif %}
 
-<p>Hello {{ person.first_name|default:"there" }},</p>
+<p>Hi {{ person.first_name|default:"there" }},</p>
 
 <p>
 You told {% if placements|length == 1 %}this landlord{% else %}these landlords{% endif %} you were interested,

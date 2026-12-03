@@ -13,7 +13,7 @@
     <a class="btn-primary auth-btn" href="{{ link }}">{{ button_text }}</a>
 
     <p class="auth-small el-hint">
-      If nothing happens, your browser may block opening apps automatically.
+      If nothing happens, your browser may be stopping apps from opening.
     </p>
 
     {% if copy_value %}
@@ -53,7 +53,7 @@
       const value = btn.dataset.copyValue;
       try {
         await navigator.clipboard.writeText(value);
-        msg.textContent = "✅ Copied to clipboard";
+        msg.textContent = "Copied";
         msg.style.color = "#16a34a";
       } catch (err) {
         msg.textContent = value;

@@ -7,7 +7,7 @@
 {% endblock %}
 
 {% block title %}
-Verify Device | Rooms4You
+Confirm it's you | Rooms4You
 {% endblock %}
 
 {% block body_class %}
@@ -23,13 +23,13 @@ auth-page
     <div class="va-icon">🛡️</div>
 
     <h2 class="auth-title">
-      Confirm It's You
+      Confirm it's you
     </h2>
 
     <p class="auth-hint va-intro">
       To keep your account safe, we check once on each new phone or browser. We've
       emailed a 6-digit code to <strong>{{ masked_email|default:"your email address" }}</strong>.
-      Enter it below and we'll remember this device for next time.
+      Enter it below and we'll remember this device for 90 days.
     </p>
 
     <form method="POST" class="auth-form va-form">
@@ -38,8 +38,8 @@ auth-page
 
       <div class="field va-field">
 
-        <label class="auth-label">
-          Verification Code
+        <label class="auth-label" for="otp">
+          Verification code
         </label>
 
         <input
@@ -60,7 +60,7 @@ auth-page
         type="submit"
         class="btn-primary auth-btn va-submit-btn"
       >
-        Confirm &amp; Log In
+        Confirm and log in
       </button>
 
     </form>

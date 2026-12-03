@@ -14,16 +14,15 @@
         <a href="{% url 'home' %}" class="ft-logo-link" aria-label="Rooms4You home">
           <img src="{% static 'images/logo-reversed.png' %}" alt="Rooms4You" class="ft-logo" width="150" height="58" loading="lazy">
         </a>
-        <p class="ft-tagline">Connecting spaces to faces.</p>
         <p class="ft-about">
-          South Africa's trusted way to find a room, or find your next tenant: verified landlords,
-          real listings and no middleman.
+          Find a room to rent, or list one for free. Contact landlords and agents directly by call,
+          WhatsApp or chat.
         </p>
 
         <ul class="ft-contact">
           <li><i class="fa-regular fa-envelope" aria-hidden="true"></i> <a href="mailto:{{ COMPANY.support_email }}">{{ COMPANY.support_email }}</a></li>
           <li><i class="fa-regular fa-paper-plane" aria-hidden="true"></i> <a href="mailto:{{ COMPANY.email }}">{{ COMPANY.email }}</a></li>
-          <li><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <a href="{% support_whatsapp_url %}" target="_blank" rel="noopener noreferrer">WhatsApp support</a></li>
+          <li><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <a href="{% support_whatsapp_url %}" target="_blank" rel="noopener noreferrer">WhatsApp {% support_whatsapp_display %}</a></li>
           {% if COMPANY.phone %}<li><i class="fa-solid fa-phone" aria-hidden="true"></i> <a href="tel:{{ COMPANY.phone|cut:' ' }}">{{ COMPANY.phone }}</a></li>{% endif %}
         </ul>
 
@@ -34,10 +33,12 @@
           <a href="https://tiktok.com/@rooms4youza" target="_blank" rel="noopener noreferrer" aria-label="Rooms4You on TikTok"><i class="fab fa-tiktok" aria-hidden="true"></i></a>
         </div>
 
+        {% comment "Hidden until the apps are in the Play Store and App Store" %}
         <div class="ft-apps">
           <span class="ft-app"><i class="fab fa-google-play" aria-hidden="true"></i> Android app <em>soon</em></span>
           <span class="ft-app"><i class="fab fa-apple" aria-hidden="true"></i> iPhone app <em>soon</em></span>
         </div>
+        {% endcomment %}
       </div>
 
       <nav class="ft-links" aria-label="Footer">
@@ -45,11 +46,13 @@
           <h2 class="ft-h">Explore</h2>
           <ul>
             <li><a href="{% url 'room_list' %}">Browse rooms</a></li>
-            <li><a href="{% url 'stays:guesthouse_list' %}">Guest houses &amp; BnBs</a></li>
+            <li><a href="{% url 'stays:guesthouse_list' %}">Guest houses and B&amp;Bs</a></li>
             <li><a href="{% url 'register' %}?role=landlord">List your property</a></li>
             <li><a href="{% url 'for_agents' %}">For agents &amp; agencies</a></li>
+            {% comment "Hidden until Bakkie4You and Guardian4You launch" %}
             <li><a href="{% url 'services:bakkie_home' %}">Bakkie4You{% if not BAKKIE4YOU_OPEN %} <span class="ft-soon"><em>on hold</em></span>{% endif %}</a></li>
             <li><a href="{% url 'services:guardian_home' %}">Guardian4You{% if not GUARDIAN4YOU_OPEN %} <span class="ft-soon"><em>on hold</em></span>{% endif %}</a></li>
+            {% endcomment %}
           </ul>
         </div>
         <div class="ft-col">
@@ -58,14 +61,14 @@
             <li><a href="{% url 'about' %}">About us</a></li>
             <li><a href="{% url 'about' %}#mission">Our mission</a></li>
             <li><a href="{% url 'contact' %}">Contact us</a></li>
-            <li><span class="ft-soon">Careers <em>soon</em></span></li>
+            {# <li><span class="ft-soon">Careers <em>soon</em></span></li> Hidden until we're hiring. #}
           </ul>
         </div>
         <div class="ft-col">
           <h2 class="ft-h">Help &amp; safety</h2>
           <ul>
             <li><a href="{% url 'support' %}">Help Centre</a></li>
-            <li><a href="{% url 'trust:stay_safe' %}">Safety Centre</a></li>
+            <li><a href="{% url 'trust:stay_safe' %}">Safety tips</a></li>
             <li><a href="{% url 'trust:home' %}">Trust Centre</a></li>
             <li><a href="{% url 'trust:report_fraud' %}">Report a listing</a></li>
           </ul>
@@ -73,9 +76,9 @@
         <div class="ft-col">
           <h2 class="ft-h">Legal</h2>
           <ul>
-            <li><a href="{% url 'terms' %}">Terms of Service</a></li>
-            <li><a href="{% url 'privacy' %}">Privacy Policy</a></li>
-            <li><a href="{% url 'pricing_refunds' %}">Pricing &amp; Refunds</a></li>
+            <li><a href="{% url 'terms' %}">Terms of service</a></li>
+            <li><a href="{% url 'privacy' %}">Privacy policy</a></li>
+            <li><a href="{% url 'pricing_refunds' %}">Pricing and refunds</a></li>
             <li><a href="{% url 'privacy' %}#cookies">Cookies</a></li>
           </ul>
         </div>
@@ -84,15 +87,15 @@
 
     <ul class="ft-trust">
       <li>
-        <span class="ft-trust-icon" aria-hidden="true">🛡</span>
-        <span><strong>Every report investigated.</strong> Our team reviews suspicious listings and checks landlords.</span>
+        <span class="ft-trust-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
+        <span><strong>Every report reviewed.</strong> Our team checks suspicious listings and landlords.</span>
       </li>
       <li>
-        <span class="ft-trust-icon" aria-hidden="true">🔒</span>
+        <span class="ft-trust-icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>
         <span><strong>Secure payments by PayFast.</strong> We never see or store your card details.</span>
       </li>
       <li>
-        <span class="ft-trust-icon" aria-hidden="true">✋</span>
+        <span class="ft-trust-icon" aria-hidden="true"><i class="fa-regular fa-hand"></i></span>
         <span><strong>We never take deposits.</strong> Pay your landlord directly, and only after a viewing.</span>
       </li>
     </ul>
@@ -116,11 +119,10 @@
           &copy; {% now "Y" %} Rooms4You&trade;. Owned and operated by <strong>{{ COMPANY.legal_name }}</strong>{% if COMPANY.reg_number %} · Reg. no. {{ COMPANY.reg_number }}{% endif %}{% if COMPANY.vat_number %} · VAT no. {{ COMPANY.vat_number }}{% endif %}.
         </p>
         {% if COMPANY.address %}<p>{{ COMPANY.address }}</p>{% endif %}
-        <p>Founded by Alex Thabiso "MathMetiX" Morea.</p>
       </div>
       <div class="ft-badges">
-        <span>🇿🇦 Proudly South African</span>
-        <span class="ft-beta">Public beta · v1.0</span>
+        <span>Proudly South African</span>
+        <span class="ft-beta">Beta</span>
       </div>
     </div>
 

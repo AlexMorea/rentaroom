@@ -28,7 +28,7 @@ class NoFeeWordingTests(TestCase):
         resp = self.client.get(reverse("pricing_refunds"))
 
         self.assertContains(resp, "How Rooms4You makes money")
-        self.assertContains(resp, "Right now, Rooms4You charges nothing.")
+        self.assertContains(resp, "Tenants never pay, and listing is free.")
 
     @override_settings(BOOSTS_ENABLED=False)
     def test_boosts_are_described_as_not_on_sale_yet(self):

@@ -3,22 +3,22 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/stays/my_bookings.css' %}" />
 {% endblock %}
-{% block title %}My Bookings | Rooms4You{% endblock %}
+{% block title %}My bookings | Rooms4You{% endblock %}
 {% block content %}
 
-<h1 class="page-title">My Bookings</h1>
+<h1 class="page-title">My bookings</h1>
 
 <div class="mb-list">
   {% for booking in bookings %}
   <a href="{% url 'stays:booking_detail' booking.id %}" class="room-row mb-row">
     <div class="room-row-content mb-row-content">
       <strong class="room-row-title mb-row-title">{{ booking.guesthouse.name }}</strong>
-      <div class="mb-row-dates">{{ booking.check_in|date:"M j" }} - {{ booking.check_out|date:"M j, Y" }} · {{ booking.nights }} night{{ booking.nights|pluralize }}</div>
+      <div class="mb-row-dates">{{ booking.check_in|date:"j M" }} – {{ booking.check_out|date:"j M Y" }} · {{ booking.nights }} night{{ booking.nights|pluralize }}</div>
       <div class="mb-row-location">📍 {{ booking.guesthouse.location }}</div>
     </div>
     <div class="mb-row-status">
       {% if booking.status == "requested" %}
-        <span class="availability-badge upcoming">Awaiting host response</span>
+        <span class="availability-badge upcoming">Waiting for the host's reply</span>
       {% elif booking.status == "confirmed" %}
         <span class="availability-badge available">Confirmed</span>
       {% elif booking.status == "declined" %}

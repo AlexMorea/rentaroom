@@ -55,10 +55,10 @@ class HomeHeroTests(TestCase):
         festive = self._home(date(2026, 12, 15)).content.decode()
         normal = self._home(date(2027, 3, 1)).content.decode()
         for text in (
-            "Safe, Affordable",
-            "Room Rentals",
+            "Safe, affordable",
+            "room rentals",
             "Find a room to rent and contact the landlord or agent directly. Free for tenants, free to list.",
-            "Proudly South African",
+            "Now live in Pretoria",
         ):
             self.assertIn(text, festive)
             self.assertIn(text, normal)
