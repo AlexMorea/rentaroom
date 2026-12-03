@@ -564,8 +564,8 @@ class Waitlist(models.Model):
 
             notify_user(
                 entry.tenant,
-                title="A room you're waiting for is available!",
-                body=f'"{room.title}" has just opened up. Contact the landlord soon, before someone else does.',
+                title="A room you're waiting for is available",
+                body=f'"{room.title}" has just opened up. Contact the landlord soon.',
                 url=reverse("room_detail", args=[room.id]),
             )
             notified += 1

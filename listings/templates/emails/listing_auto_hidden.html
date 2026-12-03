@@ -6,7 +6,7 @@
 
 <h1>We've hidden "{{ room.title }}" for now</h1>
 
-<p>Hello {{ room.owner.first_name|default:"there" }},</p>
+<p>Hi {{ room.owner.first_name|default:"there" }},</p>
 
 <p>
 We sent a few reminders asking whether this room is still available but didn't hear back, so we've taken the
@@ -22,7 +22,7 @@ listing out of search for the time being. That way tenants won't travel to see a
 <p>If the room is still available, one tap puts it straight back:</p>
 
 <p style="text-align:center;">
-  <a href="{{ reactivate_url }}" class="btn">It's available, show it again</a>
+  <a href="{{ reactivate_url }}" class="btn">Yes, show it again</a>
 </p>
 
 <p class="muted" style="margin-top:24px;">

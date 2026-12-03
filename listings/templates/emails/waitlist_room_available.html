@@ -1,16 +1,15 @@
 {% extends "emails/base_email.html" %}
 {% block eyebrow %}Waitlist{% endblock %}
-{% block preheader %}“{{ room.title }}” has just opened up, and you're among the first to know.{% endblock %}
+{% block preheader %}“{{ room.title }}” has just opened up. Contact the landlord soon.{% endblock %}
 
 {% block content %}
 
 <h1>A room you're waiting for is available</h1>
 
-<p>Hello {{ tenant.first_name|default:"there" }},</p>
+<p>Hi {{ tenant.first_name|default:"there" }},</p>
 
 <p>
-You joined the waitlist for "{{ room.title }}", and it has just opened up. We're letting everyone on the
-waitlist know first, in the order they joined.
+You joined the waitlist for "{{ room.title }}", and it has just opened up. We've let everyone on the waitlist know at the same time.
 </p>
 
 <div class="info-card">

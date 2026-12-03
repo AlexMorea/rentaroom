@@ -47,7 +47,7 @@ class Command(BaseCommand):
         ]
         queue_url = base + reverse("admin:listings_room_changelist") + "?needs_review=yes"
         send_template_email(
-            subject=f"{len(rows)} listing(s) flagged for review",
+            subject=f"{len(rows)} listing{'' if len(rows) == 1 else 's'} flagged for review",
             to_email=settings.SAFETY_TEAM_EMAIL,
             template="emails/staff_flagged_listings.html",
             context={"rows": rows, "queue_url": queue_url},

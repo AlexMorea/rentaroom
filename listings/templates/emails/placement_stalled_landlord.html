@@ -10,7 +10,7 @@
 <h1>{{ placements|length }} enquiries are waiting on you</h1>
 {% endif %}
 
-<p>Hello {{ person.first_name|default:"there" }},</p>
+<p>Hi {{ person.first_name|default:"there" }},</p>
 
 <p>
 {% if placements|length == 1 %}A tenant has{% else %}These tenants have{% endif %} told you they're interested,
@@ -26,7 +26,7 @@ you fill your rooms sooner.
 {% endfor %}
 
 <p>
-You could arrange a viewing, record a decision, or mark an enquiry as cancelled if it isn't going ahead.
+You could arrange a viewing, update the enquiry, or mark it as cancelled if it isn't going ahead.
 </p>
 
 <p style="text-align:center;">

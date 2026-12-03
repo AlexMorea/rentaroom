@@ -12,25 +12,30 @@ from utils.email import send_template_email
 # track, and it means "did you see this week's tip?" is a coherent
 # question if support ever needs to reference one.
 LANDLORD_TIPS = [
-    "Listings with at least three clear photos get far more enquiries than "
-    "listings without them. Photos taken on a phone in daylight are all you need.",
+    "Listings with at least three clear photos get more enquiries. Daylight "
+    "photos taken on a phone are all you need.",
     "Try to reply within a few hours. Tenants usually contact several "
     "landlords at once, and the first landlord to reply is often the one "
     "who gets the viewing.",
     "Make sure the rent and deposit on your listing match what you ask for "
-    "at the viewing. A difference between the two is the most common reason "
-    "tenants report a listing as misleading.",
+    "at the viewing. A difference between the two is a common reason tenants "
+    "report a listing as misleading.",
     "Confirming that your room is still available takes one tap from your "
     "dashboard, and it keeps your listing ranking well in search.",
-    "If you use WhatsApp, add your number to the listing. Most tenants prefer "
-    "it to a phone call for their first message.",
+    "If your WhatsApp number is different from your call number, add it to "
+    "the listing. Many tenants prefer WhatsApp for a first message.",
     "Name the suburb and nearby landmarks, such as a taxi rank, mall or "
     "school, in your description. Tenants can judge the distance to work "
     "without you sharing your street address.",
     "Say what the rent includes, such as water, electricity or Wi-Fi, in the "
-    "description. It's the question tenants ask most, so answering it upfront "
+    "description. It's one of the first things tenants ask, so answering it upfront "
     "saves everyone time.",
 ]
+
+
+def _count(n: int, word: str) -> str:
+    """"1 view", "3 views": the push body reads like a sentence."""
+    return f"{n} {word}" if n == 1 else f"{n} {word}s"
 
 
 class Command(BaseCommand):
@@ -122,9 +127,10 @@ class Command(BaseCommand):
                 context=context,
             )
 
-        body = f"{totals['contacts']} contact(s), {totals['views']} view(s) this week."
+        body = f"{_count(totals['contacts'], 'contact')}, {_count(totals['views'], 'view')} this week."
         if stale_rooms:
-            body += f" {len(stale_rooms)} listing(s) need confirming."
+            verb = "needs" if len(stale_rooms) == 1 else "need"
+            body += f" {_count(len(stale_rooms), 'listing')} {verb} confirming."
 
         notify_user(
             user,

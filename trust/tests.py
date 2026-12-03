@@ -159,7 +159,7 @@ class StaffNotificationTests(TestCase):
         mail.assert_called_once()
         kwargs = mail.call_args.kwargs
         self.assertEqual(kwargs["to_email"], "safety@rooms4you.co.za")
-        self.assertNotIn("REPEAT", kwargs["subject"])
+        self.assertNotIn("Repeat", kwargs["subject"])
 
     def test_second_open_report_on_same_room_is_flagged_as_repeat(self):
         FraudReport.objects.create(category=FraudReport.CATEGORY_SCAM, room=self.room)
@@ -168,7 +168,7 @@ class StaffNotificationTests(TestCase):
             FraudReport.objects.create(category=FraudReport.CATEGORY_FAKE_LISTING, room=self.room)
 
         kwargs = mail.call_args.kwargs
-        self.assertIn("REPEAT", kwargs["subject"])
+        self.assertIn("Repeat fraud report", kwargs["subject"])
         self.assertTrue(kwargs["context"]["is_repeat_offender"])
         self.assertEqual(kwargs["context"]["related_count"], 1)
 
