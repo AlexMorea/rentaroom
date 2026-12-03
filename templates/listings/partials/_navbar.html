@@ -5,7 +5,7 @@
 
     <div class="brand">
       <a href="{% url 'home' %}" class="navbar-logo">
-        <img src="{% static 'images/logo.png' %}" alt="Rooms4You Logo" />
+        <img src="{% static 'images/logo.png' %}" alt="Rooms4You home" />
       </a>
     </div>
 
@@ -15,11 +15,11 @@
       <div class="nb-section nb-primary">
         <span class="nb-heading">Browse</span>
         <a href="{% url 'room_list' %}">Rooms</a>
-        <a href="{% url 'stays:guesthouse_list' %}">Guest Houses</a>
+        <a href="{% url 'stays:guesthouse_list' %}">Guest houses</a>
         <a href="{% url 'services' %}">Services</a>
         {% if not user.is_authenticated %}
-          <a href="{% url 'about' %}">About Us</a>
-          <a href="{% url 'trust:home' %}">Trust Center</a>
+          <a href="{% url 'about' %}">About us</a>
+          <a href="{% url 'trust:home' %}">Trust Centre</a>
           <a href="{% url 'contact' %}">Contact</a>
         {% endif %}
       </div>
@@ -63,8 +63,8 @@
 
               <div class="nb-section nb-info">
                 <span class="nb-heading">Rooms4You</span>
-                <a href="{% url 'about' %}">About Us</a>
-                <a href="{% url 'trust:home' %}">Trust Center</a>
+                <a href="{% url 'about' %}">About us</a>
+                <a href="{% url 'trust:home' %}">Trust Centre</a>
                 <a href="{% url 'support' %}">Help &amp; support</a>
                 <a href="{% url 'contact' %}">Contact</a>
               </div>
@@ -99,11 +99,11 @@
       </div>
     </nav>
 
-    {% comment %} Phones only. The avatar shows you're signed in and opens your
+    {% comment %} Phones only. The avatar shows you're logged in and opens your
        account card; the menu button is for getting around the site. {% endcomment %}
     {% if user.is_authenticated %}
       {% with role=user.profile.role %}
-      <button type="button" class="nb-mobile-avatar" id="accountSheetToggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="accountSheet" aria-label="Your account, signed in as {{ user.first_name|default:user.email }}">
+      <button type="button" class="nb-mobile-avatar" id="accountSheetToggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="accountSheet" aria-label="Your account, logged in as {{ user.first_name|default:user.email }}">
         {{ user.first_name|default:user.email|first|upper }}
       </button>
 
@@ -111,16 +111,11 @@
         <div class="nb-sheet-who">
           <span class="nb-avatar" aria-hidden="true">{{ user.first_name|default:user.email|first|upper }}</span>
           <span class="nb-sheet-text">
-            <small>Signed in as</small>
+            <small>Logged in as</small>
             <strong>{{ user.get_full_name|default:user.email }}</strong>
-            <span class="nb-role-chip">{% if role == "landlord" %}{% if user.profile.is_agent_or_agency %}🏢 {{ user.profile.account_type_label }}{% else %}🏠 Landlord{% endif %}{% elif role == "driver" %}🚚 Driver partner{% else %}🏡 Tenant{% endif %}</span>
+            <span class="nb-role-chip">{% if role == "landlord" %}{% if user.profile.is_agent_or_agency %}{{ user.profile.account_type_label }}{% else %}Landlord{% endif %}{% elif role == "driver" %}Driver partner{% else %}Tenant{% endif %}</span>
           </span>
         </div>
-        <p class="nb-sheet-note">
-          {% if role == "landlord" %}Growing your rental business one tenant at a time.
-          {% elif role == "driver" %}Helping move South Africa, one trip at a time.
-          {% else %}Finding trusted rooms across South Africa.{% endif %}
-        </p>
         <div class="nb-sheet-links">
           {% if role == "landlord" %}<a href="{% url 'placements:landlord_dashboard' %}">Tenant enquiries</a>
           {% elif role == "tenant" %}<a href="{% url 'placements:tenant_dashboard' %}">My enquiries</a>{% endif %}

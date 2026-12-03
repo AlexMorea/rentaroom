@@ -10,13 +10,13 @@
     <div class="st-icon" aria-hidden="true"><i class="fa-regular fa-clock"></i></div>
     <h2 class="st-title" id="idleTitle">Still there?</h2>
     <p class="st-text" id="idleText">
-      You've been inactive for a while. To keep your account safe, we'll sign you out in
+      You've been inactive for a while. To keep your account safe, we'll log you out in
     </p>
     <p class="st-countdown" aria-live="polite"><span id="idleCountdown">1:00</span></p>
     <div class="st-bar" aria-hidden="true"><span class="st-bar-fill" id="idleBar"></span></div>
 
-    <button type="button" class="btn-primary st-stay" id="stayLoggedInBtn">Stay signed in</button>
-    <button type="button" class="st-signout" id="idleSignOutBtn">Sign out now</button>
+    <button type="button" class="btn-primary st-stay" id="stayLoggedInBtn">Stay logged in</button>
+    <button type="button" class="st-signout" id="idleSignOutBtn">Log out now</button>
 
     <form id="idle-logout-form" method="POST" action="{% url 'logout' %}" hidden>
       {% csrf_token %}

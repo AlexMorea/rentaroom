@@ -14,7 +14,7 @@
 <div class="landing-page">
 
   <!-- =========================
-       1. HERO SECTION
+       HERO
        Styles: static/css/home.css ("HOME HERO"). In December it also
        wears festive decorations (listings/seasonal.py) - decoration
        only, the words never change.
@@ -28,10 +28,10 @@
     {% endif %}
 
     <div class="hero-inner">
-      <span class="hero-badge">🚀 Proudly South African&nbsp;· Starting in Pretoria</span>
+      <span class="hero-badge">Now live in Pretoria</span>
 
       <h1 class="hero-title" id="heroTitle">
-        Safe, Affordable <span class="hero-title-accent">Room Rentals</span>
+        Safe, affordable <span class="hero-title-accent">room rentals</span>
       </h1>
 
       <p class="hero-sub">
@@ -43,21 +43,21 @@
           <span class="hero-cta-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
           </span>
-          <span class="hero-cta-label">Find a Room</span>
+          <span class="hero-cta-label">Search rooms</span>
           <svg class="hero-cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
         <a href="{% url 'stays:guesthouse_list' %}" class="hero-cta hero-cta--orange">
           <span class="hero-cta-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M3 19v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7"/><path d="M3 16h18"/><path d="M7 10V7.5A1.5 1.5 0 0 1 8.5 6h2A1.5 1.5 0 0 1 12 7.5V10"/></svg>
           </span>
-          <span class="hero-cta-label">Browse Guest Houses &amp; BnBs</span>
+          <span class="hero-cta-label">Browse guest houses</span>
           <svg class="hero-cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
         <a href="{% url 'register' %}?role=landlord" class="hero-cta hero-cta--green">
           <span class="hero-cta-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M12 12v5M9.5 14.5h5"/></svg>
           </span>
-          <span class="hero-cta-label">List Your Property</span>
+          <span class="hero-cta-label">List your property</span>
           <svg class="hero-cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
       </div>
@@ -65,99 +65,23 @@
       <p class="hero-agent">
         Letting agent or agency? <a href="{% url 'for_agents' %}">List your rentals free</a>
       </p>
-
-      <p class="hero-made">A product of 4You (Pty) Ltd</p>
     </div>
   </section>
 
   <!-- =========================
-       2. WHAT IS ROOMS4YOU?
+       ABOUT ROOMS4YOU
   ========================== -->
   <div class="form-card premium-card landing-section text-center">
     <div class="section-header mb-0">
-      <span class="section-badge">WHAT IS ROOMS4YOU?</span>
+      <span class="section-badge">About Rooms4You</span>
       <h2 class="page-title home-what-title">
-        A Simpler Way To Rent
+        A simpler way to rent
       </h2>
       <p class="section-subtitle">
-        Rooms4You makes finding and renting a room safe and simple. We're a
-        South African platform built only for room rentals and affordable
-        accommodation, connecting tenants with trusted landlords.
+        Rooms4You is built only for rooms: backyard rooms, commune rooms,
+        student accommodation and short stays. Search for free, then deal
+        directly with the landlord or agent. No commission, no middleman.
       </p>
-    </div>
-  </div>
-
-  <!-- =========================
-       3. THE PROBLEM
-  ========================== -->
-  <div class="form-card premium-card landing-section">
-    <div class="section-header">
-      <span class="section-badge">THE CHALLENGE</span>
-      <h2 class="page-title">The Problem We're Solving</h2>
-      <p class="section-subtitle">
-        Finding a room in South Africa's informal rental market is harder
-        and riskier than it should be.
-      </p>
-    </div>
-
-    <div class="problem-grid">
-      <div class="problem-card">
-        <span class="problem-icon">🚨</span>
-        <p>Rental scams that cost tenants money before they've even seen a room.</p>
-      </div>
-      <div class="problem-card">
-        <span class="problem-icon">🎭</span>
-        <p>Fake listings for rooms that don't exist or aren't actually available.</p>
-      </div>
-      <div class="problem-card">
-        <span class="problem-icon">🔍</span>
-        <p>Difficulty finding affordable rooms without endless scrolling and dead ends.</p>
-      </div>
-      <div class="problem-card">
-        <span class="problem-icon">🏚️</span>
-        <p>No trusted platform focused specifically on affordable accommodation.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- =========================
-       4. OUR SOLUTION
-  ========================== -->
-  <div class="form-card premium-card landing-section">
-    <div class="section-header">
-      <span class="section-badge">THE SOLUTION</span>
-      <h2 class="page-title">How Rooms4You Solves It</h2>
-      <p class="section-subtitle">
-        Built from the ground up to remove the risk and hassle from renting.
-      </p>
-    </div>
-
-    <div class="solution-grid">
-      <div class="solution-card">
-        <div class="solution-icon">✅</div>
-        <h4>Verified Landlords</h4>
-        <p>Our team checks landlords and awards a Verified badge, so you can see who's been vetted.</p>
-      </div>
-      <div class="solution-card">
-        <div class="solution-icon">💬</div>
-        <h4>Secure Messaging</h4>
-        <p>Chat directly with landlords inside the platform, no need to share personal numbers upfront.</p>
-      </div>
-      <div class="solution-card">
-        <div class="solution-icon">🔎</div>
-        <h4>Easy Room Discovery</h4>
-        <p>Search and filter by location, price, and room type in seconds.</p>
-      </div>
-      <div class="solution-card">
-        <div class="solution-icon">🚩</div>
-        <h4>Report Suspicious Listings</h4>
-        <p>A built-in reporting system so the community can flag scams quickly.</p>
-      </div>
-      <div class="solution-card">
-        <div class="solution-icon">💰</div>
-        <h4>Built Only For Rooms</h4>
-        <p>Made for room rentals and affordable accommodation, starting in the township and student-rental markets where the need is greatest.</p>
-      </div>
     </div>
   </div>
 
@@ -175,21 +99,21 @@
       class="form-card premium-card home-stat"
     >
       <h2 class="m-0">{{ room_count }}</h2>
-      <p class="text-muted">Available Rooms</p>
+      <p class="text-muted">Rooms listed</p>
     </div>
 
     <div
       class="form-card premium-card home-stat"
     >
       <h2 class="m-0">{{ landlord_count }}</h2>
-      <p class="text-muted">Landlords</p>
+      <p class="text-muted">Landlords and agents</p>
     </div>
 
     <div
       class="form-card premium-card home-stat"
     >
       <h2 class="m-0">{{ contact_count }}</h2>
-      <p class="text-muted">Connections</p>
+      <p class="text-muted">Tenant enquiries</p>
     </div>
 
     <div
@@ -202,22 +126,22 @@
   {% endif %}
 
   <!-- =========================
-       SERVICES ECOSYSTEM (existing)
+       ROOMS AND GUEST HOUSES
   ========================== -->
+  {# Only live products are shown here; the unreleased ones are in a comment block below. #}
   <div class="form-card premium-card services-showcase landing-section">
 
     <div class="section-header">
       <span class="section-badge">
-        PLATFORM ECOSYSTEM
+        What we offer
       </span>
 
       <h2 class="page-title">
-        Everything You Need To Rent Smarter
+        Rooms and guest houses
       </h2>
 
       <p class="section-subtitle">
-        Room rentals are live today. Guest houses are open to hosts and guests.
-        Moving help and a viewing-safety tool are on hold until they're ready.
+        Long-term rooms from landlords and agents, and short stays from local hosts.
       </p>
     </div>
 
@@ -225,22 +149,23 @@
 
       <div class="service-showcase-card">
         <div class="service-icon">🏠</div>
-        <h3>Rooms4You <span class="home-svc-live">Live</span></h3>
+        <h3>Rooms to rent</h3>
         <p>
-          Rooms to rent across South Africa, listed by private landlords,
-          agents and agencies.
+          Backyard rooms, commune rooms and student accommodation, listed by
+          private landlords and letting agents.
         </p>
       </div>
 
       <a class="service-showcase-card home-svc-link" href="{% url 'stays:guesthouse_list' %}">
         <div class="service-icon">🛏️</div>
-        <h3>Guest houses <span class="home-svc-live">Live</span></h3>
+        <h3>Guest houses</h3>
         <p>
           Short stays from local hosts. Request dates, and pay the host
           directly once they accept.
         </p>
       </a>
 
+      {% comment "Hidden until Bakkie4You and Guardian4You launch" %}
       <a class="service-showcase-card home-svc-link" href="{% url 'services:bakkie_home' %}">
         <div class="service-icon">🚚</div>
         <h3>Bakkie4You {% if BAKKIE4YOU_OPEN %}<span class="home-svc-live">Live</span>{% else %}<span class="home-svc-hold">On hold</span>{% endif %}</h3>
@@ -256,152 +181,129 @@
           Live location sharing for property viewings.{% if not GUARDIAN4YOU_OPEN %} On hold until it can alert your contacts reliably.{% endif %}
         </p>
       </a>
+      {% endcomment %}
 
     </div>
 
   </div>
 
   <!-- =========================
-       5. TRUST & SAFETY (merged with existing trust section)
+       TRUST AND SAFETY
   ========================== -->
   <div class="form-card premium-card trust-section landing-section">
 
     <div class="section-header">
-      <span class="section-badge">TRUST & SAFETY</span>
-      <h2 class="page-title">Why South Africans Trust Rooms4You</h2>
+      <span class="section-badge">Trust and safety</span>
+      <h2 class="page-title">How we keep renting safe</h2>
       <p class="section-subtitle">
-        We built safety into how Rooms4You works from the start, and these are the tools you can use today.
+        What we check, and what you can do if something looks wrong.
       </p>
     </div>
 
     <div class="trust-grid">
 
       <div class="trust-card">
-        <h3>✓ Email Verification</h3>
-        <p>Every account confirms a real email address with a one-time code before it can list or message.</p>
+        <h3>Verified landlords and agents</h3>
+        <p>Our team checks landlords, and agents' PPRA registration, before giving them a Verified badge.</p>
       </div>
 
       <div class="trust-card">
-        <h3>✓ Reporting &amp; Moderation</h3>
-        <p>You can report a suspicious listing or user in a couple of taps, and a member of our team reviews every report.</p>
+        <h3>Verified email on every account</h3>
+        <p>Every account confirms its email address with a one-time code before it can list a room or send a message.</p>
       </div>
 
       <div class="trust-card">
-        <h3>✓ Safer Viewings</h3>
-        <p>Practical <a href="{% url 'safety' %}">safety tips</a> for viewings, including how to spot a rental scam before you pay anything.</p>
+        <h3>Report a listing</h3>
+        <p>Report a suspicious listing or user in two taps. Our team reviews every report.</p>
       </div>
 
       <div class="trust-card">
-        <h3>✓ Direct Communication</h3>
-        <p>Call, WhatsApp or chat with the landlord or agent yourself. Rooms4You doesn't sit in the middle.</p>
+        <h3>Safe viewings</h3>
+        <p>Read our <a href="{% url 'safety' %}">safety tips</a> before a viewing, including how to spot a rental scam before you pay anything.</p>
       </div>
 
       <div class="trust-card">
-        <h3>✓ Free to List, Free to Search</h3>
-        <p>Listing is free forever, with no commission and no move-in fee. Tenants never pay. We earn only from optional paid extras for landlords: Boosts and Pro. <a href="{% url 'pricing_refunds' %}">How we make money</a></p>
+        <h3>Contact landlords directly</h3>
+        <p>Call, WhatsApp or chat with the landlord or agent. We don't sit in the middle.</p>
       </div>
 
       <div class="trust-card">
-        <h3>⚡ Real Response Times</h3>
-        <p>Each landlord's reply time is measured from their real conversations on Rooms4You, so you can see how quickly they usually respond.</p>
+        <h3>Free to search, free to list</h3>
+        <p>Tenants never pay. Listing is free, with no commission or move-in fee. We earn only from optional Boosts and Pro plans for landlords. <a href="{% url 'pricing_refunds' %}">How we make money</a></p>
       </div>
 
       <div class="trust-card">
-        <h3>🔄 Availability You Can Trust</h3>
-        <p>We remind landlords every two weeks to confirm their rooms are still available. Listings that aren't confirmed move down in search.</p>
+        <h3>Landlord reply times</h3>
+        <p>See how quickly each landlord usually replies, worked out from their real conversations on Rooms4You.</p>
+      </div>
+
+      <div class="trust-card">
+        <h3>Up-to-date availability</h3>
+        <p>We ask landlords every two weeks to confirm their rooms are still available. Unconfirmed listings move down in search results.</p>
       </div>
 
     </div>
 
     <div class="home-trust-link">
-      <a href="{% url 'trust:home' %}" class="btn-secondary">See the Full Trust Centre</a>
+      <a href="{% url 'trust:home' %}" class="btn-secondary">Visit the Trust Centre</a>
     </div>
 
   </div>
 
   <!-- =========================
-       6. WHO WE SERVE (merged with existing market section)
+       WHO IT'S FOR
   ========================== -->
   <div class="landing-section">
     <div class="section-header">
-      <span class="section-badge">WHO WE SERVE</span>
-      <h2 class="page-title">Built For Real-World Renting</h2>
+      <span class="section-badge">Who it's for</span>
+      <h2 class="page-title">For tenants, landlords and agents</h2>
     </div>
 
     <div class="audience-grid">
 
       <div class="audience-card">
-        <h3>🏠 Tenants</h3>
+        <h3>Tenants</h3>
         <ul>
-          <li>Find affordable accommodation</li>
-          <li>Save time searching</li>
-          <li>Stay safer while viewing rooms</li>
+          <li>Filter by area, price and room type</li>
+          <li>Contact landlords for free</li>
+          <li>Read safety tips before you view</li>
         </ul>
-        <a href="{% url 'room_list' %}" class="btn-primary">Find a Room</a>
+        <a href="{% url 'room_list' %}" class="btn-primary">Search rooms</a>
       </div>
 
       <div class="audience-card">
-        <h3>🏘 Landlords</h3>
+        <h3>Landlords</h3>
         <ul>
           <li>List rooms free, with no commission</li>
           <li>Tenants contact you directly</li>
           <li>Manage listings and enquiries in one place</li>
         </ul>
-        <a href="{% url 'register' %}?role=landlord" class="btn-primary">List Your Property</a>
-        <a href="{% url 'for_agents' %}" class="home-agent-link">Agent or agency? List free →</a>
+        <a href="{% url 'register' %}?role=landlord" class="btn-primary">List your property</a>
       </div>
 
       <div class="audience-card">
-        <h3>🏢 Agents &amp; Agencies</h3>
+        <h3>Agents and agencies</h3>
         <ul>
           <li>List your rentals free</li>
           <li>Your agency's name on every listing</li>
-          <li>Verified once we've checked your PPRA number</li>
+          <li>Verified badge once we've confirmed your PPRA registration</li>
         </ul>
         <a href="{% url 'for_agents' %}" class="btn-primary">How it works for agents</a>
       </div>
 
-      <div class="audience-card">
-        <h3>🤝 Communities</h3>
-        <ul>
-          <li>Promote safer renting practices</li>
-          <li>Improve access to housing</li>
-          <li>Help reduce fraud together</li>
-        </ul>
-        <a href="{% url 'trust:home' %}" class="btn-secondary">Trust Centre</a>
-      </div>
-
     </div>
   </div>
 
   <!-- =========================
-       7. WHY ROOMS4YOU?
-  ========================== -->
-  <div class="form-card premium-card landing-section text-center">
-    <div class="section-header home-why-header">
-      <span class="section-badge">WHY ROOMS4YOU?</span>
-      <h2 class="page-title">Simple Reasons To Choose Us</h2>
-    </div>
-
-    <div class="why-grid">
-      <span class="why-chip">🇿🇦 South African Focused</span>
-      <span class="why-chip">💰 Affordable Housing</span>
-      <span class="why-chip">🛡 Built For Trust</span>
-      <span class="why-chip">📱 Mobile Friendly</span>
-      <span class="why-chip">🔒 Secure Platform</span>
-    </div>
-  </div>
-
-  <!-- =========================
-       HOW IT WORKS (existing)
+       HOW IT WORKS
   ========================== -->
   <div class="form-card premium-card landing-section">
-    <h2 class="page-title text-center">How Rooms4You Works</h2>
+    <h2 class="page-title text-center">How it works</h2>
 
     <div class="dashboard-grid home-steps">
       <div class="text-center">
         <div class="step-number">1</div>
-        <h3>Discover</h3>
+        <h3>Search</h3>
         <p class="text-muted">
           Browse rooms by area, price and room type.
         </p>
@@ -409,7 +311,7 @@
 
       <div class="text-center">
         <div class="step-number">2</div>
-        <h3>Connect</h3>
+        <h3>Contact</h3>
         <p class="text-muted">
           Call, WhatsApp or chat with the landlord or agent.
         </p>
@@ -417,103 +319,49 @@
 
       <div class="text-center">
         <div class="step-number">3</div>
-        <h3>Move In</h3>
-        <p class="text-muted">Arrange a viewing and move with confidence.</p>
+        <h3>View and move in</h3>
+        <p class="text-muted">See the room in person before you pay anything.</p>
       </div>
     </div>
   </div>
 
   <!-- =========================
-       8. ABOUT THE COMPANY (short teaser)
-       Full company story, founder bio, vision & mission live on the
-       About page - repeating them here just made the home page long
-       without adding anything a first-time visitor needs before they
-       find a room. This keeps the credibility signal (real founder,
-       real company) without the duplication.
-  ========================== -->
-  <div class="form-card premium-card landing-section text-center">
-    <span class="section-badge">ABOUT THE COMPANY</span>
-    <h2 class="page-title">Built by 4You (Pty) Ltd</h2>
-
-    <p class="section-subtitle">
-      Rooms4You is the first product from 4You (Pty) Ltd. Alex Thabiso Morea
-      founded it to bring trust and transparency to the way rooms are rented
-      across South Africa.
-    </p>
-
-    <a href="{% url 'about' %}" class="btn-secondary">Learn More About Us</a>
-  </div>
-
-  <!-- =========================
-       12. CORE VALUES
-  ========================== -->
-  <div class="form-card premium-card landing-section text-center">
-    <span class="section-badge">WHAT DRIVES US</span>
-    <h2 class="page-title">Core Values</h2>
-
-    <div class="values-grid">
-      <span class="value-chip">🎯 Quality</span>
-      <span class="value-chip">🤝 Responsibility</span>
-      <span class="value-chip">🛡 Integrity</span>
-      <span class="value-chip">💬 Honesty</span>
-      <span class="value-chip">💡 Innovation</span>
-      <span class="value-chip">🌍 Community</span>
-    </div>
-  </div>
-
-  <!-- =========================
-       13. CURRENT STATUS
+       BETA NOTICE
   ========================== -->
   <div class="landing-section">
     <div class="status-banner">
       <span class="status-dot"></span>
       <div>
-        <h3>Currently in Public Beta</h3>
+        <h3>Public beta</h3>
         <p>
-          Rooms4You is new and still growing. We're signing up landlords now, and
-          tenants can search and contact them today. Tell us what to improve:
-          <a href="{% url 'contact' %}">contact us</a>.
+          Tenants can search and contact landlords today, and new listings are
+          added as landlords join. Spotted a problem?
+          <a href="{% url 'contact' %}">Let us know</a>.
         </p>
       </div>
     </div>
   </div>
 
   <!-- =========================
-       FINAL CTA (existing)
+       FINAL CTA
   ========================== -->
   <div
     class="form-card landing-section home-cta"
   >
     <h2 class="home-cta-title">
-      Ready to Find Your Next Home?
+      Find your next room
     </h2>
 
     <p class="text-muted home-cta-text">
-      Rooms4You makes finding and renting a room safe and simple. We're starting with the township market in Pretoria, where the need is greatest, and growing from there.
+      Rooms to rent in and around Pretoria, from Mamelodi and Soshanguve to Atteridgeville and Midrand.
     </p>
 
     <a
       href="{% url 'room_list' %}"
       class="btn-primary home-cta-btn"
     >
-      Browse Available Rooms
+      Browse rooms
     </a>
-  </div>
-
-  <!-- =========================
-       14. CONTACT (short teaser)
-       Full contact details already live in the footer on every page
-       and on the dedicated Contact page - repeating the email/social
-       grid here was pure duplication.
-  ========================== -->
-  <div class="form-card premium-card landing-section text-center">
-    <span class="section-badge">GET IN TOUCH</span>
-    <h2 class="page-title">Get in touch</h2>
-    <p class="section-subtitle">
-      If you have a question or a partnership idea, or you've noticed something
-      that doesn't look right, we'd love to hear from you.
-    </p>
-    <a href="{% url 'contact' %}" class="btn-primary">Contact us</a>
   </div>
 
 </div>

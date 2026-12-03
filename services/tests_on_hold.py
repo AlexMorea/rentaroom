@@ -52,11 +52,29 @@ class ServicesOnHoldTests(TestCase):
 
         self.assertNotContains(resp, reverse("services:register_bakkie_driver"))
 
-    def test_home_shows_both_as_on_hold(self):
+    def test_home_hides_both_until_they_launch(self):
         resp = self.client.get(reverse("home"))
 
-        self.assertNotContains(resp, reverse("services:register_bakkie_driver"))
-        self.assertContains(resp, '<span class="home-svc-hold">On hold</span>', count=2)
+        for text in (
+            reverse("services:register_bakkie_driver"),
+            reverse("services:bakkie_home"),
+            reverse("services:guardian_home"),
+            "Bakkie4You",
+            "Guardian4You",
+            "home-svc-hold",
+        ):
+            self.assertNotContains(resp, text)
+
+    def test_safety_panel_hides_both_for_signed_in_tenants(self):
+        user = User.objects.create_user("p@example.com", "p@example.com", "Blue7Taxi!Rain")
+        self.client.force_login(user)
+
+        resp = self.client.get(reverse("home"))
+
+        self.assertContains(resp, 'id="safetyPanel"')
+        self.assertContains(resp, f'href="{reverse("trust:stay_safe")}"')
+        self.assertNotContains(resp, reverse("services:bakkie_home"))
+        self.assertNotContains(resp, reverse("services:guardian_home"))
 
 
 @override_settings(BAKKIE4YOU_OPEN=True)
