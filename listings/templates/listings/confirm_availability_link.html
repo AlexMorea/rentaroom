@@ -1,24 +1,26 @@
-{% extends "listings/base.html" %} {% block content %}
+{% extends "listings/base.html" %}
+{% block title %}Your listing | Rooms4You{% endblock %}
+{% block content %}
 
 <div class="auth-shell">
   <div class="auth-card text-center">
 
     {% if error %}
 
-      <h2 class="auth-title">Link expired or invalid</h2>
+      <h2 class="auth-title">This link has expired</h2>
       <p class="auth-note">
-        This confirmation link is either too old or has already been used.
-        You can still confirm or update your listing from your dashboard.
+        This link is too old or has already been used. You can still confirm
+        or update your listing from your dashboard.
       </p>
-      <a class="btn-primary auth-btn" href="{% url 'landlord_rooms' %}">Go to My Listings</a>
+      <a class="btn-primary auth-btn" href="{% url 'landlord_rooms' %}">Go to my listings</a>
 
     {% elif action == "confirm" %}
 
-      <h2 class="auth-title">✅ Thanks, your listing is confirmed</h2>
+      <h2 class="auth-title">Thanks, your listing is confirmed</h2>
       <p class="auth-note">
-        "{{ room.title }}" is confirmed up to date and will keep showing as available.
+        "{{ room.title }}" is confirmed as up to date and will keep showing as available.
       </p>
-      <a class="btn-primary auth-btn" href="{% url 'room_detail' room.id %}">View Listing</a>
+      <a class="btn-primary auth-btn" href="{% url 'room_detail' room.id %}">View listing</a>
 
     {% elif action == "vacate" %}
 
@@ -28,7 +30,7 @@
         join your waitlist for when it opens up again. You can switch it back to available
         any time from your dashboard.
       </p>
-      <a class="btn-primary auth-btn" href="{% url 'landlord_rooms' %}">Go to My Listings</a>
+      <a class="btn-primary auth-btn" href="{% url 'landlord_rooms' %}">Go to my listings</a>
 
     {% endif %}
 

@@ -168,11 +168,14 @@ class AgentListingDisplayTests(TestCase):
 
         resp = self.client.get(reverse("room_detail", args=[room.id]))
 
-        self.assertContains(resp, "Contact Agency")
-        self.assertContains(resp, "WhatsApp Agency")
+        self.assertContains(resp, "Contact agency")
+        self.assertContains(resp, "WhatsApp agency")
         self.assertContains(resp, "Sunrise Rentals")
         self.assertContains(resp, "Letting agency")
-        self.assertNotContains(resp, "Contact Landlord")
+        # This page's own buttons name the agency (the site-wide Help tip
+        # still says "Contact landlord" in general terms).
+        self.assertNotContains(resp, "WhatsApp landlord")
+        self.assertNotContains(resp, "Call landlord")
         # Not verified yet: the number isn't vouched for.
         self.assertNotContains(resp, "PPRA no. FFC123")
 
@@ -227,7 +230,8 @@ class ForAgentsPageTests(TestCase):
 
         self.assertContains(resp, reverse("register") + "?role=agency")
         self.assertContains(resp, reverse("register") + "?role=agent")
-        self.assertContains(resp, "Listing is free forever")
+        self.assertContains(resp, "Listing is free")
+        self.assertNotContains(resp, "forever")
         self.assertContains(resp, "No commission and no move-in fee")
         self.assertContains(resp, "Tenants never pay")
 

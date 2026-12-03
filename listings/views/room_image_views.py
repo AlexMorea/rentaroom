@@ -41,6 +41,13 @@ def is_valid_room_image(img) -> bool:
     return True
 
 
+def photo_count(n: int) -> str:
+    return f"{n} photo{'s' if n != 1 else ''}"
+
+
+FULL_LISTING_MESSAGE = "This listing already has 10 photos. Delete one to add another."
+
+
 def skipped_images_message(skipped: int) -> str:
     return (
         f"{skipped} file{'s' if skipped != 1 else ''} couldn't be added. "
@@ -99,7 +106,7 @@ def upload_room_images(request, room_id):
         uploads = request.FILES.getlist("images")
 
         if not uploads:
-            messages.error(request, "Please select images.")
+            messages.error(request, "Please choose at least one photo.")
             return redirect("upload_room_images", room.id)
 
         existing_count = room.images.count()
@@ -107,10 +114,7 @@ def upload_room_images(request, room_id):
         remaining = max(0, 10 - existing_count)
 
         if remaining <= 0:
-            messages.error(
-                request,
-                "Maximum 10 images reached."
-            )
+            messages.error(request, FULL_LISTING_MESSAGE)
             return redirect("edit_room_images", pk=room.id)
 
         uploads = uploads[:remaining]
@@ -123,7 +127,7 @@ def upload_room_images(request, room_id):
         if uploaded_count:
             messages.success(
                 request,
-                f"{uploaded_count} photo{'s' if uploaded_count != 1 else ''} added."
+                f"{photo_count(uploaded_count)} added."
             )
 
         else:
@@ -163,7 +167,7 @@ def delete_room_image(request, image_id):
     with transaction.atomic():
         image.delete()
 
-    messages.success(request, "Image deleted successfully.")
+    messages.success(request, "Photo deleted.")
 
     return redirect("edit_room_images", pk=room_id)
 
@@ -182,7 +186,7 @@ def edit_room_images(request, pk):
             deleted_count = qs.count()
             qs.delete()
             if deleted_count:
-                messages.success(request, f"Deleted {deleted_count} image(s).")
+                messages.success(request, f"{photo_count(deleted_count)} deleted.")
 
         # --- Upload next (respect total max) ---
         current_count = RoomImage.objects.filter(room=room).count()
@@ -193,7 +197,7 @@ def edit_room_images(request, pk):
             if remaining_slots <= 0:
                 messages.error(
                     request,
-                    f"You already have {MAX_IMAGES_PER_ROOM} images. Delete some first to upload new ones.",
+                    FULL_LISTING_MESSAGE,
                 )
             else:
                 to_add = uploads[:remaining_slots]
@@ -202,7 +206,8 @@ def edit_room_images(request, pk):
                 if added:
                     messages.success(
                         request,
-                        f"Uploaded {added} image(s). ({RoomImage.objects.filter(room=room).count()}/{MAX_IMAGES_PER_ROOM})",
+                        f"{photo_count(added)} added. This listing now has "
+                        f"{RoomImage.objects.filter(room=room).count()} of {MAX_IMAGES_PER_ROOM}.",
                     )
                 if skipped:
                     messages.warning(request, skipped_images_message(skipped))
@@ -210,7 +215,8 @@ def edit_room_images(request, pk):
                 if len(uploads) > remaining_slots:
                     messages.warning(
                         request,
-                        f"Only {remaining_slots} image(s) were added (max {MAX_IMAGES_PER_ROOM} per room).",
+                        f"A listing can have up to {MAX_IMAGES_PER_ROOM} photos, so only "
+                        f"{photo_count(remaining_slots)} could be added.",
                     )
 
         return redirect("edit_room_images", pk=pk)

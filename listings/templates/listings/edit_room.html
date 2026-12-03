@@ -1,37 +1,39 @@
-{% extends "listings/base.html" %} {% load static %} {% block content %}
+{% extends "listings/base.html" %} {% load static %}
 
-{% block title %}Edit Room | Rooms4You{% endblock %}
+{% block title %}Edit listing | Rooms4You{% endblock %}
 
-<h1 class="page-title">Edit Room</h1>
+{% block content %}
+
+<h1 class="page-title">Edit listing</h1>
 
 <div class="form-shell">
   <div class="guide-box">
     <h3 class="guide-title">Quick guide</h3>
     <div class="guide-grid">
       <div class="guide-item">
-        <div class="guide-label">📍 Location</div>
+        <div class="guide-label">Location</div>
         <div class="guide-text">
           Public area tenants see. Example: "Mamelodi East, Pretoria".
         </div>
       </div>
       <div class="guide-item">
-        <div class="guide-label">🏠 Full Address</div>
+        <div class="guide-label">Street address</div>
         <div class="guide-text">
-          Required for safety verification. Example: "123 Tsutsuma St, Mamelodi
-          East, Pretoria".
+          We use it to check the listing is real. Tenants don't see it.
+          Example: "123 Tsutsuma St, Mamelodi East, Pretoria".
         </div>
       </div>
       <div class="guide-item">
-        <div class="guide-label">🏘️ Units</div>
+        <div class="guide-label">Units</div>
         <div class="guide-text">
-          Multi-unit example: <strong>6/12</strong> available now. Occupied-from
-          auto-sets <strong>available units = 0</strong>.
+          Several identical rooms: e.g. <strong>6 of 12</strong> free now. If you
+          choose "Occupied (available from)", units available now changes to <strong>0</strong>.
         </div>
       </div>
       <div class="guide-item">
-        <div class="guide-label">📅 Available from</div>
+        <div class="guide-label">Available from</div>
         <div class="guide-text">
-          Only enabled when status is "Occupied (available from)".
+          Only needed if you choose "Occupied (available from)".
         </div>
       </div>
     </div>
@@ -42,7 +44,7 @@
 
     {% if form.non_field_errors %}
     <div class="form-alert form-alert-error">
-      <strong>Fix these issues:</strong>
+      <strong>Please fix these first:</strong>
       <div>{{ form.non_field_errors }}</div>
     </div>
     {% endif %}
@@ -50,7 +52,7 @@
     {% form_legend %}
 
     <div class="form-grid">
-      <div class="form-section-title">🏡 Basic Info</div>
+      <div class="form-section-title">The room</div>
 
       <div class="form-field">
         <label for="id_title">Title {% mark form.title %}</label>
@@ -60,14 +62,14 @@
       </div>
 
       <div class="form-field">
-        <label for="id_price">Price (ZAR) {% mark form.price %}</label>
+        <label for="id_price">Monthly rent (R) {% mark form.price %}</label>
         {{ form.price }} {% if form.price.errors %}
         <div class="field-error">{{ form.price.errors }}</div>
         {% endif %}
       </div>
 
       <div class="form-field">
-        <label for="id_deposit_amount">Deposit (ZAR) {% mark form.deposit_amount %}</label>
+        <label for="id_deposit_amount">Deposit (R) {% mark form.deposit_amount %}</label>
         {{ form.deposit_amount }}
         <small class="field-hint">Leave blank if this room has no deposit.</small>
         {% if form.deposit_amount.errors %}
@@ -76,13 +78,13 @@
       </div>
 
       <div class="form-field">
-        <label for="id_room_type">Room Type {% mark form.room_type %}</label>
+        <label for="id_room_type">Room type {% mark form.room_type %}</label>
         {{ form.room_type }} {% if form.room_type.errors %}
         <div class="field-error">{{ form.room_type.errors }}</div>
         {% endif %}
       </div>
 
-      <div class="form-section-title">📍 Location</div>
+      <div class="form-section-title">Where it is</div>
 
       <div class="form-field">
         <label for="id_location">Location {% mark form.location %}</label>
@@ -94,7 +96,7 @@
       </div>
 
       <div class="form-field">
-        <label for="id_full_address">Full Address {% mark form.full_address %}</label>
+        <label for="id_full_address">Street address {% mark form.full_address %}</label>
         {{ form.full_address }}
         <small class="field-hint">
           Street address for verification. Tenants see only the public location.
@@ -133,7 +135,7 @@
       </div>
 
       <div class="form-field">
-        <label for="id_postal_code">Area / Postal Code {% mark form.postal_code %}</label>
+        <label for="id_postal_code">Postal code {% mark form.postal_code %}</label>
         {{ form.postal_code }}
         <small class="field-hint">Example: "0122".</small>
         {% if form.postal_code.errors %}
@@ -141,7 +143,7 @@
         {% endif %}
       </div>
 
-      <div class="form-section-title">📞 Contact Details</div>
+      <div class="form-section-title">Contact details</div>
 
       <div class="form-field">
         <label for="id_contact_phone">Phone number for calls {% mark form.contact_phone %}</label>
@@ -158,13 +160,13 @@
       </div>
 
       <div class="form-field">
-        <label for="id_contact_email">Email Address {% mark form.contact_email %}</label>
+        <label for="id_contact_email">Email address {% mark form.contact_email %}</label>
         {{ form.contact_email }} {% if form.contact_email.errors %}
         <div class="field-error">{{ form.contact_email.errors }}</div>
         {% endif %}
       </div>
 
-      <div class="form-section-title">📦 Availability</div>
+      <div class="form-section-title">Availability</div>
 
       <div class="form-field inline">
         <label for="id_is_available">Available</label>
@@ -182,7 +184,7 @@
 
         <div class="form-grid">
           <div class="form-field">
-            <label for="id_total_units">Total Units (Identical rooms) {% mark form.total_units %}</label>
+            <label for="id_total_units">Total units (identical rooms) {% mark form.total_units %}</label>
             {{ form.total_units }}
             <small class="field-hint">If you only have one room, leave this as <strong>1</strong>.</small>
             {% if form.total_units.errors %}
@@ -191,7 +193,7 @@
           </div>
 
           <div class="form-field">
-            <label for="id_available_units">Units Available Now {% mark form.available_units %}</label>
+            <label for="id_available_units">Units available now {% mark form.available_units %}</label>
             {{ form.available_units }}
             <small class="field-hint">
               If you choose <strong>Occupied (available from)</strong>, this
@@ -203,7 +205,7 @@
           </div>
 
           <div class="form-field">
-            <label for="id_availability_status">Availability Status {% mark form.availability_status %}</label>
+            <label for="id_availability_status">Availability {% mark form.availability_status %}</label>
             {{ form.availability_status }} {% if form.availability_status.errors %}
             <div class="field-error">{{ form.availability_status.errors }}</div>
             {% endif %}

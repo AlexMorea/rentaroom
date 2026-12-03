@@ -6,18 +6,18 @@
 
 <div
  class="li-header">
-  <h1 class="page-title m-0">All Images</h1>
+  <h1 class="page-title m-0">All photos</h1>
   <a href="{% url 'dashboard' %}" class="btn-secondary">Back</a>
 </div>
 
 <div
  class="li-total">
-  <strong>Total images:</strong> {{ image_count }}
+  <strong>Total photos:</strong> {{ image_count }}
 </div>
 
 <!-- ✅ One loop only, no if/else around it -->
 <div class="form-card">
-  <h3 class="li-heading">Your uploaded images</h3>
+  <h3 class="li-heading">Your photos</h3>
 
   <div
    class="li-grid">
@@ -44,7 +44,7 @@
             class="btn-secondary"
             href="{% url 'edit_room_images' img.room.id %}"
           >
-            Manage room images
+            Manage photos
           </a>
         </div>
       </div>
@@ -52,8 +52,8 @@
     {% empty %}
     <div
      class="li-empty">
-      <p class="li-empty-text">No images uploaded yet.</p>
-      <a href="{% url 'create_room' %}" class="btn-primary">List Your Room in 2 Minutes</a>
+      <p class="li-empty-text">No photos yet.</p>
+      <a href="{% url 'create_room' %}" class="btn-primary">List a room</a>
     </div>
     {% endfor %}
   </div>

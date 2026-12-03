@@ -16,24 +16,21 @@
 <div class="form-shell">
   <div class="form-card">
     <p class="mt-0">
-      <strong>Rooms4You</strong> makes finding and renting a room safe and
-      simple. We're a South African platform built only for room rentals and
-      affordable accommodation, starting with the township market, where the
-      need is greatest. It's a sector that has long relied on informal channels
-      like Facebook groups, WhatsApp, and word of mouth.
+      <strong>Rooms4You</strong> is a South African platform for renting rooms
+      and affordable accommodation. We started in Pretoria's townships, where
+      most rooms are still advertised in Facebook groups, on WhatsApp and by
+      word of mouth.
     </p>
 
     <p>
-      These channels often expose tenants to scams, fake listings, and unsafe
-      transactions. At the same time, landlords struggle to find serious tenants
-      and fill vacancies efficiently.
+      Those channels make it easy for scammers to post fake rooms and ask for
+      money upfront, and hard for landlords to find serious tenants.
     </p>
 
     <h3 id="mission" class="about-heading">Our mission</h3>
     <p>
-      To bring <strong>trust, technology and convenience</strong> to the way
-      rooms are rented in South Africa, so that finding an affordable room is
-      safer, quicker and more transparent for everyone.
+      To make finding an affordable room in South Africa safer, quicker and
+      more transparent.
     </p>
 
     <h3 class="about-heading">What we do</h3>
@@ -46,9 +43,11 @@
     <h3 class="about-heading">What we offer today</h3>
     <ul class="ab-list">
       <li><strong>Room rentals</strong> <span class="ab-live">Live</span>: free for tenants, free to list for landlords, agents and agencies.</li>
-      <li><strong>Guest houses &amp; BnBs</strong> <span class="ab-live">Live</span>: hosts list free; guests request dates and pay the host directly.</li>
+      <li><strong>Guest houses and B&amp;Bs</strong> <span class="ab-live">Live</span>: hosts list free; guests request dates and pay the host directly.</li>
+      {% comment "Hidden until Bakkie4You and Guardian4You launch. Routes, models and the BAKKIE4YOU_OPEN / GUARDIAN4YOU_OPEN switches are unchanged." %}
       <li><strong>Bakkie4You</strong> {% if BAKKIE4YOU_OPEN %}<span class="ab-live">Live</span>: moving help for tenants.{% else %}<span class="ab-hold">On hold</span>: moving help for tenants. We're finishing the legal work first, so there are no driver sign-ups or bookings yet.{% endif %}</li>
       <li><strong>Guardian4You</strong> {% if GUARDIAN4YOU_OPEN %}<span class="ab-live">Live</span>: live location sharing during viewings.{% else %}<span class="ab-hold">On hold</span>: a viewing-safety tool. It stays on hold until it can alert your contacts reliably.{% endif %}</li>
+      {% endcomment %}
     </ul>
 
     <h3 class="about-heading">How we build trust</h3>
@@ -63,66 +62,33 @@
 
     <h3 class="about-heading">How we make money</h3>
     <p>
-      Tenants never pay. Listing is free forever, with no commission and no move-in fee. We earn only from two
+      Tenants never pay. Listing is free, with no commission and no move-in fee. We earn only from two
       optional extras for landlords and agents: <strong>Boosts</strong> (paid visibility for a listing) and
       <strong>Pro</strong> (a monthly membership). Boosts go on sale when the app opens to tenants on
       4 January 2027, and Founding members get Pro free until 30 April 2027.
       <a class="auth-link" href="{% url 'pricing_refunds' %}#money">See pricing</a>.
     </p>
 
-    <h3 class="about-heading">What we believe</h3>
-    <p>
-      Affordable housing deserves the same level of technology and trust as
-      premium property markets.
-    </p>
-
-    <p>
-      Listings are where we started, but our aim is bigger:
-      <strong>
-        we want every tenant and landlord in South Africa to be able to rent a
-        room with confidence.
-      </strong>
-    </p>
-
     <div
      class="about-founder">
-      <h3 class="mt-0">Meet Our Founder</h3>
+      <h3 class="mt-0">Our founder</h3>
 
       <p>
-        <strong><a class="auth-link" href="https://www.instagram.com/mathmetix_" target="_blank">Alex "MathMetiX" Morea</a></strong> is the <strong>Founder &amp; CEO of
-        Rooms4You</strong>, a South African proptech company dedicated to building
-        the next generation of trusted rental technology for Africa. A software
-        developer, entrepreneur, and product strategist, he has led the company's
-        vision, architecture, and execution from day one, with a mission to make
-        renting safer, simpler, and more transparent.
+        <strong><a class="auth-link" href="https://www.instagram.com/mathmetix_" target="_blank">Alex "MathMetiX" Morea</a></strong> is the founder and CEO of Rooms4You.
+        A software developer, Alex started Rooms4You after seeing how often people
+        looking for a room through informal channels lost money to scams and fake
+        listings, and has designed and built the platform from day one.
       </p>
 
-      <p>
-        After witnessing the risks, scams, and frustrations that many people face
-        when searching for accommodation through informal channels, Alex set out to
-        build a safer, smarter, and more trusted platform where tenants and
-        landlords can connect with confidence.
-      </p>
-
+      {% comment "Hidden until Bakkie4You and Guardian4You launch." %}
       <p>
         Rooms4You starts with room rentals and guest houses, with more planned:
         <strong>Guardian4You</strong> for safer viewings and <strong>Bakkie4You</strong>
         for moving day, both on hold until they can be offered properly.
       </p>
-
-      <p>
-        Today, Alex is leading Rooms4You's mission to build the trust infrastructure
-        for South Africa's rental economy through technology, verification,
-        transparency, and community-driven growth, with a long-term vision of
-        expanding trusted rental solutions across Africa.
-      </p>
+      {% endcomment %}
     </div>
 
-
-    <p
-     class="about-tagline">
-      Connecting Spaces To Faces.
-    </p>
   </div>
 </div>
 

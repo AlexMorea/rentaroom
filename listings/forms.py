@@ -663,6 +663,9 @@ class ProfileUpdateForm(forms.ModelForm):
 
         return whatsapp
 
+DUPLICATE_LISTING_MESSAGE = "You already have a listing with this title, area, room type and price."
+
+
 class RoomForm(forms.ModelForm):
     class Meta:
         model = Room
@@ -810,7 +813,7 @@ class RoomForm(forms.ModelForm):
         self.fields["province"].help_text = "Example: Gauteng"
 
         self.fields["full_address"].help_text = (
-            "Exact street address for Google Maps."
+            "Your street address. Only our team sees it."
         )
 
         self.fields["total_units"].label = "Total units"
@@ -885,7 +888,7 @@ class RoomForm(forms.ModelForm):
             if not cleaned.get("contact_phone") and "contact_phone" not in self.errors:
                 self.add_error(
                     "contact_phone",
-                    "Landlords must provide a contact phone number."
+                    "Please add a number tenants can call."
                 )
 
         # availability
@@ -908,7 +911,7 @@ class RoomForm(forms.ModelForm):
         if status == "from" and not available_from:
             self.add_error(
                 "available_from",
-                "Choose available date."
+                "Please choose the date the room becomes available."
             )
 
         if status == "mixed" and (
@@ -916,7 +919,7 @@ class RoomForm(forms.ModelForm):
         ):
             self.add_error(
                 "available_units",
-                "Must be between 1 and total_units-1."
+                'For "Some available now", enter a number between 1 and one less than your total units.'
             )
 
         # duplicate protection
@@ -933,9 +936,7 @@ class RoomForm(forms.ModelForm):
                 qs = qs.exclude(pk=self.instance.pk)
 
             if qs.exists():
-                raise ValidationError(
-                    "You already posted this listing."
-                )
+                raise ValidationError(DUPLICATE_LISTING_MESSAGE)
             
             if not cleaned.get("location"):
                 self.add_error(

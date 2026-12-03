@@ -52,14 +52,16 @@ class Room(models.Model):
         ]
         
     ROOM_TYPES: ClassVar[list[tuple[str, str]]] = [
-        ("Single Room", "Single Room"),
-        ("Shared Room", "Shared Room"),
+        # The values are search keys and stored data (see listings/search.py)
+        # - change only the labels people see.
+        ("Single Room", "Single room"),
+        ("Shared Room", "Shared room"),
         ("Bachelor", "Bachelor"),
         ("Ensuite", "Ensuite"),
-        ("Student Accommodation", "Student Accommodation"),
+        ("Student Accommodation", "Student accommodation"),
         ("Backroom", "Backroom"),
         ("Cottage", "Cottage"),
-        ("Apartment", "Apartment")
+        ("Apartment", "Flat / apartment")
     ]
 
     AVAILABILITY_CHOICES: ClassVar[list[tuple[str, str]]] = [

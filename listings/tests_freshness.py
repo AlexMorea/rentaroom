@@ -208,14 +208,14 @@ class ConfirmAvailabilityLinkTests(TestCase):
     def test_garbage_token_shows_error_not_500(self):
         resp = self.client.get(reverse("confirm_availability_via_link", args=["not-a-real-token"]))
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "expired or invalid")
+        self.assertContains(resp, "This link has expired")
 
     def test_token_for_deleted_room_shows_error_not_500(self):
         token = self._token("confirm")
         self.room.delete()
         resp = self.client.get(reverse("confirm_availability_via_link", args=[token]))
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "expired or invalid")
+        self.assertContains(resp, "This link has expired")
 
 
 class FlagStaleListingsCommandTests(TestCase):

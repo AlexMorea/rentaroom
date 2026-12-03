@@ -119,7 +119,7 @@
       {% if room.deposit_amount %}
         <p class="rc-deposit-line">R{{ room.deposit_amount|intcomma }} deposit</p>
       {% else %}
-        <p class="rc-deposit-line rc-deposit-none">✓ No deposit required</p>
+        <p class="rc-deposit-line rc-deposit-none">No deposit</p>
       {% endif %}
 
       <h3 class="room-title rc-title">{{ room.title }}</h3>
@@ -173,7 +173,7 @@
         {% if user.is_authenticated %}
           <span class="rc-cta-note">Tap for all photos, details and the {{ lister_word }}'s number</span>
         {% else %}
-          <span class="rc-cta-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> {{ lister_word|capfirst }}'s number &amp; WhatsApp unlock with a free account</span>
+          <span class="rc-cta-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> Free account needed to see the {{ lister_word }}'s number and WhatsApp</span>
         {% endif %}
       </div>
       {% endwith %}{% endwith %}

@@ -171,7 +171,7 @@ class ResponseTimeTemplateTests(TestCase):
         resp = self.client.get(reverse("room_detail", args=[self.room.id]))
         body = resp.content.decode()
         self.assertIn("Usually responds within an hour", body)
-        self.assertIn("⚡", body)
+        self.assertIn("rd-check-chip-fast", body)  # styled as fast; no emoji
 
     def test_room_card_shows_fast_responder_badge(self):
         resp = self.client.get(reverse("room_list"))

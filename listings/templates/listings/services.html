@@ -3,15 +3,15 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/listings/services.css' %}" />
 {% endblock %}
- {% block title %}Our Services | Rooms4You{% endblock %}
+ {% block title %}Services | Rooms4You{% endblock %}
 {% block meta_description %}What Rooms4You offers: free room search for tenants, free listings for landlords, agents and agencies, guest houses, and how we make money (optional Boosts and Pro only).{% endblock %}
 {% block content %}
 
 <div class="sv-wrap">
-  <h1 class="page-title">Our Services</h1>
+  <h1 class="page-title">Services</h1>
   <p class="sv-lead">
     Rooms4You is a South African room and rental app. Tenants find a room and contact the landlord or agent
-    directly. <strong>Tenants never pay, listing is free forever</strong>, and there's no commission and no
+    directly. <strong>Tenants never pay, listing is free</strong>, and there's no commission and no
     move-in fee. We're a listing platform, not an agency.
   </p>
 
@@ -76,10 +76,11 @@
   <h2 class="sv-subtitle">More from Rooms4You</h2>
   <div class="sv-grid sv-grid-3">
     <a class="form-card sv-mini" href="{% url 'stays:guesthouse_list' %}">
-      <span class="sv-icon" aria-hidden="true">🛏️</span>
+      <span class="sv-icon" aria-hidden="true"><i class="fa-solid fa-bed"></i></span>
       <h3>Guest houses <span class="sv-status sv-status-live">Live</span></h3>
       <p>Hosts list free. Guests request dates, and once the host accepts, you pay the host directly. We don't charge either of you.</p>
     </a>
+    {% comment "Hidden until Bakkie4You and Guardian4You launch. Routes, models and the BAKKIE4YOU_OPEN / GUARDIAN4YOU_OPEN switches are unchanged." %}
     <a class="form-card sv-mini" href="{% url 'services:bakkie_home' %}">
       <span class="sv-icon" aria-hidden="true">🚚</span>
       <h3>Bakkie4You {% if BAKKIE4YOU_OPEN %}<span class="sv-status sv-status-live">Live</span>{% else %}<span class="sv-status sv-status-hold">On hold</span>{% endif %}</h3>
@@ -90,8 +91,9 @@
       <h3>Guardian4You {% if GUARDIAN4YOU_OPEN %}<span class="sv-status sv-status-live">Live</span>{% else %}<span class="sv-status sv-status-hold">On hold</span>{% endif %}</h3>
       <p>{% if GUARDIAN4YOU_OPEN %}Share your live location with someone you trust during a viewing.{% else %}A viewing-safety tool, on hold until it can alert your contacts reliably.{% endif %}</p>
     </a>
+    {% endcomment %}
     <a class="form-card sv-mini" href="{% url 'trust:home' %}">
-      <span class="sv-icon" aria-hidden="true">🛡️</span>
+      <span class="sv-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
       <h3>Trust Centre <span class="sv-status sv-status-live">Live</span></h3>
       <p>Safety guidance, scam warnings and fraud reporting.</p>
     </a>
@@ -105,7 +107,7 @@
     </div>
     <div class="stat-card" data-count="{{ contacts_made }}">
       <div class="stat-number">0</div>
-      <div class="stat-label">Tenant connections made</div>
+      <div class="stat-label">Tenant enquiries</div>
     </div>
     <div class="stat-card" data-count="{{ move_ins }}">
       <div class="stat-number">0</div>
@@ -114,13 +116,11 @@
   </div>
 
   <section class="form-card sv-why">
-    <h2>Why it matters</h2>
+    <h2>Never pay for a phone number</h2>
     <p>
-      Too many South Africans still find rooms through unsafe, informal channels, and pay unregistered
-      "finders" just to get a phone number. Rooms4You brings order, safety and trust to renting: free for tenants,
-      free to list, and a Verified badge only after our own checks.
+      Some people charge tenants a "finder's fee" just to share a landlord's number. On Rooms4You, every
+      number is free once you have an account, and we never ask tenants for money.
     </p>
-    <p class="sv-tagline">We want renting a room to feel safe for tenants and landlords alike.</p>
   </section>
 </div>
 
