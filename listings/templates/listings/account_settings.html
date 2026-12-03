@@ -12,14 +12,14 @@
   <div class="as-header">
     <div>
       <h1 class="page-title as-title">Settings</h1>
-      <p class="text-muted as-subtitle">Manage your password, sign-in security and account.</p>
+      <p class="text-muted as-subtitle">Manage your password, trusted devices and account.</p>
     </div>
     <a class="btn-secondary" href="{% url 'profile' %}">← Back to profile</a>
   </div>
 
   <!-- PERSONAL INFO -->
   <div class="form-card as-card">
-    <div class="as-section-title">👤 Personal info</div>
+    <div class="as-section-title">Personal info</div>
     <p class="text-muted as-card-copy">
       Your name, email, phone and address live on your profile.
     </p>
@@ -28,12 +28,12 @@
 
   <!-- SECURITY -->
   <div class="form-card as-card">
-    <div class="as-section-title">🔒 Security</div>
+    <div class="as-section-title">Security</div>
 
     <div class="as-row">
       <div>
         <strong class="as-row-title">Password</strong>
-        <p class="text-muted as-row-copy">Change the password you use to sign in.</p>
+        <p class="text-muted as-row-copy">Change the password you use to log in.</p>
       </div>
       <a class="btn-secondary as-row-btn" href="{% url 'change_password' %}">Change password</a>
     </div>
@@ -78,14 +78,14 @@
 
   <!-- ACCOUNT -->
   <div class="form-card as-card">
-    <div class="as-section-title">⚠️ Account</div>
+    <div class="as-section-title">Account</div>
 
     <div class="as-row">
       <div>
-        <strong class="as-row-title">Delete account</strong>
-        <p class="text-muted as-row-copy">Permanently remove your account and listings. This can't be undone.</p>
+        <strong class="as-row-title">Close account</strong>
+        <p class="text-muted as-row-copy">Log out and take your listings down. To erase your personal information too, email us.</p>
       </div>
-      <a class="as-delete-link" href="{% url 'delete_account' %}">Delete account</a>
+      <a class="as-delete-link" href="{% url 'delete_account' %}">Close account</a>
     </div>
   </div>
 </div>

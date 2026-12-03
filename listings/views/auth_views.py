@@ -187,7 +187,7 @@ def register(request):
         if ratelimit.hit(signup_key, SIGNUP_MAX_ATTEMPTS, SIGNUP_WINDOW_SECONDS):
             messages.error(
                 request,
-                "Too many signup attempts from this network. Please try again later."
+                "Too many sign-ups from this network. Please try again in an hour."
             )
             return render(
                 request, "listings/register.html",
@@ -369,7 +369,7 @@ def finish_signup(request, token):
 
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
     request.session.pop("pending_user_id", None)
-    messages.success(request, "You're in. Your account is verified 🎉")
+    messages.success(request, "You're in. Your account is verified.")
     response = redirect(get_user_state(user)["next_route"])
     remember_device(response, request, user)
     return response
@@ -448,7 +448,7 @@ def verify_account(request):
 
             messages.success(
                 request,
-                "Account verified successfully 🎉"
+                "Your account is verified."
             )
 
             cache.delete(attempt_key)
@@ -486,7 +486,7 @@ def user_login(request):
         # Rendered, not redirected: this used to redirect to the login
         # page, which ran this same check again and redirected again -
         # a loop that left the whole network on "too many redirects".
-        messages.error(request, "Too many login attempts. Try again later.")
+        messages.error(request, "Too many login attempts from this network. Please wait 15 minutes and try again.")
         return render(request, "listings/login.html", {"next_url": next_url}, status=429)
 
     login_value = (request.POST.get("email") or "").strip()
@@ -499,7 +499,7 @@ def user_login(request):
     account_key = f"login_attempts_account:{login_value.lower()[:200]}"
 
     if login_value and ratelimit.over_limit(account_key, ACCOUNT_LOGIN_MAX_ATTEMPTS):
-        messages.error(request, "Too many login attempts on this account. Try again later.")
+        messages.error(request, "Too many login attempts on this account. Please wait 30 minutes, or reset your password.")
         return _redirect_to_login(next_url)
 
     user_obj = (
@@ -560,7 +560,7 @@ def user_login(request):
 
     messages.success(
         request,
-        f"Welcome back {get_display_name(user)} 👋"
+        f"Welcome back, {get_display_name(user)}."
     )
 
     # FORCE PASSWORD CHANGE
@@ -652,7 +652,7 @@ def _start_device_challenge(request, user):
 
     messages.info(
         request,
-        "To keep your account safe, we've emailed you a code to confirm it's you signing in on this device."
+        "To keep your account safe, we've emailed you a code to confirm it's you logging in on this device."
     )
 
     return redirect("verify_device")
@@ -673,11 +673,11 @@ def verify_device(request):
         attempt_key = f"device_otp_attempts_{user.id}"
 
         if ratelimit.over_limit(attempt_key, OTP_MAX_ATTEMPTS):
-            messages.error(request, "Too many attempts. Try logging in again later.")
+            messages.error(request, "Too many wrong codes. Please wait 15 minutes, then log in again.")
             return render(request, "listings/verify_device.html", {**_otp_timer_context(user, DEVICE_OTP_PURPOSE), "masked_email": mask_email(user.email)})
 
         if not otp_input:
-            messages.error(request, "Enter the code.")
+            messages.error(request, "Enter the 6-digit code from your email.")
             return render(request, "listings/verify_device.html", {**_otp_timer_context(user, DEVICE_OTP_PURPOSE), "masked_email": mask_email(user.email)})
 
         record = PhoneOTP.objects.filter(
@@ -699,14 +699,14 @@ def verify_device(request):
             next_url = _pop_next(request)
             cache.delete(attempt_key)
 
-            messages.success(request, f"Welcome back {get_display_name(user)} 👋")
+            messages.success(request, f"Welcome back, {get_display_name(user)}.")
 
             state = get_user_state(user)
             response = redirect(next_url or state["next_route"])
             remember_device(response, request, user)
             return response
 
-        messages.error(request, "Invalid or expired code.")
+        messages.error(request, "That code didn't work. Check you typed the newest one, or send a new code.")
         ratelimit.incr(attempt_key, OTP_ATTEMPT_WINDOW_SECONDS)
 
     return render(request, "listings/verify_device.html", {**_otp_timer_context(user, DEVICE_OTP_PURPOSE), "masked_email": mask_email(user.email)})
@@ -728,7 +728,7 @@ def resend_device_otp(request):
     if cache.get(cache_key):
         return JsonResponse({
             "level": "warning",
-            "message": "Please wait before requesting another code.",
+            "message": "Please wait before asking for another code.",
             "cooldown": OTP_RESEND_SECONDS
         }, status=429)
 
@@ -750,7 +750,7 @@ def resend_device_otp(request):
         logger.exception("Failed to send device-verification resend for user %s", user.pk)
         return JsonResponse({
             "level": "error",
-            "message": "Couldn't send the code. Please try again shortly."
+            "message": "We couldn't send the code just now. Please try again in a minute."
         }, status=502)
 
     send_new_device_otp_whatsapp(user, otp)
@@ -776,8 +776,8 @@ def user_logout(request):
     if idle:
         messages.info(
             request,
-            "For your security, we signed you out after 15 minutes without activity. "
-            "Sign in to pick up where you left off."
+            "For your security, we logged you out after 15 minutes without activity. "
+            "Log in to pick up where you left off."
         )
         return _redirect_to_login(next_url)
     messages.success(request, "You’ve been logged out.")
@@ -790,7 +790,7 @@ def resend_account_otp(request):
     if not user_id:
         return JsonResponse({
             "level": "error",
-            "message": "Your session has expired. Please restart the verification process."
+            "message": "Your session has expired. Please log in again."
         }, status=400)
 
     user = get_object_or_404(User, id=user_id)
@@ -800,7 +800,7 @@ def resend_account_otp(request):
     if cache.get(cache_key):
         return JsonResponse({
             "level": "warning",
-            "message": "Please wait before requesting another OTP.",
+            "message": "Please wait before asking for another code.",
             "cooldown": OTP_RESEND_SECONDS
         }, status=429)
 
@@ -914,7 +914,7 @@ def confirm_email_change(request):
 
             messages.success(
                 request,
-                "Email updated successfully."
+                "Your email address has been changed."
             )
 
             return redirect("profile")
@@ -951,11 +951,11 @@ def change_email(request):
             new_email = ""
 
         if not new_email:
-            messages.error(request, "Enter valid email.")
+            messages.error(request, "Please enter a valid email address.")
             return redirect("change_email")
 
         if User.objects.filter(email__iexact=new_email).exists():
-            messages.error(request, "Email already in use.")
+            messages.error(request, "That email address already has an account.")
             return redirect("change_email")
 
         user = request.user
@@ -1017,7 +1017,7 @@ def change_phone(request):
         phone = parse_phone(request.POST.get("phone_number"), country_code)
 
         if not phone:
-            messages.error(request, "Enter a valid phone number.")
+            messages.error(request, "Please enter a valid phone number, e.g. 082 123 4567.")
             return redirect("change_phone")
 
         user = request.user
@@ -1051,7 +1051,7 @@ def change_phone(request):
         request.session["pending_phone"] = phone
         request.session["pending_country_code"] = country_code
 
-        messages.success(request, "OTP sent to your email.")
+        messages.success(request, "We've emailed you a 6-digit code. Enter it below to confirm your new number.")
         return redirect("confirm_phone_change")
 
     return render(request, "listings/change_phone.html")
@@ -1095,13 +1095,13 @@ def confirm_phone_change(request):
 
             messages.success(
                 request,
-                "Phone updated successfully."
+                "Your phone number has been changed."
             )
 
             return redirect("profile")
 
         ratelimit.incr(attempt_key, OTP_ATTEMPT_WINDOW_SECONDS)
-        messages.error(request, "Invalid OTP.")
+        messages.error(request, "That code isn't right, or it has expired. Please check it and try again.")
 
     return render(request, "listings/confirm_phone.html")
 
@@ -1121,7 +1121,7 @@ def delete_account(request):
 
         if hidden:
             clear_room_list_cache(user.id)
-        messages.success(request, "Your account has been deactivated.")
+        messages.success(request, "Your account is closed and your listings have been taken down.")
         return redirect("room_list")
 
     return render(request, "listings/delete_account.html")
@@ -1149,17 +1149,17 @@ class RateLimitedPasswordResetView(PasswordResetView):
         # Per network as well: varying the email address used to dodge
         # the per-address limit and spray reset emails at many inboxes.
         if ratelimit.hit(f"pwreset_ip:{ip}", self.MAX_PER_IP_PER_HOUR, 3600):
-            messages.error(request, "Too many attempts. Try later.")
+            messages.error(request, "Too many reset requests. Please try again in an hour.")
             return self.form_invalid(form)
 
         if cache.get(base_key + ":cooldown"):
-            messages.error(request, "Please wait before trying again.")
+            messages.error(request, "Please wait a minute before asking for another link.")
             return self.form_invalid(form)
 
         count = cache.get(base_key + ":hour", 0)
 
         if count >= self.MAX_PER_HOUR:
-            messages.error(request, "Too many attempts. Try later.")
+            messages.error(request, "Too many reset requests. Please try again in an hour.")
             return self.form_invalid(form)
 
         cache.set(base_key + ":cooldown", 1, timeout=self.COOLDOWN_SECONDS)
@@ -1279,7 +1279,7 @@ def google_auth(request):
     # Checked before the onboarding branch below, so a deactivated account
     # can't be walked back in through the complete-profile step.
     if not user.is_active:
-        messages.error(request, "This account has been deactivated.")
+        messages.error(request, "This account can't be used. Please contact our support team.")
         return redirect("login")
 
     profile = getattr(user, "profile", None)
@@ -1294,7 +1294,7 @@ def google_auth(request):
 
     if is_known_device(request, user):
         login(request, user)
-        messages.success(request, f"Welcome back {get_display_name(user)} 👋")
+        messages.success(request, f"Welcome back, {get_display_name(user)}.")
         state = get_user_state(user)
         return remember_device(redirect(next_url or state["next_route"]), request, user)
 
@@ -1320,7 +1320,7 @@ def google_complete_profile(request):
             login(request, user)
             request.session.pop("google_pending_user_id", None)
 
-            messages.success(request, f"Welcome to Rooms4You, {get_display_name(user)} 🎉")
+            messages.success(request, f"Welcome to Rooms4You, {get_display_name(user)}.")
 
             next_url = _pop_next(request)
             state = get_user_state(user)

@@ -346,7 +346,7 @@ def change_password(request):
             # who knew the old one has to confirm by email again.
             forget_devices(user, keep_request=request)
 
-            messages.success(request, "Password changed. Other devices will need to confirm it's you next time they sign in.")
+            messages.success(request, "Password changed. Other devices will need to confirm it's you next time they log in.")
             return redirect("account_settings")
 
         messages.error(request, "Please fix the errors below.")
@@ -366,7 +366,7 @@ def revoke_trusted_device(request, device_id):
 
     messages.success(
         request,
-        "Device removed. It will need to verify again next time it signs in.",
+        "Device removed. It will need a code next time it logs in.",
     )
     return redirect("account_settings")
 

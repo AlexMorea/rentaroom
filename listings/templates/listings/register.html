@@ -24,9 +24,9 @@
             class="pr-logo-img"
           />
         </div>
-        <h1 class="pr-headline">Connecting Spaces To Faces</h1>
+        <h1 class="pr-headline">A simpler way to rent</h1>
         <p class="pr-subhead">
-          South Africa's trusted way to find a room, or find your next tenant.
+          Find a room to rent, or list one for free. Contact landlords and agents directly.
         </p>
 
         <ul class="pr-trust-list">
@@ -34,12 +34,11 @@
             <span class="pr-trust-icon">✓</span> Free to join, no hidden fees
           </li>
           <li>
-            <span class="pr-trust-icon">✓</span> Verified landlords &amp; real
-            listings
+            <span class="pr-trust-icon">✓</span> Verified landlords and agents
           </li>
           <li>
-            <span class="pr-trust-icon">✓</span> Your details are never shared
-            publicly
+            <span class="pr-trust-icon">✓</span> We never sell your personal
+            information
           </li>
         </ul>
       </div>
@@ -49,7 +48,7 @@
     <div class="pr-form-panel">
       <div class="pr-form-inner">
         <h2 class="pr-form-title">Create your account</h2>
-        <p class="pr-form-sub">Takes less than a minute.</p>
+        <p class="pr-form-sub">Free for tenants and landlords.</p>
         {% form_legend %}
 
         <form method="post" class="pr-form" id="registerForm">
@@ -90,7 +89,7 @@
             <label for="{{ form.email.id_for_label }}">Email {% mark form.email %}</label>
             {{ form.email }}{% if form.email.errors %}<div class="pr-field-error" role="alert">{{ form.email.errors.0 }}</div>{% endif %}
             <small class="pr-hint"
-              >📧 We'll send a verification code here</small
+              >We'll send a verification code to this address</small
             >
           </div>
 
@@ -121,7 +120,7 @@
           <!-- TENANT ONLY -->
           <div id="tenantFields">
             <div class="pr-field">
-              <label for="{{ form.persona.id_for_label }}">Persona {% mark required=True %}</label>
+              <label for="{{ form.persona.id_for_label }}">Which best describes you? {% mark required=True %}</label>
               {{ form.persona }}{% if form.persona.errors %}<div class="pr-field-error" role="alert">{{ form.persona.errors.0 }}</div>{% endif %}
             </div>
           </div>
@@ -171,7 +170,7 @@
             <ul class="pr-pw-checklist" id="pwChecklist">
               <li id="chkLength" class="pr-pw-check">
                 <span class="pr-pw-check-icon">○</span>
-                <span>At least 8 characters (required, 12+ is even better)</span>
+                <span>At least 8 characters (required)</span>
               </li>
               <li id="chkCase" class="pr-pw-check">
                 <span class="pr-pw-check-icon">○</span>
@@ -187,8 +186,8 @@
               </li>
             </ul>
             <small class="pr-hint pr-pw-tip">
-              💡 Tip: avoid your name, your birthday and common words. A few
-              unrelated words joined together, such as "Blue7Taxi!Rain", are
+              Tip: 12 or more characters is stronger. Avoid your name, birthday
+              and common words. Three or four unrelated words joined together are
               strong and easy to remember.
             </small>
 
@@ -222,14 +221,14 @@
                   href="{% url 'terms' %}"
                   target="_blank"
                   class="pr-inline-link"
-                  >Terms of Service</a
+                  >terms of service</a
                 >
                 and
                 <a
                   href="{% url 'privacy' %}"
                   target="_blank"
                   class="pr-inline-link"
-                  >Privacy Policy</a
+                  >privacy policy</a
                 >
                 and consent to the processing of my personal information under
                 POPIA.{% mark required=True %}
@@ -243,7 +242,7 @@
           </button>
 
           <p class="pr-next-step">
-            🔒 Next: we'll email you a 6-digit code to verify your account.
+            Next, we'll email you a 6-digit code to verify your account.
           </p>
         </form>
 
@@ -378,7 +377,7 @@
         label.textContent = "Weak password";
       } else if (metCount <= 2) {
         fill.style.background = "#f59e0b";
-        label.textContent = "Okay, a little further to go";
+        label.textContent = "Fair password";
       } else if (metCount === 3) {
         fill.style.background = "#f59e0b";
         label.textContent = "Good password";

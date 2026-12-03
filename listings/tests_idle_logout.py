@@ -12,7 +12,7 @@ class IdleLogoutTests(TestCase):
     def test_idle_sign_out_goes_to_login_with_reason_and_way_back(self):
         resp = self.client.post(reverse("logout"), {"reason": "idle", "next": "/rooms/?q=mamelodi"}, follow=True)
         self.assertEqual(resp.redirect_chain[0][0], reverse("login") + "?next=/rooms/%3Fq%3Dmamelodi")
-        self.assertContains(resp, "signed you out after 15 minutes without activity")
+        self.assertContains(resp, "logged you out after 15 minutes without activity")
         self.assertFalse(resp.wsgi_request.user.is_authenticated)
 
     def test_offsite_next_is_dropped(self):

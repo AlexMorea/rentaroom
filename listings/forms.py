@@ -42,6 +42,14 @@ SIGNUP_ROLE_CHOICES = [
 # landlord who didn't tap "Landlord" was silently registered as a tenant.
 ROLE_FORM_CHOICES = [("", "Choose one"), *SIGNUP_ROLE_CHOICES]
 ROLE_REQUIRED_MESSAGE = "Please choose whether you're a tenant, a landlord or an agent."
+TERMS_REQUIRED_MESSAGE = "Please accept the terms of service and privacy policy to continue."
+PHONE_REQUIRED_MESSAGE = "Please enter your phone number."
+PERSONA_REQUIRED_MESSAGE = "Please choose student, worker or family."
+
+# Like the role, nothing is preselected: without the blank option the
+# browser picked "Student" for every tenant who skipped the question, so
+# the "please choose" error could never show and the data skewed.
+PERSONA_FORM_CHOICES = [("", "Choose one"), *Profile.PERSONA_CHOICES]
 
 # PPRA registration and Fidelity Fund Certificate numbers: letters, digits
 # and the odd space, slash or dash. Admin checks the number itself on the
@@ -64,7 +72,7 @@ def _ppra_number_field():
         required=False,
         max_length=40,
         widget=forms.TextInput(attrs={
-            "class": "input", "placeholder": "PPRA or FFC number (optional)", "autocomplete": "off",
+            "class": "input", "placeholder": "PPRA or FFC number", "autocomplete": "off",
         }),
     )
 
@@ -171,12 +179,18 @@ class ContactMessageForm(forms.Form):
 
 class UserRegisterForm(forms.Form):
     first_name = forms.CharField(
+        error_messages={"required": "Please enter your first name."},
         widget=forms.TextInput(attrs={"class": "input", "placeholder": "First name"})
     )
     last_name = forms.CharField(
+        error_messages={"required": "Please enter your last name."},
         widget=forms.TextInput(attrs={"class": "input", "placeholder": "Last name"})
     )
     email = forms.EmailField(
+        error_messages={
+            "required": "Please enter your email address.",
+            "invalid": "Please enter a valid email address, e.g. you@example.com.",
+        },
         widget=forms.EmailInput(attrs={"class": "input", "placeholder": "you@example.com"})
     )
 
@@ -187,7 +201,7 @@ class UserRegisterForm(forms.Form):
     )
 
     persona = forms.ChoiceField(
-        choices=Profile.PERSONA_CHOICES,
+        choices=PERSONA_FORM_CHOICES,
         required=False,
         widget=forms.Select(attrs={"class": "input"}),
     )
@@ -200,9 +214,10 @@ class UserRegisterForm(forms.Form):
     )
 
     phone_number = forms.CharField(
+        error_messages={"required": PHONE_REQUIRED_MESSAGE},
         widget=forms.TextInput(attrs={
             "class": "input",
-            "placeholder": "Phone number",
+            "placeholder": "e.g. 082 123 4567",
             "inputmode": "tel",
             "autocomplete": "tel",
         })
@@ -216,7 +231,7 @@ class UserRegisterForm(forms.Form):
         required=False,
         widget=forms.TextInput(attrs={
             "class": "input",
-            "placeholder": "WhatsApp number, if different (optional)",
+            "placeholder": "Only if different from your phone number",
             "inputmode": "tel",
             "autocomplete": "tel",
         }),
@@ -227,7 +242,7 @@ class UserRegisterForm(forms.Form):
         required=False,
         widget=forms.TextInput(attrs={
             "class": "input",
-            "placeholder": "Alternative number (optional)",
+            "placeholder": "e.g. 082 123 4567",
             "inputmode": "tel",
             "autocomplete": "tel",
         }),
@@ -255,17 +270,20 @@ class UserRegisterForm(forms.Form):
 
     terms_accepted = forms.BooleanField(
         required=True,
+        error_messages={"required": TERMS_REQUIRED_MESSAGE},
     )
 
     # minlength mirrors AUTH_PASSWORD_VALIDATORS, so the browser says
     # "too short" before the form is even sent.
     password1 = forms.CharField(
+        error_messages={"required": "Please choose a password."},
         widget=forms.PasswordInput(attrs={
-            "class": "input", "placeholder": "Create a password (8+ characters)",
+            "class": "input", "placeholder": "At least 8 characters",
             "minlength": "8", "autocomplete": "new-password",
         })
     )
     password2 = forms.CharField(
+        error_messages={"required": "Please type your password again."},
         widget=forms.PasswordInput(attrs={
             "class": "input", "placeholder": "Repeat password", "autocomplete": "new-password",
         })
@@ -286,7 +304,7 @@ class UserRegisterForm(forms.Form):
         email = (self.cleaned_data.get("email") or "").strip().lower()
 
         if User.objects.filter(email__iexact=email).exists():
-            raise ValidationError("This email is already registered.")
+            raise ValidationError("There's already an account with this email. Log in or reset your password.")
 
         if is_disposable_email(email):
             raise ValidationError(
@@ -315,7 +333,7 @@ class UserRegisterForm(forms.Form):
                 self.add_error("password1", exc)
 
         if not cleaned.get("phone_number") and "phone_number" not in self.errors:
-            self.add_error("phone_number", "Phone number is required.")
+            self.add_error("phone_number", PHONE_REQUIRED_MESSAGE)
 
         lists_rooms = role in LISTER_ROLES
 
@@ -339,18 +357,15 @@ class UserRegisterForm(forms.Form):
 
         # ================= ROLE RULES =================
         if role == "tenant" and not cleaned.get("persona"):
-            self.add_error("persona", "Select your persona.")
+            self.add_error("persona", PERSONA_REQUIRED_MESSAGE)
 
         if lists_rooms:
             if not cleaned.get("postal_code"):
                 self.add_error("postal_code", "Please enter your postal code.")
 
             # POPIA CONSENT ENFORCEMENT (GLOBAL RULE)
-            if not cleaned.get("terms_accepted"):
-                self.add_error(
-                    "terms_accepted",
-                    "You must accept the Terms of Service and Privacy Policy to continue."
-                )
+            if not cleaned.get("terms_accepted") and "terms_accepted" not in self.errors:
+                self.add_error("terms_accepted", TERMS_REQUIRED_MESSAGE)
 
         return cleaned
         
@@ -420,7 +435,7 @@ class GoogleCompleteProfileForm(forms.Form):
     )
 
     persona = forms.ChoiceField(
-        choices=Profile.PERSONA_CHOICES,
+        choices=PERSONA_FORM_CHOICES,
         required=False,
         widget=forms.Select(attrs={"class": "input"}),
     )
@@ -432,9 +447,10 @@ class GoogleCompleteProfileForm(forms.Form):
     )
 
     phone_number = forms.CharField(
+        error_messages={"required": PHONE_REQUIRED_MESSAGE},
         widget=forms.TextInput(attrs={
             "class": "input",
-            "placeholder": "Phone number",
+            "placeholder": "e.g. 082 123 4567",
             "inputmode": "tel",
             "autocomplete": "tel",
         })
@@ -442,7 +458,7 @@ class GoogleCompleteProfileForm(forms.Form):
 
     alt_no = forms.CharField(
         required=False,
-        widget=forms.TextInput(attrs={"class": "input", "placeholder": "Alternative number (optional)"}),
+        widget=forms.TextInput(attrs={"class": "input", "placeholder": "e.g. 082 123 4567"}),
     )
     home_address = forms.CharField(
         required=False,
@@ -466,7 +482,7 @@ class GoogleCompleteProfileForm(forms.Form):
         role = cleaned.get("role")
 
         if not cleaned.get("phone_number") and "phone_number" not in self.errors:
-            self.add_error("phone_number", "Phone number is required.")
+            self.add_error("phone_number", PHONE_REQUIRED_MESSAGE)
 
         lists_rooms = role in LISTER_ROLES
         phone_fields = ["phone_number", "alt_no"] if lists_rooms else ["phone_number"]
@@ -475,18 +491,19 @@ class GoogleCompleteProfileForm(forms.Form):
         _clean_lister_fields(self, cleaned, role)
 
         if role == "tenant" and not cleaned.get("persona"):
-            self.add_error("persona", "Select your persona.")
+            self.add_error("persona", PERSONA_REQUIRED_MESSAGE)
 
         if lists_rooms:
             if not cleaned.get("home_address"):
                 self.add_error("home_address", _address_required_message(role))
             if not cleaned.get("postal_code"):
                 self.add_error("postal_code", "Please enter your postal code.")
-            if not cleaned.get("terms_accepted"):
-                self.add_error(
-                    "terms_accepted",
-                    "You must accept the Terms of Service and Privacy Policy to continue."
-                )
+
+        # Everyone accepts the terms, as on the normal signup form. The
+        # checkbox used to sit in the landlord-only section, so tenants
+        # signing up with Google never saw or accepted them.
+        if not cleaned.get("terms_accepted"):
+            self.add_error("terms_accepted", TERMS_REQUIRED_MESSAGE)
 
         return cleaned
 
@@ -1022,10 +1039,10 @@ class BecomeLandlordForm(forms.Form):
     )
     alt_no = forms.CharField(
         required=False,
-        widget=forms.TextInput(attrs={"class": "input", "placeholder": "Alternative number (optional)", "inputmode": "tel"}),
+        widget=forms.TextInput(attrs={"class": "input", "placeholder": "e.g. 082 123 4567", "inputmode": "tel"}),
     )
     terms_accepted = forms.BooleanField(
-        error_messages={"required": "You must accept the Terms of Service and Privacy Policy to continue."},
+        error_messages={"required": TERMS_REQUIRED_MESSAGE},
     )
 
     def clean_home_address(self):

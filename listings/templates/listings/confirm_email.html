@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="{% static 'css/pages/listings/confirm_email.css' %}" />
 {% endblock %}
 
-{% block title %}Confirm New Email | Rooms4You{% endblock %}
+{% block title %}Confirm your new email | Rooms4You{% endblock %}
 
 {% block content %}
 
@@ -21,7 +21,7 @@
     <form method="POST" class="sf-form">
       {% csrf_token %}
       <div class="sf-field">
-        <label for="otp">Code</label>
+        <label for="otp">Verification code</label>
         <input
           type="text"
           id="otp"

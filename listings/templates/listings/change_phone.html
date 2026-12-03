@@ -4,7 +4,7 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/listings/change_phone.css' %}" />
 {% endblock %}
-{% block title %}Change Phone Number{% endblock %}
+{% block title %}Change phone number | Rooms4You{% endblock %}
 
 {% block content %}
 
@@ -12,9 +12,9 @@
 <div class="sf-shell">
   <div class="form-card sf-card">
     <div class="sf-icon">📱</div>
-    <h2 class="sf-title">Change Phone Number</h2>
+    <h2 class="sf-title">Change your phone number</h2>
     <p class="sf-sub">
-      Enter your new number. We'll send you a one-time code (OTP) to verify it.
+      Enter your new number. We'll email you a 6-digit code to confirm the change.
     </p>
 
     <form method="POST" class="sf-form">
@@ -37,14 +37,14 @@
             id="cpPhone"
             name="phone_number"
             class="input"
-            placeholder="e.g. 712345678"
+            placeholder="e.g. 082 123 4567"
             required
           />
         </div>
       </div>
 
       <button type="submit" class="btn-primary sf-submit">
-        Send OTP
+        Send me a code
       </button>
     </form>
   </div>

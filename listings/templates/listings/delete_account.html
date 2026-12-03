@@ -3,25 +3,27 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/listings/delete_account.css' %}" />
 {% endblock %}
- {% block content %}
+{% block title %}Close your account | Rooms4You{% endblock %}
+{% block content %}
 
 <div
   class="form-card da-card"
 >
-  <h2 class="da-title">Delete Account</h2>
+  <h2 class="da-title">Close your account</h2>
 
   <p class="da-warning">
-    This action is <strong>permanent</strong> and cannot be undone.
+    You'll be logged out straight away, and your listings will be taken down.
   </p>
 
   <p class="da-note">
-    All your data, listings, and profile will be removed.
+    To have your personal information erased as well, email
+    <a href="mailto:{{ COMPANY.privacy_email }}">{{ COMPANY.privacy_email }}</a>.
   </p>
 
   <form method="POST" class="da-form">
     {% csrf_token %}
 
-    <button type="submit" class="btn-danger">Yes, delete my account</button>
+    <button type="submit" class="btn-danger">Yes, close my account</button>
   </form>
 
   <a
