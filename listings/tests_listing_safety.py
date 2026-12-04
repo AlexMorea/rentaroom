@@ -173,12 +173,24 @@ class FlagCommandTests(TestCase):
         call_command("flag_risky_listings", "--force", stdout=StringIO())
         self.assertEqual(len(mail.outbox), 1)
 
-    def test_nothing_is_hidden(self):
+    def test_only_very_high_scores_are_held(self):
+        # Burst + many cities + same title pattern + no photos = 90 each.
         cottage_batch(make_owner())
+        # A scam phrase and no photos = 40: flagged for review, still live.
+        quiet = make_room(
+            make_owner("quiet@example.com", phone="+27820000001"),
+            title="Backroom in Mamelodi East", description="Neat backroom. Pay the deposit to secure it.",
+        )
 
         call_command("flag_risky_listings", "--force", stdout=StringIO())
 
-        self.assertEqual(Room.objects.filter(is_available=True).count(), 5)
+        self.assertEqual(Room.objects.filter(held_for_review=True, is_available=False).count(), 5)
+        quiet.refresh_from_db()
+        self.assertFalse(quiet.held_for_review)
+        self.assertTrue(quiet.is_available)
+        email = mail.outbox[0]
+        html = email.alternatives[0][0] if getattr(email, "alternatives", None) else email.body
+        self.assertIn("off the site until you approve it", html)
 
 
 class AdminQueueTests(TestCase):

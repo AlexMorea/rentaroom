@@ -24,18 +24,25 @@
         <strong class="room-row-title lr-room-title">{{ room.title }}</strong>
         <div class="lr-room-location">📍 {{ room.location }}</div>
         <div class="lr-room-badge-row">
+          {% if room.held_for_review %}
+          <span class="held-badge">Waiting for our review</span>
+          {% else %}
           <span class="availability-badge {{ room.availability_state }} lr-availability lr-availability-{{ room.availability_state }}">
             {{ room.availability_badge_text }}
           </span>
           <span class="lr-freshness {% if room.is_stale %}lr-freshness-stale{% endif %}">
             {% if room.is_stale %}⚠{% else %}✓{% endif %} {{ room.freshness_label }}
           </span>
+          {% endif %}
           {% if room.waiting_count %}
           <a href="{% url 'placements:room_waitlist' room.id %}" class="lr-waitlist-badge">
             {{ room.waiting_count }} on waitlist
           </a>
           {% endif %}
         </div>
+        {% if room.held_for_review %}
+        <p class="held-note">It isn't on the site yet. We check some new listings first, and we'll email you as soon as it's live.</p>
+        {% endif %}
 
         {% if room.completeness_percent < 100 %}
         <div class="lr-completeness">
@@ -50,6 +57,7 @@
       </div>
 
       <div class="room-actions lr-room-actions">
+        {% if not room.held_for_review %}
         <form method="post" action="{% url 'confirm_room_availability' room.id %}" class="lr-confirm-form">
           {% csrf_token %}
           <button type="submit" class="lr-confirm-btn" title="Confirm this listing is still accurate">
@@ -65,6 +73,7 @@
             <button type="submit" class="vacancy-toggle-btn mark-available lr-vacancy-btn">Mark as available</button>
           {% endif %}
         </form>
+        {% endif %}
 
         <div class="lr-room-links">
           <a href="{% url 'edit_room_images' room.id %}" class="lr-action-link">Photos</a>

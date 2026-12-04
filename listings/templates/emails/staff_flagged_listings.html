@@ -8,14 +8,16 @@
 {% block content %}
 <h1>{{ rows|length }} listing{{ rows|length|pluralize }} to check</h1>
 <p>
-These new listings show strong scam warning signs. They're still live: nothing has been hidden.
-Check each one, then hide it, suspend the account, or mark it as reviewed if it looks fine.
+These new listings show strong scam warning signs. Ones marked "Held" are off the site until you
+approve them; the rest are still live. Check each one, then approve it, hide it, suspend the account,
+or mark it as reviewed if it looks fine.
 </p>
 
 {% for row in rows %}
 <div class="info-card">
   <p style="margin:0 0 6px;"><strong>{{ row.room.title }}</strong> · R{{ row.room.price|floatformat:0 }} · {{ row.room.location }}</p>
   <p style="margin:0 0 6px;">Risk {{ row.room.risk_score }}/100: {{ row.labels|join:", " }}</p>
+  {% if row.room.held_for_review %}<p style="margin:0 0 6px;"><strong>Held:</strong> off the site until you approve it.</p>{% endif %}
   <p style="margin:0;"><a href="{{ row.admin_url }}">Open in admin</a></p>
 </div>
 {% endfor %}

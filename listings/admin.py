@@ -17,8 +17,11 @@ _OPEN_REPORT_STATUSES = (FraudReport.STATUS_NEW, FraudReport.STATUS_INVESTIGATIN
 def relist_on_browse(modeladmin, request, queryset):
     """Shows the selected rooms on Browse again - e.g. ones paused for not
     being confirmed. Rooms of suspended/deactivated accounts are skipped."""
-    relisted = skipped = 0
+    relisted = skipped = held = 0
     for room in queryset.select_related("owner"):
+        if room.held_for_review:
+            held += 1
+            continue
         if not room.owner.is_active:
             skipped += 1
             continue
@@ -33,20 +36,88 @@ def relist_on_browse(modeladmin, request, queryset):
             f"{skipped} listing(s) skipped: the landlord's account is deactivated or suspended.",
             messages.WARNING,
         )
+    if held:
+        modeladmin.message_user(
+            request,
+            f'{held} listing(s) skipped: held for review. Use "Approve and publish" if they look fine.',
+            messages.WARNING,
+        )
+
+
+def _release_hold(room, user) -> bool:
+    """Approves a listing held for review: marks it reviewed (so the same
+    warning signs don't hold it again), puts it on the site and emails the
+    landlord. False, and nothing changed, if the account is suspended."""
+    from django.utils import timezone
+
+    from utils.email import send_template_email
+
+    if not room.owner.is_active:
+        return False
+    room.held_for_review = False
+    room.held_for_review_at = None
+    room.is_available = True
+    room.risk_reviewed_at = timezone.now()
+    room.risk_reviewed_flags = [f["code"] for f in room.risk_flags or []]
+    room.risk_reviewed_by = user
+    room.save(update_fields=[
+        "held_for_review", "held_for_review_at", "is_available",
+        "risk_reviewed_at", "risk_reviewed_flags", "risk_reviewed_by",
+    ])
+    if room.owner.email:
+        try:
+            send_template_email(
+                subject="Your room is now live on Rooms4You",
+                to_email=room.owner.email,
+                template="emails/room_live.html",
+                context={"room": room},
+            )
+        except Exception:  # noqa: BLE001 - the listing is live either way
+            import logging
+
+            logging.getLogger(__name__).exception("Failed to send room-live email for room %s", room.pk)
+    return True
+
+
+@admin.action(description="Approve and publish: held listings go on the site and the landlord is emailed")
+def approve_held(modeladmin, request, queryset):
+    approved = skipped = 0
+    for room in queryset.filter(held_for_review=True).select_related("owner"):
+        if _release_hold(room, request.user):
+            approved += 1
+        else:
+            skipped += 1
+    if approved:
+        clear_room_list_cache()
+        modeladmin.message_user(request, f"{approved} listing(s) approved and published.", messages.SUCCESS)
+    if skipped:
+        modeladmin.message_user(
+            request, f"{skipped} listing(s) left held: the landlord's account is suspended.", messages.WARNING,
+        )
+    if not approved and not skipped:
+        modeladmin.message_user(request, "None of the selected listings are held for review.", messages.INFO)
 
 
 @admin.action(description="Mark as reviewed: looks fine (stays out of the queue unless new warning signs appear)")
 def mark_risk_reviewed(modeladmin, request, queryset):
     from django.utils import timezone
 
-    count = 0
-    for room in queryset:
+    count = released = 0
+    for room in queryset.select_related("owner"):
+        # "Looks fine" on a held listing means it can go live.
+        if room.held_for_review and _release_hold(room, request.user):
+            released += 1
+            count += 1
+            continue
         room.risk_reviewed_at = timezone.now()
         room.risk_reviewed_flags = [f["code"] for f in room.risk_flags or []]
         room.risk_reviewed_by = request.user
         room.save(update_fields=["risk_reviewed_at", "risk_reviewed_flags", "risk_reviewed_by"])
         count += 1
-    modeladmin.message_user(request, f"{count} listing(s) marked as reviewed.", messages.SUCCESS)
+    if released:
+        clear_room_list_cache()
+    note = f" {released} held listing(s) are now on the site." if released else ""
+    modeladmin.message_user(request, f"{count} listing(s) marked as reviewed.{note}", messages.SUCCESS)
 
 
 @admin.action(description="Re-check warning signs now")
@@ -124,10 +195,11 @@ class RoomAdmin(admin.ModelAdmin):
         "open_reports_count",
     )
 
-    actions = (mark_risk_reviewed, recheck_risk, hide_from_browse, relist_on_browse)
+    actions = (approve_held, mark_risk_reviewed, recheck_risk, hide_from_browse, relist_on_browse)
 
     list_filter = (
         NeedsReviewFilter,
+        "held_for_review",
         "risk_level",
         RiskFlagFilter,
         "room_type",
@@ -137,7 +209,7 @@ class RoomAdmin(admin.ModelAdmin):
     )
 
     readonly_fields = ("risk_summary", "risk_score", "risk_level", "risk_checked_at",
-                       "risk_reviewed_at", "risk_reviewed_by")
+                       "risk_reviewed_at", "risk_reviewed_by", "held_for_review", "held_for_review_at")
     exclude = ("risk_flags", "risk_reviewed_flags", "risk_alerted_at")
 
     search_fields = (
@@ -170,9 +242,10 @@ class RoomAdmin(admin.ModelAdmin):
         if obj.risk_level == "none":
             return "-"
         reviewed = " ✓ reviewed" if obj.risk_reviewed_at else ""
+        held = " · held for review" if obj.held_for_review else ""
         return format_html(
-            '<strong style="color:{}">{} ({})</strong>{}',
-            colours.get(obj.risk_level, "#64748b"), obj.get_risk_level_display(), obj.risk_score, reviewed,
+            '<strong style="color:{}">{} ({})</strong>{}{}',
+            colours.get(obj.risk_level, "#64748b"), obj.get_risk_level_display(), obj.risk_score, reviewed, held,
         )
 
     @admin.display(description="Verified", boolean=True, ordering="owner__profile__is_verified_landlord")
