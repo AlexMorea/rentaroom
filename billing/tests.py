@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from accounts import founding
 from accounts.models import Membership
-from listings.models import Profile, Room
+from listings.models import Profile, Room, RoomImage
 
 from . import payfast, pricing
 from .boosts import featured_room_ids, pro_credits_left
@@ -32,13 +32,18 @@ def make_landlord(username="landlord@example.com", verified=True):
     return user
 
 
-def make_room(owner, title="Room A", units=1, **extra):
-    return Room.objects.create(
+def make_room(owner, title="Room A", units=1, photo=True, **extra):
+    room = Room.objects.create(
         owner=owner, title=title, description="A room", location="Tembisa", suburb="Ext 5",
         town="Tembisa", city="Johannesburg", full_address="1 Main Street, Tembisa",
         postal_code="1632", room_type="Backroom", contact_phone="0821234567", price=1500,
         total_units=units, available_units=units, **extra,
     )
+    if photo:
+        # A boostable listing has photos: rooms without any always show
+        # last in search and can't be boosted.
+        RoomImage.objects.create(room=room, image=f"rooms/{room.pk}.jpg")
+    return room
 
 
 def signed_itn(fields: dict) -> str:

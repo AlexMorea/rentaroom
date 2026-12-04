@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Prefetch
+from django.db.models import Exists, OuterRef, Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
@@ -14,9 +14,12 @@ def guesthouse_list(request):
     q = (request.GET.get("q") or "").strip()
     location = (request.GET.get("location") or "").strip()
 
+    # Guest houses without photos go last, like rooms on Browse.
     guesthouses = GuestHouse.objects.filter(is_active=True).prefetch_related(
         Prefetch("images", queryset=GuestHouseImage.objects.only("id", "image", "guesthouse_id"))
-    ).order_by("-created_at")
+    ).annotate(
+        has_photo=Exists(GuestHouseImage.objects.filter(guesthouse=OuterRef("pk")))
+    ).order_by("-has_photo", "-created_at")
 
     if q:
         guesthouses = guesthouses.filter(name__icontains=q)

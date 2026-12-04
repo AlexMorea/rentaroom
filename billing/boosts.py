@@ -37,6 +37,10 @@ def boost_blocker(room) -> str | None:
         return NOT_VERIFIED_MESSAGE
     if not room.is_available or room.available_units <= 0:
         return "Only rooms with a vacancy can be boosted."
+    if not room.images.exists():
+        # Listings without photos always show last in search, so a boost
+        # couldn't do anything for them.
+        return "Add at least one photo before boosting this room."
     if room.is_stale:
         return "Please confirm this listing is still accurate before boosting it."
     membership = getattr(room.owner, "membership", None)
@@ -103,9 +107,15 @@ def featured_room_ids(room_ids_in_order, limit: int = pricing.FEATURED_SLOTS) ->
     # matter how many rooms match the search.
     # A landlord whose verification is withdrawn stops being Featured at
     # once, even mid-way through a boost they already paid for.
+    # A room whose photos were all deleted isn't pinned either: listings
+    # without photos always show last.
     boosted = set(
         Boost.objects.active()
-        .filter(room_id__in=room_ids_in_order, landlord__profile__is_verified_landlord=True)
+        .filter(
+            room_id__in=room_ids_in_order,
+            landlord__profile__is_verified_landlord=True,
+            room__images__isnull=False,
+        )
         .values_list("room_id", flat=True)
     )
     candidates = sorted(boosted)
