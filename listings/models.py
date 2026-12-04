@@ -807,6 +807,19 @@ _RISK_IRRELEVANT_FIELDS = {
 }
 
 
+@receiver(post_save, sender=RoomImage)
+@receiver(post_delete, sender=RoomImage)
+def refresh_room_list_on_photo_change(sender, instance, **kwargs):
+    """Browse ranks rooms without photos last and shows each card's cover
+    photo, so a cached results page is stale once a room gains or loses a
+    photo. (A reorder changes the cover too, so any save counts.)"""
+    from django.db import transaction
+
+    from .utils import clear_room_list_cache
+
+    transaction.on_commit(clear_room_list_cache)
+
+
 @receiver(post_delete, sender=RoomImage)
 def delete_room_image(sender, instance, **kwargs):
     # Safely remove the stored image. CloudinaryField may provide a FieldFile

@@ -75,9 +75,12 @@ def landlord_profile(request, user_id):
     # once per card, and each unrated card ran its own rating query.
     from .room_views import _room_cards
 
+    # Rooms with photos first; a listing without photos goes last, as on
+    # Browse.
     room_ids = list(
         Room.objects.filter(owner=landlord, is_available=True)
-        .order_by("-created_at")
+        .annotate(has_photo=Exists(RoomImage.objects.filter(room=OuterRef("pk"))))
+        .order_by("-has_photo", "-created_at")
         .values_list("id", flat=True)
     )
     rooms = _room_cards(room_ids)

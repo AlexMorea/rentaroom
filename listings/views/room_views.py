@@ -14,9 +14,11 @@ from django.db.models import (
     Avg,
     Case,
     Count,
+    Exists,
     ExpressionWrapper,
     F,
     IntegerField,
+    OuterRef,
     Prefetch,
     Q,
     When,
@@ -332,32 +334,37 @@ def _search_room_ids(request, *, q, location, room_type, sort, min_price, max_pr
     # ================= SORTING =================
     featured_ids = []
 
-    # Rooms with a vacancy always come before fully occupied ones, so a
-    # tenant sees what they can move into first and waitlist rooms after.
+    # Listings without a single photo always come last, whatever the sort:
+    # below every room that has photos, even fully occupied ones. (They're
+    # also never pinned as Featured - see billing.boosts.)
+    # Then rooms with a vacancy before fully occupied ones, so a tenant
+    # sees what they can move into first and waitlist rooms after.
     rooms_qs = rooms_qs.annotate(
-        is_full=Case(When(available_units__lte=0, then=1), default=0, output_field=IntegerField())
+        has_photo=Exists(RoomImage.objects.filter(room=OuterRef("pk"))),
+        is_full=Case(When(available_units__lte=0, then=1), default=0, output_field=IntegerField()),
     )
 
     # accept both 'new' and 'newest' from templates
     if sort in {"new", "newest"}:
-        ordered = rooms_qs.order_by("is_full", "-created_at", "-id")
+        ordered = rooms_qs.order_by("-has_photo", "is_full", "-created_at", "-id")
     elif sort == "oldest":
-        ordered = rooms_qs.order_by("is_full", "created_at", "id")
+        ordered = rooms_qs.order_by("-has_photo", "is_full", "created_at", "id")
     elif sort == "price_low":
-        ordered = rooms_qs.order_by("is_full", "price", "-created_at", "-id")
+        ordered = rooms_qs.order_by("-has_photo", "is_full", "price", "-created_at", "-id")
     elif sort == "price_high":
-        ordered = rooms_qs.order_by("is_full", "-price", "-created_at", "-id")
+        ordered = rooms_qs.order_by("-has_photo", "is_full", "-price", "-created_at", "-id")
     elif rank_by_matches:
         # No room had every searched word: most words matched first.
-        ordered = rooms_qs.order_by("-match_count", "is_full", "-score", "-created_at", "-id")
+        ordered = rooms_qs.order_by("-has_photo", "-match_count", "is_full", "-score", "-created_at", "-id")
     else:
         # Default 'best match' -- order by composite score then newest,
         # with up to FEATURED_SLOTS boosted rooms pinned on top. Boosts
         # never touch Room.score, so the organic ranking stays honest.
-        ordered = rooms_qs.order_by("is_full", "-score", "-created_at", "-id")
+        ordered = rooms_qs.order_by("-has_photo", "is_full", "-score", "-created_at", "-id")
         featured_ids = featured_room_ids(rooms_qs.values("id"))
         if featured_ids:
             ordered = rooms_qs.order_by(
+                "-has_photo",
                 Case(When(id__in=featured_ids, then=0), default=1, output_field=IntegerField()),
                 "is_full",
                 "-score",
