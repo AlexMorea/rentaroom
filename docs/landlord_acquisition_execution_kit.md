@@ -41,11 +41,11 @@ champion signs up a landlord.
 | 2 | **Sign-up needs an email address** and sends the verification code (OTP) **by email**. Many township landlords have no email they remember. | Teach champions: **use "Continue with Google"**. Almost every Android phone already has a Google (Gmail) account signed in, even if the owner never uses it. That's one tap and no OTP. If there's no Google account, help them create a Gmail on the spot. | Phone-number sign-up with SMS/WhatsApp OTP (the `sms-otp` branches look like a start) |
 | 3 | **Sign-ups are capped at 8 attempts per hour per network** (anti-fraud). If a champion signs up several landlords on **the champion's own hotspot**, the 9th gets blocked. | Sign landlords up **on the landlord's own phone and data** (best anyway, since they keep the account). If you must use the champion's phone, switch networks between landlords, or don't do more than ~6 per hour on one hotspot. | Raise the limit, or allow-list a "field agent" account |
 | 4 | ~~**Listing cap**~~ ✅ Gone for everyone: Free has unlimited listings. | Champions still group identical rooms into **one listing using total/available units**, which makes search tidier. | Done |
-| 5 | ✅ **Success fee switched off (16 Nov 2026).** No fee when a tenant moves in today. Rooms4You earns from optional Boosts and Pro. Move-ins are still tracked and confirmed. **Never say "no fee, ever":** any pricing change comes in writing with at least 30 days' notice. | Champions use the message in §6. Landlords already told "first tenant free" get the update message in §7. | Done |
+| 5 | ✅ **Success fee switched off (16 Nov 2026).** No fee when a tenant moves in today. Rooms4You earns from optional Boosts and Pro. Move-ins are still tracked and confirmed. **Never say "no fee, ever":** any pricing change comes in writing with at least 30 days' notice. | Champions use the message in §6. Landlords already told "first tenant free" get landlord message 7 from the WhatsApp doc (§7). | Done |
 | 6 | **WhatsApp notifications** are built but switched off | Optional this week. Follow `docs/whatsapp_setup.md` when there's time. Landlords live on WhatsApp, so enquiry alerts there will matter in January. | — |
 
 **Also today:**
-- [ ] Get a **dedicated Rooms4You WhatsApp Business number** (a cheap second SIM, R0–R30). Name it "Rooms4You – List your room FREE", with logo, short description, catalogue and auto-reply. This number goes on every flyer.
+- [ ] Set up the **Rooms4You WhatsApp Business number** (071 724 3852) as in the **Rooms4You WhatsApp messages** doc (https://claude.ai/artifact/EhHBMQor6wC6fc6QgTgzxG): name it just "Rooms4You", with the logo, description, greeting and away messages, quick replies and labels. This number goes on every flyer.
 - [ ] Create two WhatsApp groups: **"R4Y Street Team"** (Founder, Jacob, champions) and **"R4Y Command"** (Founder + Jacob).
 - [ ] Share the **tracker spreadsheet** (`Rooms4You_Acquisition_Tracker.xlsx`) as a Google Sheet with Jacob and every champion, so everyone writes into the same file.
 - [ ] Test the full landlord sign-up yourself on a cheap Android phone: Google sign-in → add room → photos → publish. Time it. If it takes more than 10 minutes, note what slowed you down.
@@ -122,14 +122,14 @@ No arguing. Many will call back after a neighbour signs up.
 
 Photograph every handwritten sign: wall, gate, pole, spaza. Log the number,
 street, section and date in the tracker with **source = Sign**. The founder
-or a champion calls it the same afternoon using the script in §7.2. These
+or a champion calls it the same afternoon using landlord message 2 in the WhatsApp doc (§7). These
 landlords already **want** tenants, so expect the highest conversion.
 
 ### 3.5 Champion rules
 
 - Wear the T-shirt or bib and the ID card. Introduce yourself by name and company.
 - **Never promise tenants, income or dates.** Promise visibility and support.
-- Say the **pricing truth** (§6) every time: listing is free forever; Boosts and Pro are optional and paid. Never "everything is free", and never "you'll never pay anything when a tenant moves in". If asked, say: *"Not today. If our pricing ever changes, you'll get it in writing at least 30 days before, and you choose whether to carry on."*
+- Say the **pricing truth** (§6) every time: listing is free; Boosts and Pro are optional and paid. Never "everything is free", and never "you'll never pay anything when a tenant moves in". If asked, say: *"Not today. If our pricing ever changes, you'll get it in writing at least 30 days before, and you choose whether to carry on."*
 - Never list a room without the owner's consent. Never take money from anyone.
 - No visits after dark. Stay in pairs. Leave any situation that feels wrong.
 - Greet properly (Ma, Baba, Gogo). Speak the household's language.
@@ -158,10 +158,10 @@ You'll spend roughly **3–4 hours a day** on acquisition and the rest on the ap
 
 1. **Facebook groups**: search "rooms to rent [township]" and "backrooms
    [township]", and join 10–15 groups across your launch zones.
-   - Each landlord post = a lead. **Comment or inbox (not spam):** script §7.3.
-   - Twice a week, post the **landlord call-out** (§7.4) where the group rules allow it.
+   - Each landlord post = a lead. **Comment or inbox (not spam):** landlord message 1 in the WhatsApp doc (§7), sent once.
+   - Twice a week, post the **landlord call-out** (WhatsApp doc, landlord message 11) where the group rules allow it.
 2. **Facebook Marketplace → Property rentals.** Filter by area and message
-   individual landlords (not agencies) with the script in §7.3.
+   individual landlords (not agencies) with landlord message 1 in the WhatsApp doc.
 3. **Gumtree** room adverts in your zones. Same script, by WhatsApp or phone where a number is shown.
 4. **Your own Facebook page, TikTok and WhatsApp Status.** Three times a week, post:
    a landlord success story, a "rooms now live in Tembisa: 37" counter, or a
@@ -169,11 +169,11 @@ You'll spend roughly **3–4 hours a day** on acquisition and the rest on the ap
 5. **WhatsApp community groups** (your own and family networks). Ask people
    to forward the landlord call-out. Never add strangers to groups.
 6. **Competitor-listed landlords** (on other room apps). These landlords are already online
-   and need no convincing about digital. Contact them with the §7.3 script ("list on
+   and need no convincing about digital. Contact them with landlord message 1 in the WhatsApp doc ("list on
    us too, it's free").
 
 **Remote listing.** When someone says yes online, list them over WhatsApp:
-they send 3–5 photos and the details (§7.5 checklist), and you either create
+they send 3–5 photos and the details (WhatsApp doc, landlord message 4), and you either create
 the account with them on a call or send the sign-up link and guide them step by step.
 
 **POPIA rule.** Only contact numbers that were published for renting rooms,
@@ -182,11 +182,12 @@ without their "yes". Keep the WhatsApp reply of consent.
 
 ### 4.3 Remote onboarding over WhatsApp
 
-1. Send §7.5 (what we need).
+1. Send landlord message 4 from the WhatsApp doc (what we need).
 2. Short voice call: "Tap the link → Continue with Google → choose Landlord."
 3. You guide them on the call while they add the room, or with their
    permission **you** fill it in on a shared screen. Their photos go in.
-4. Publish → welcome message (§7.7). Founding status is automatic.
+   Never ask for their password or the sign-in code we send them.
+4. Publish → welcome message (WhatsApp doc, landlord message 6). Founding status is automatic.
 
 ### 4.4 Verification and welcome call (every new landlord, within 24 h)
 
@@ -246,8 +247,9 @@ half of leads convert within 48 h. If you're below that, change the pitch, not t
 
 Everyone, on the street or online, says the same thing:
 
-> **"Listing your room on Rooms4You is free, forever, and we never take a
-> commission on your rent. As a Founding Landlord you also get our Pro
+> **"Listing your room on Rooms4You is free, and we never take a
+> commission on your rent. If our pricing ever changes, we'll tell you in
+> writing at least 30 days before. As a Founding Landlord you also get our Pro
 > tools free until the end of April 2027, and half price for 12 months after that.
 > Your street address stays private. We launch to tenants in January,
 > which is the busiest month for people looking for rooms."**
@@ -260,68 +262,32 @@ If they ask **"So how do you make money?"**:
 
 ---
 
-## 7. Message templates (copy and paste)
+## 7. Message templates
 
-Translate into isiZulu, Sesotho, Setswana etc. as needed. Keep it warm and short.
+**Every message to landlords and tenants is in the Rooms4You WhatsApp
+messages doc ("the WhatsApp doc"):
+https://claude.ai/artifact/EhHBMQor6wC6fc6QgTgzxG.** It also has the WhatsApp
+Business setup (profile, greeting and away messages, quick replies,
+labels) and the rules for sending. Use it rather than older copies: it's
+written in the same plain voice as the website. That means no "free
+forever", no capitals, emoji or exclamation marks, and only one first
+message to someone who hasn't contacted us.
 
-### 7.0 Update for landlords already signed up (send this week)
-> Hi [name] 👋 It's [your name] from Rooms4You. Good news about your listing:
->
-> ✅ **No success fee:** you pay nothing when a tenant moves in. If our pricing ever changes, we'll tell you in writing at least 30 days before, and you choose whether to carry on.
-> ✅ Listing stays **free forever**, with as many rooms as you like.
-> 🏅 As a **Founding Landlord** you have **Pro free until 30 April 2027**, then **half price for 12 months** (from R24 a month) if you choose to keep it. Pro is optional. If you don't want it, you simply stay on Free and your rooms stay listed.
->
-> We launch to tenants in January. Any questions, just reply here. 🙏
+Where the old templates went:
 
-### 7.0a Founding Landlord terms in writing (send to every Founding Landlord, Nov 2026)
-> Hi [name] 👋 It's [your name] from Rooms4You. Thank you for being one of our first **Founding Landlords** 🏅 Here are your Founding Landlord terms in writing:
->
-> ✅ Listing is **free forever**, with as many rooms as you like.
-> ✅ **Pro is free until 30 April 2027.**
-> ✅ From 1 May 2027, if you choose to keep Pro, you pay **half price for 12 months** (from R24 a month instead of R49), until 30 April 2028. After that, the normal price applies, and we'll remind you at least 30 days before.
-> ✅ Pro is optional. If you don't want it, you stay on Free and your rooms stay listed.
->
-> Any questions, just reply here. 🙏
+| Old template | Now in the WhatsApp doc |
+|---|---|
+| 7.0 Update for landlords already signed up | Landlord message 7 (Founding Landlord terms in writing) |
+| 7.0a Founding Landlord terms in writing | Landlord message 7 |
+| 7.1 WhatsApp Business greeting | Set up WhatsApp Business: greeting message |
+| 7.2 Calling a number from a sign | Landlord message 2 |
+| 7.3 Message to a landlord advertising online | Landlord message 1 |
+| 7.4 Facebook group / Status post | Landlord message 11 |
+| 7.5 What we need (remote listing) | Landlord message 4 |
+| 7.7 Welcome after listing | Landlord message 6 |
+| 7.8 Fortnightly broadcast | Landlord message 10 |
 
-### 7.1 WhatsApp Business auto-reply (greeting message)
-> Sawubona / Dumela! 👋 Welcome to **Rooms4You**: rooms to rent in your area, online and safe.
-> 🏠 **Landlords:** list your rooms **FREE**. Reply **LIST** and we'll help you set it up in 10 minutes.
-> 🔎 **Looking for a room?** Reply **ROOM** and we'll let you know when we launch in January.
-
-### 7.2 Calling a number from a "Room to rent" sign
-> "Hello, good afternoon Ma/Baba. My name is ___ from Rooms4You. I saw your
-> sign in [street/section] about a room to rent. Is it still available?
-> … We're a new local app where people in [area] search for rooms. We're
-> signing up landlords for free before we launch to tenants in January, so
-> your room is one of the first they'll see. Can I help you put it up? It
-> takes about 10 minutes, or I can WhatsApp you what we need."
-
-### 7.3 Inbox / WhatsApp to a landlord advertising online
-> Hi [name], I saw your room in [area] advertised on [Facebook/Gumtree].
-> I'm [name] from **Rooms4You**, a new app just for rooms to rent in [area].
-> We'd love to list your room **for free** so more people searching in
-> [area] can find it. 🏠 You stay in control of who views, and your street
-> address stays private. Can I help you set it up? It takes about 10 minutes.
-
-### 7.4 Facebook group / Status call-out for landlords
-> 📢 **LANDLORDS IN [AREA]: list your rooms FREE on Rooms4You!**
-> Empty room? Tired of time-wasters calling? Rooms4You is a new local app
-> where tenants search for rooms in [area]. **We launch in January**, the
-> busiest month for people looking for rooms.
-> ✅ Free listing (Founding Landlord offer)
-> ✅ Your address stays private
-> ✅ We help you set it up in 10 minutes
-> 👉 WhatsApp **LIST** to [number] or visit rooms4you.co.za
-
-### 7.5 What we need from you (remote listing)
-> Great! Please send us:
-> 1️⃣ 3–5 photos of the room (daylight, curtains open) + 1 of the toilet/bathroom
-> 2️⃣ Monthly rent and deposit
-> 3️⃣ What's included (water, electricity, Wi-Fi?)
-> 4️⃣ How many rooms are free, and from when
-> 5️⃣ Your section/suburb and nearest landmark (not your house number)
-> 6️⃣ Any rules (working people only, couples, kids, visitors?)
-> We'll call you to finish setting up. 🙏
+The two internal templates stay here:
 
 ### 7.6 Champions' daily report (each pair, 17:30)
 > 📊 **[Pair names] – [Zone] – [Date]**
@@ -330,19 +296,6 @@ Translate into isiZulu, Sesotho, Setswana etc. as needed. Keep it warm and short
 > ❌ Declined: __ (top reason: ____)
 > 💡 Best objection today and how we answered it: ____
 > 📍 Streets covered: ____ | Tomorrow: ____
-
-### 7.7 Welcome message after listing (founder)
-> 🎉 Welcome to Rooms4You, [name]! You're now a **Founding Landlord**. Your
-> room is live: [link]. Share the link with anyone looking for a room.
-> Every 2 weeks the app asks you to **confirm your room is still available**,
-> so please tap confirm. It keeps you at the top of search. Any questions?
-> Just WhatsApp this number. 🙏
-
-### 7.8 Fortnightly broadcast to founding landlords
-> 🏠 Rooms4You update: we now have **[number] rooms** listed in [area]!
-> Tenant launch is on **4 January**. 👉 Please check that your room's details
-> and photos are still correct, and tap "Confirm available". Know another
-> landlord? Send them to us: [number]. Thank you for building this with us! 🙏
 
 ### 7.9 Lead card (printed, A6; champions fill in by hand or in the sheet)
 > Date ___ Champion ___ Zone/Section ___
@@ -359,7 +312,7 @@ Translate into isiZulu, Sesotho, Setswana etc. as needed. Keep it warm and short
 |---|---|---|
 | **Mon 2 Nov** | App checklist §1. Set up WhatsApp Business, groups and the shared tracker. Test sign-up on an Android phone. | Jacob picks **Zone A** and maps 4–6 streets per pair. **Training (2 h):** pitch §6, roles, onboarding §3.3 practised on each other's phones. **Afternoon:** sign sweep only (photograph signs, no doors). |
 | **Tue 3 Nov** | Call yesterday's sign numbers. Join 10–15 Facebook groups. Brief Jacob on what the calls taught you. | **First full door day.** Whole team in Zone A, in pairs. Jacob shadows each pair for 30 min. |
-| **Wed 4 Nov** | Verification calls. Admin upgrades. First online call-out (§7.4). | Doors. 12:30 check-in call: what objections are we hearing? Adjust the pitch. |
+| **Wed 4 Nov** | Verification calls. Admin upgrades. First online call-out (WhatsApp doc, landlord message 11). | Doors. 12:30 check-in call: what objections are we hearing? Adjust the pitch. |
 | **Thu 5 Nov** | Fix the worst sign-up friction found so far (or ask me to). Online hunt. | Doors. Jacob visits the **ward councillor's office** and **2 churches** in Zone A to ask for slots. |
 | **Fri 6 Nov** | Scoreboard and first weekly review with Jacob (30 min). Pay champions if agreed. | Doors (morning only). Afternoon: **team debrief.** Choose Zones B and C. |
 | **Sat 7 Nov** | Light: verification calls, admin. | **Big door day**, since landlords are home. All pairs. |

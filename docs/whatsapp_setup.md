@@ -62,16 +62,18 @@ each of the following. Category matters for cost - use **Utility** for all
 of these (cheaper than Marketing, and these aren't promotional). Submit the
 exact body text below (Meta reviews and usually approves Utility templates
 within minutes to a few hours - vague/marketing-sounding copy is the most
-common rejection reason, so keep it this literal).
+common rejection reason, so keep it this literal). The same wording, and
+the WhatsApp Business app setup, is in the Rooms4You WhatsApp messages doc:
+https://claude.ai/artifact/EhHBMQor6wC6fc6QgTgzxG
 
 | Template name (must match exactly) | Category | Body |
 |---|---|---|
 | `account_otp` | Authentication | Meta has a dedicated **Authentication** category with its own guided flow in the UI - pick that, not Utility, and it'll generate the OTP-with-copy-button format for you. Just set the code variable. |
 | `device_otp` | Authentication | Same as above - this is the "new device sign-in" code. |
-| `welcome` | Utility | `Welcome to Rooms4You, {{1}}! Your account is verified. Browse rooms or list your first one at rooms4you.co.za` |
-| `waitlist_room_available` | Utility | `Good news! "{{1}}" just became available on Rooms4You. Contact the landlord now before someone else does: rooms4you.co.za` |
-| `move_in_confirmation` | Utility | `Reminder: please confirm your move-in for "{{1}}" on Rooms4You so we can close out the placement. Log in to confirm.` |
-| `placement_stalled` | Utility | `Your enquiry on "{{1}}" hasn't moved forward in a while. Log in to Rooms4You to update its status or follow up.` |
+| `welcome` | Utility | `Hi {{1}}, your Rooms4You account is ready. You can search for rooms or list your own at www.rooms4you.co.za` ({{1}} = first name). If Meta files it as Marketing, leave it out: the welcome email covers it. |
+| `waitlist_room_available` | Utility | `Hi, "{{1}}" on Rooms4You has a room available again. You're on its waitlist, so we're letting you know. You can contact the landlord at www.rooms4you.co.za` ({{1}} = room title) |
+| `move_in_confirmation` | Utility | `Hi, did the move-in for "{{1}}" go ahead? Please log in to Rooms4You and confirm, so the enquiry can be closed: www.rooms4you.co.za` ({{1}} = room title; sent to the tenant and the landlord) |
+| `placement_stalled` | Utility | `Hi, there's been no update in a while on: {{1}}. Please log in to Rooms4You to update it or follow up: www.rooms4you.co.za` ({{1}} = room title, or for example "3 rooms") |
 
 If you'd rather use different names, that's fine - just set the matching
 `WHATSAPP_TEMPLATE_*` env var in Step 4 to whatever you actually named it in

@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from accounts.models import Membership
 
+from .contact_text import contact_error
 from .models import Profile, Room, RoomImage
 from .utils import (
     PHONE_INVALID_MESSAGE,
@@ -844,6 +845,22 @@ class RoomForm(forms.ModelForm):
                 whatsapp = (getattr(profile, "whatsapp_number", "") or "").strip()
                 if whatsapp:
                     self.initial.setdefault("contact_whatsapp", whatsapp)
+
+    # Contact goes through the listing's Call, WhatsApp and message
+    # buttons, never a number typed into the text (see contact_text).
+    def clean_title(self):
+        title = self.cleaned_data.get("title") or ""
+        error = contact_error(title)
+        if error:
+            raise ValidationError(error)
+        return title
+
+    def clean_description(self):
+        description = self.cleaned_data.get("description") or ""
+        error = contact_error(description)
+        if error:
+            raise ValidationError(error)
+        return description
 
     def clean(self):
         cleaned = super().clean()

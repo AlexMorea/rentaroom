@@ -63,13 +63,13 @@ Plan the work around these segments. Each one needs a different pitch.
 | Fear of scammers and bad tenants | Verified-landlord badge, fraud reporting, in-app messaging, Guardian safety mode for viewings |
 | Strangers knowing your address | **Your full address is not shown publicly.** Tenants see the area and suburb. You decide who visits |
 | Don't have time or skill for "apps" | We set it up with you on your phone in about 10 minutes |
-| Paying for adverts | Listing is free forever, with unlimited rooms. No commission on rent |
+| Paying for adverts | Listing is free, with unlimited rooms. No commission on rent |
 
 ### 1.5 Likely objections
 
 | Objection | Response |
 |---|---|
-| "What's the catch? Who pays?" | "Listing is free forever, and we never take a commission on your rent. Landlords who want to fill rooms faster can pay for extras later: a Boost (R29 for a week at the top of search) or Pro (from R49 a month). As a founding landlord you get Pro free until 30 April 2027, then half price for 12 months." *(See §2.)* |
+| "What's the catch? Who pays?" | "Listing is free, and we never take a commission on your rent. Landlords who want to fill rooms faster can pay for extras later: a Boost (R29 for a week at the top of search) or Pro (from R49 a month). As a founding landlord you get Pro free until 30 April 2027, then half price for 12 months." *(See §2.)* |
 | "I don't need it, my rooms fill up." | "Great. Then list it for the next time someone moves out. It costs nothing, and you'll have people waiting instead of an empty month." |
 | "Is this SARS / the municipality?" | "No. We're a private company that helps rooms get tenants. We don't share your details with government." *(Only say this if it's true under our privacy policy.)* |
 | "I don't trust apps / I've been scammed." | Show the verified badge, show a real listing, give them your name and team ID card, and leave a printed flyer with the support number. |
@@ -82,11 +82,11 @@ Plan the work around these segments. Each one needs a different pitch.
 
 **Updated 16 Nov 2026. This replaces the old success-fee model.**
 
-- **Listing is free forever, with unlimited rooms.** No trial that runs
-  out, no listing cap, no lock-out.
+- **Listing is free, with unlimited rooms.** No trial that runs
+  out, no listing cap, no lock-out. Don't say "forever": the website
+  doesn't, and we promise 30 days' notice of any pricing change instead.
 - **No commission on rent.** We never take a cut of a landlord's rent.
-- **Don't promise that any fee will never exist.** Listing is the only thing
-  that is free forever. If a landlord asks whether they'll ever pay when a
+- **Don't promise that any fee will never exist.** If a landlord asks whether they'll ever pay when a
   tenant moves in, say: *"Not today. If our pricing ever changes, you'll get
   it in writing at least 30 days before, and you choose whether to carry on."*
 - **Landlords pay only for optional extras that help them fill rooms faster:**
@@ -194,10 +194,10 @@ destroys tenant trust at launch.
 - **Never copy someone's advert onto our app without their permission.** That
   breaks POPIA, platform terms and trust. Call, explain, get a "yes", then
   list with them.
-- Script: *"Hi, I saw your room in [area] is available. I'm [name] from
-  Rooms4You, a new local app for rooms to rent. We'd love to list your room
-  for free so more people in [area] can see it. Can I help you set it up
-  now? It takes about 10 minutes."*
+- Script: message 1 in the **Rooms4You WhatsApp messages** doc
+  (https://claude.ai/artifact/EhHBMQor6wC6fc6QgTgzxG). Send it once; no
+  reply or a "no" means we don't message again (POPIA allows one approach
+  to ask a stranger's permission).
 
 ### 5.3 Community anchors 🟠
 One trusted endorsement unlocks a whole street:
@@ -209,7 +209,7 @@ One trusted endorsement unlocks a whole street:
 - **Street committees and CPFs (community policing forums).** Safety is
   their language, so lead with the safety features.
 - **Spaza shops and taxi rank marshals.** Ask to put up a poster ("List your
-  room FREE. Call/WhatsApp ...").
+  room for free. Call or WhatsApp ...").
 
 ### 5.4 Builders and hardware stores 🟡
 People building back rooms buy bricks, cement and roofing. Ask local
@@ -235,14 +235,16 @@ outside on Saturdays. These landlords need tenants **soon**.
 Do this in the landlord's home language. Practise it in isiZulu, Sesotho,
 Setswana, Xitsonga, etc. according to the zone, and keep it conversational:
 
-> "Good morning Ma, my name is [name], I'm from Rooms4You. We're a new
-> local app that helps people in [area] find rooms to rent, safely.
+> "Good morning Ma, my name is [name], I'm from Rooms4You. We're a South
+> African website that helps people in [area] find rooms to rent, safely.
+> It works on any phone.
 >
 > We're signing up landlords in [area] before we launch, so when tenants
 > start searching, your rooms are the first they see.
 >
-> It's **free to list, forever**, and we never take a commission on your
-> rent. Because you're joining early, you also get our Pro tools free
+> It's **free to list**, and we never take a commission on your rent. If
+> our pricing ever changes, we'll tell you in writing at least 30 days
+> before. Because you're joining early, you also get our Pro tools free
 > until the end of April, and half price for 12 months after that.
 >
 > Your address stays private: tenants only see your area and photos of the
@@ -355,7 +357,7 @@ about 4 interested, 2–3 listed on the spot, plus 1 more on follow-up.
 
 - **Consent first.** Never list a room without the owner's agreement. Never
   scrape adverts.
-- **Be honest about pricing.** Free to list forever, no commission on rent.
+- **Be honest about pricing.** Free to list, no commission on rent.
   Boosts and Pro are optional and paid. Never promise "guaranteed" tenants or
   income, and never promise that a fee will never be charged.
 - **Safety for the team.** Work in pairs, carry ID cards, keep a WhatsApp
@@ -371,7 +373,7 @@ about 4 interested, 2–3 listed on the spot, plus 1 more on follow-up.
 ## 12. Field kit checklist
 
 - Branded T-shirt or bib and a printed ID card per agent
-- A5 flyers (landlord version: "List your room FREE")
+- A5 flyers (landlord version: "List your room for free", with the WhatsApp QR code)
 - A3 posters for spaza shops and churches
 - QR "Find my room on Rooms4You" gate signs for signed-up landlords
 - Phone with data and power bank; a spare phone for landlords without smartphones

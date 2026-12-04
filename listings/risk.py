@@ -1,9 +1,12 @@
 """
 Warning signs that a listing may be a scam - for the admin review queue.
 
-Flag only: nothing here hides a listing or blocks an account. Each check
-looks for a pattern seen in rental scams, using data the app already has
-(no ID documents, nothing new asked of landlords):
+Most signs only put a listing in the review queue. A score of HOLD_AT
+(85) or more - several strong signs at once - also holds the listing:
+it comes off the site until the safety team approves it in admin
+("Approve and publish"). Nothing here blocks an account. Each check looks
+for a pattern seen in rental scams, using data the app already has (no ID
+documents, nothing new asked of landlords):
 
 - burst            several listings from one account within an hour
 - many_cities      one account listing in 3+ cities or 2+ provinces in a week
@@ -17,12 +20,17 @@ looks for a pattern seen in rental scams, using data the app already has
 - shared_phone     the listing's number is also on another account
 - low_price        under half the usual rent for that city and room type
 - scam_words       phrases scammers use ("deposit to secure", "I'm overseas")
+- contact_in_text  a phone number, email or WhatsApp link in the listing's
+                   own text, to move tenants off Rooms4You (the form now
+                   refuses these; this catches listings from before)
 - no_photos        no photos at all (weak on its own)
 
 Verified landlords skip the volume checks (burst, many_cities,
 template_titles): an agency we've checked posting many rooms is normal.
 
 Scores add up to a level: high (50+), medium (25+), low (1+), none.
+A listing an admin marked as reviewed isn't held again unless a new kind
+of sign appears.
 `assess_rooms()` stores the result on each Room; see the
 flag_risky_listings command (hourly) and the save hook in signals.
 """
@@ -48,6 +56,9 @@ LEVEL_CHOICES = [
     (LEVEL_HIGH, "High"),
 ]
 HIGH_AT, MEDIUM_AT = 50, 25
+# Held off the site until reviewed. Reaching it takes several strong signs
+# at once (e.g. scam phrases + copied wording + a shared phone number).
+HOLD_AT = 85
 
 WEIGHTS = {
     "burst": 30,
@@ -58,6 +69,7 @@ WEIGHTS = {
     "shared_phone": 30,
     "low_price": 20,
     "scam_words": 35,
+    "contact_in_text": 20,
     "no_photos": 5,
 }
 VOLUME_FLAGS = {"burst", "many_cities", "template_titles"}
@@ -70,6 +82,7 @@ FLAG_LABELS = {
     "shared_phone": "Shared phone number",
     "low_price": "Price too good to be true",
     "scam_words": "Scam phrases",
+    "contact_in_text": "Contact details in the text",
     "no_photos": "No photos",
 }
 
@@ -334,6 +347,13 @@ def assess(room, ctx: _Context) -> Assessment:
     if found:
         result.add("scam_words", "Contains: " + ", ".join(f'"{p}"' for p in found[:4]) + ".")
 
+    # A phone number, email or WhatsApp link typed into the text.
+    from .contact_text import contact_details_in
+
+    contacts = contact_details_in(f"{room.title}\n{room.description}")
+    if contacts:
+        result.add("contact_in_text", "Contains: " + ", ".join(f'"{c}"' for c in contacts[:3]) + ".")
+
     if room.pk not in ctx.has_images:
         result.add("no_photos", "No photos.")
 
@@ -356,6 +376,7 @@ def assess_rooms(rooms=None, *, save=True) -> dict[int, Assessment]:
     ctx = _Context(rooms)
     results = {}
     now = timezone.now()
+    held_any = False
     for room in rooms:
         result = assess(room, ctx)
         results[room.pk] = result
@@ -368,12 +389,30 @@ def assess_rooms(rooms=None, *, save=True) -> dict[int, Assessment]:
             "risk_flags": result.flags,
             "risk_checked_at": now,
         }
-        if room.risk_reviewed_at and codes - set(room.risk_reviewed_flags or []):
+        reviewed = bool(room.risk_reviewed_at)
+        if reviewed and codes - set(room.risk_reviewed_flags or []):
             updates["risk_reviewed_at"] = None
+            reviewed = False
+        # Very high and nobody has cleared it: off the site until reviewed.
+        if result.score >= HOLD_AT and not reviewed and not room.held_for_review:
+            updates.update(held_for_review=True, held_for_review_at=now, is_available=False)
+            held_any = True
         Room.objects.filter(pk=room.pk).update(**updates)
         for name, value in updates.items():
             setattr(room, name, value)
+    if held_any:
+        from .utils import clear_room_list_cache
+
+        clear_room_list_cache()
     return results
+
+
+def hold_if_high_risk(room) -> bool:
+    """Checks a just-posted listing straight away (instead of seconds
+    later in the background), so one that scores HOLD_AT or more never
+    goes live. Returns whether it's held."""
+    assess_rooms([room])
+    return room.held_for_review
 
 
 def assess_owner(owner_id: int) -> None:

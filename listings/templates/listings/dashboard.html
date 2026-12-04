@@ -119,9 +119,13 @@ Dashboard | Rooms4You
         <div class="room-row-location ld-room-location">📍 {{ room.location }}</div>
 
         <div class="ld-room-badge-row">
+          {% if room.held_for_review %}
+          <span class="held-badge">Waiting for our review</span>
+          {% else %}
           <span class="availability-badge {{ room.availability_state }} ld-availability ld-availability-{{ room.availability_state }}">
             {{ room.availability_badge_text }}
           </span>
+          {% endif %}
         </div>
 
         <div class="room-row-stats ld-room-stats">
@@ -130,6 +134,9 @@ Dashboard | Rooms4You
       </div>
 
       <div class="room-actions ld-room-actions">
+        {% if room.held_for_review %}
+        <p class="held-note">Not on the site yet: we'll email you as soon as it's live.</p>
+        {% else %}
         <form method="post" action="{% url 'toggle_room_vacancy' room.id %}" class="vacancy-toggle-form ld-vacancy-form">
           {% csrf_token %}
           {% if room.is_available and room.available_units > 0 %}
@@ -138,6 +145,7 @@ Dashboard | Rooms4You
             <button type="submit" class="vacancy-toggle-btn mark-available ld-vacancy-btn">Mark as available</button>
           {% endif %}
         </form>
+        {% endif %}
 
         <div class="ld-room-links">
           <a href="{% url 'edit_room_images' room.id %}" class="ld-action-link"> Photos </a>

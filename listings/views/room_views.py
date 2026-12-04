@@ -44,6 +44,8 @@ from trust.scam_detection import auto_flag_if_scammy
 from ..analytics import record_room_view
 from ..forms import DUPLICATE_LISTING_MESSAGE, RoomForm
 from ..models import Contact, Favorite, Room, RoomImage
+from ..contact_text import hide_contact_details
+from ..risk import hold_if_high_risk
 from ..search import apply_search, best_correction, parse_query, suggestions
 from ..seasonal import hero_season
 from ..seo import ld_json
@@ -85,6 +87,19 @@ ROOM_LIST_MAX_CACHED_IDS = 1000
 # and deposit_amount were missing from the old .only() list, so every
 # card lazily loaded each of them with its own query (16 extra queries
 # per page of 8).
+# Shown to a landlord whose new listing is held for review. Says nothing
+# about why: the warning signs stay with the safety team.
+HELD_FOR_REVIEW_MESSAGE = (
+    "Thanks, your listing is saved. We check some new listings before they go live, "
+    "and we're checking yours now. It usually takes less than a day, and we'll email "
+    "you when it's live. You can add photos in the meantime."
+)
+
+HELD_STATUS_MESSAGE = (
+    "This listing is waiting for our review, so it isn't on the site yet. "
+    "We'll email you as soon as it's live."
+)
+
 ROOM_CARD_FIELDS = (
     "id", "title", "price", "deposit_amount", "location", "latitude", "longitude",
     "score", "hits", "created_at", "owner_id", "is_available",
@@ -513,7 +528,7 @@ def room_list(request):
 
     # ================= FULL PAGE =================
     map_rooms = [
-        {"id": r.id, "title": r.title, "price": r.price, "latitude": r.latitude, "longitude": r.longitude}
+        {"id": r.id, "title": hide_contact_details(r.title), "price": r.price, "latitude": r.latitude, "longitude": r.longitude}
         for r in rooms
     ]
 
@@ -658,8 +673,9 @@ def room_detail(request, pk):
     product_data = {
         "@context": "https://schema.org",
         "@type": "Product",
-        "name": room.title,
-        "description": strip_tags(room.description)[:500],
+        # Contact details typed into old listings stay hidden here too.
+        "name": hide_contact_details(room.title),
+        "description": hide_contact_details(strip_tags(room.description))[:500],
         "image": image_urls,
         "brand": {"@type": "Brand", "name": "Rooms4You"},
         "offers": offer,
@@ -711,7 +727,7 @@ def room_detail(request, pk):
         "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.rooms4you.co.za/"},
             {"@type": "ListItem", "position": 2, "name": "Rooms", "item": "https://www.rooms4you.co.za/rooms/"},
-            {"@type": "ListItem", "position": 3, "name": room.title, "item": canonical_url},
+            {"@type": "ListItem", "position": 3, "name": hide_contact_details(room.title), "item": canonical_url},
         ],
     }
 
@@ -800,7 +816,19 @@ def create_room(request):
         # A storage hiccup on one photo must not lose the listing.
         added, _skipped = store_room_images(room, uploaded_images)
 
-        messages.success(request, "Your room is live. Add or change photos below.")
+        # A listing with very strong scam warning signs is held for review
+        # instead of going live (listings/risk.py, HOLD_AT). Checked here,
+        # not in the background, so it's never visible in the meantime.
+        try:
+            held = hold_if_high_risk(room)
+        except Exception:  # noqa: BLE001 - a failed check must never lose the listing
+            logger.exception("Risk check failed for new room %s", room.id)
+            held = False
+
+        if held:
+            messages.info(request, HELD_FOR_REVIEW_MESSAGE)
+        else:
+            messages.success(request, "Your room is live. Add or change photos below.")
         if len(uploaded_images) > added:
             messages.warning(request, skipped_images_message(len(uploaded_images) - added))
 
@@ -821,7 +849,8 @@ def create_room(request):
             except Exception:  # noqa: BLE001 - the listing is already live
                 logger.exception("Failed to send room-live email for room %s", room.id)
 
-        transaction.on_commit(send_room_live_email)
+        if not held:
+            transaction.on_commit(send_room_live_email)
 
         transaction.on_commit(lambda: auto_flag_if_scammy(
             text=f"{room.title}\n\n{room.description}",
@@ -954,6 +983,10 @@ def toggle_room_vacancy(request, room_id):
     if request.method != "POST":
         return redirect("landlord_rooms")
 
+    if room.held_for_review:
+        messages.info(request, HELD_STATUS_MESSAGE)
+        return redirect("landlord_rooms")
+
     if room.is_available and room.available_units > 0:
         # Occupied rooms stay listed (shown as "Fully occupied") so
         # tenants can still find them and join the waitlist. Only the
@@ -986,6 +1019,9 @@ def confirm_room_availability(request, room_id):
     landlord open the vacancy toggle just to reset the staleness clock.
     """
     room = get_object_or_404(Room, id=room_id, owner=request.user)
+    if room.held_for_review:
+        messages.info(request, HELD_STATUS_MESSAGE)
+        return redirect("landlord_rooms")
     room.confirm_availability()
     messages.success(request, f'Thanks, "{room.title}" is confirmed as up to date.')
     return redirect("landlord_rooms")

@@ -124,9 +124,9 @@ class Room(models.Model):
     score = models.PositiveIntegerField(default=0, db_index=True)
 
     # ----------------- Scam warning signs (admin only) -----------------
-    # Worked out by listings/risk.py (on save and hourly). Flag only:
-    # nothing hides a listing because of these. Never shown to tenants
-    # or landlords.
+    # Worked out by listings/risk.py (on save and hourly). The signs and
+    # the score are never shown to tenants or landlords. Most only put a
+    # listing in the review queue; a very high score also holds it (below).
     risk_score = models.PositiveSmallIntegerField(default=0, db_index=True)
     risk_level = models.CharField(max_length=10, choices=RISK_LEVEL_CHOICES, default="none", db_index=True)
     risk_flags = models.JSONField(default=list, blank=True)
@@ -141,6 +141,12 @@ class Room(models.Model):
     )
     # When the safety team was emailed about it reaching "high".
     risk_alerted_at = models.DateTimeField(null=True, blank=True)
+    # Held for review: the risk score reached risk.HOLD_AT, so the listing
+    # stays off the site until the safety team approves it (admin action
+    # "Approve and publish"). While held it can't be shown, whatever the
+    # landlord taps: see save().
+    held_for_review = models.BooleanField(default=False, db_index=True)
+    held_for_review_at = models.DateTimeField(null=True, blank=True)
 
     # ----------------- Freshness -----------------
     # When the landlord last actively confirmed this listing is accurate
@@ -186,6 +192,12 @@ class Room(models.Model):
             self.available_units = 0
         else:
             self.available_from = None
+
+        # A held listing stays hidden however it's saved: the edit form,
+        # Confirm, the vacancy toggle or an emailed link. Only "Approve
+        # and publish" in admin clears the hold first.
+        if self.held_for_review:
+            self.is_available = False
 
         self.full_clean()
         super().save(*args, **kwargs)
@@ -285,8 +297,9 @@ class Room(models.Model):
         self.last_nudge_sent_at = None
         fields = ["last_confirmed_at", "last_nudge_sent_at"]
         # Confirming a room the stale check paused puts it back in search
-        # (never for a suspended account, whose rooms stay hidden).
-        if not self.is_available and self.owner.is_active:
+        # (never for a suspended account, whose rooms stay hidden, or a
+        # listing held for review).
+        if not self.is_available and self.owner.is_active and not self.held_for_review:
             self.is_available = True
             fields.append("is_available")
         self.save(update_fields=fields)
@@ -803,7 +816,7 @@ def recheck_risk_after_save(sender, instance, created, update_fields=None, **kwa
 _RISK_IRRELEVANT_FIELDS = {
     "hits", "score", "last_confirmed_at", "risk_score", "risk_level", "risk_flags",
     "risk_checked_at", "risk_reviewed_at", "risk_reviewed_flags", "risk_reviewed_by",
-    "risk_alerted_at",
+    "risk_alerted_at", "held_for_review", "held_for_review_at",
 }
 
 

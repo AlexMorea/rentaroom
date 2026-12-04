@@ -3093,3 +3093,22 @@ body.page-reading main.container {
 main a[href^="mailto:"] {
   overflow-wrap: anywhere;
 }
+
+/* A listing held for review (listings/risk.py): on the landlord's own
+   room list and dashboard, in place of the availability badge. */
+.held-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--dm-bg-fef3c7, #fef3c7);
+  color: var(--dm-fg-78350f, #78350f);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.held-note {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}

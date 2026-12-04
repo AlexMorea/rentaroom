@@ -1,3 +1,4 @@
+{% load listing_text %}
 {% load time_tags %}
 {% load image_tags %}{% load static %} {% load humanize %} {% load profile_extras %} {% for room in rooms %}
 
@@ -20,7 +21,7 @@
           sizes="(max-width: 640px) 94vw, 380px"
           width="600"
           height="450"
-          alt="{{ room.title }}"
+          alt="{{ room.title|hide_contacts }}"
           loading="lazy"
           decoding="async"
           class="rc-img"
@@ -97,7 +98,7 @@
   <a
     href="{% url 'room_detail' room.id %}"
     class="room-link rc-link"
-    aria-label="View {{ room.title }}"
+    aria-label="View {{ room.title|hide_contacts }}"
   >
     <div class="room-info rc-info">
       <!-- First row: price, and at most one room status tag.
@@ -122,7 +123,7 @@
         <p class="rc-deposit-line rc-deposit-none">No deposit</p>
       {% endif %}
 
-      <h3 class="room-title rc-title">{{ room.title }}</h3>
+      <h3 class="room-title rc-title">{{ room.title|hide_contacts }}</h3>
 
       <p class="room-location rc-location">📍 {{ room.location }}</p>
 

@@ -2,6 +2,8 @@ from typing import ClassVar
 
 from django import forms
 
+from listings.contact_text import contact_error
+
 from .models import Booking, GuestHouse
 
 
@@ -140,6 +142,24 @@ class GuestHouseForm(forms.ModelForm):
         if value < 1:
             raise forms.ValidationError("Your place must sleep at least 1 guest.")
         return value
+
+    # Guests contact the host with the listing's buttons, never a number
+    # typed into the text (see listings.contact_text).
+    def _no_contact_details(self, name):
+        value = self.cleaned_data.get(name) or ""
+        error = contact_error(value)
+        if error:
+            raise forms.ValidationError(error)
+        return value
+
+    def clean_name(self):
+        return self._no_contact_details("name")
+
+    def clean_description(self):
+        return self._no_contact_details("description")
+
+    def clean_house_rules(self):
+        return self._no_contact_details("house_rules")
 
 
 class BookingForm(forms.ModelForm):

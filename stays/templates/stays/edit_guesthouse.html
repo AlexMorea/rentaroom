@@ -99,6 +99,7 @@
       <div class="form-field full">
         <label for="id_house_rules">House rules {% mark form.house_rules %}</label>
         {{ form.house_rules }}
+        {% if form.house_rules.errors %}<div class="field-error">{{ form.house_rules.errors }}</div>{% endif %}
       </div>
 
       <div class="form-section-title">Amenities</div>
