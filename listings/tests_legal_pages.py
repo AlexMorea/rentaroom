@@ -45,6 +45,7 @@ class LegalPagesTests(TestCase):
 
 
 @override_settings(
+    ONLINE_PAYMENTS_ENABLED=True,
     PAYFAST_MERCHANT_ID="10000100", PAYFAST_MERCHANT_KEY="k", PAYFAST_PASSPHRASE="p",
     FOUNDING_LANDLORD_SIGNUP_DEADLINE=__import__("datetime").date(2020, 1, 1),
 )
