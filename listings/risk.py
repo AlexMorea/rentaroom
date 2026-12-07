@@ -4,7 +4,9 @@ Warning signs that a listing may be a scam - for the admin review queue.
 Most signs only put a listing in the review queue. A score of HOLD_AT
 (85) or more - several strong signs at once - also holds the listing:
 it comes off the site until the safety team approves it in admin
-("Approve and publish"). Nothing here blocks an account. Each check looks
+("Approve and publish", or by ticking the landlord's "Verified landlord"
+box, which approves all their held listings). Nothing here blocks an
+account. Each check looks
 for a pattern seen in rental scams, using data the app already has (no ID
 documents, nothing new asked of landlords):
 

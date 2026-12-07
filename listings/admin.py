@@ -444,6 +444,24 @@ class ProfileAdmin(admin.ModelAdmin):
         "signup_reminders_sent", "last_signup_reminder_at",
     )
 
+    def save_model(self, request, obj, form, change):
+        """Ticking "Verified landlord" (on this form or in the list) also
+        approves any of their listings held for review: the verification
+        check is the review. Same as "Approve and publish" on each."""
+        super().save_model(request, obj, form, change)
+        if not (change and obj.is_verified_landlord and "is_verified_landlord" in (form.changed_data or [])):
+            return
+        held = Room.objects.filter(owner_id=obj.user_id, held_for_review=True).select_related("owner")
+        released = sum(1 for room in held if _release_hold(room, request.user))
+        if released:
+            clear_room_list_cache()
+            self.message_user(
+                request,
+                f"{released} held listing(s) from {obj.user.email or obj.user.username} are now live, "
+                "and the landlord has been emailed.",
+                messages.SUCCESS,
+            )
+
     def _device_mates(self, obj):
         from accounts.models import TrustedDevice
 
