@@ -7,15 +7,18 @@ Two scam defences:
 2. A listing whose risk score reaches risk.HOLD_AT (85) is held: off the
    site until the safety team approves it, whatever the landlord taps.
 """
+from typing import cast
+
 from django.contrib.admin.sites import AdminSite
 from django.contrib.auth.models import User
 from django.contrib.messages.storage.fallback import FallbackStorage
 from django.core import mail
 from django.core.cache import cache
+from django.forms import ModelForm
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
 
-from listings.admin import RoomAdmin, approve_held, relist_on_browse
+from listings.admin import ProfileAdmin, RoomAdmin, approve_held, relist_on_browse
 from listings.contact_text import contact_details_in, hide_contact_details
 from listings.models import Profile, Room
 from listings.risk import HOLD_AT, assess_rooms
@@ -137,7 +140,7 @@ class OldListingsWithNumbersTests(TestCase):
         self.assertIn("contact_in_text", [f["code"] for f in self.room.risk_flags])
 
 
-class HoldForReviewTests(TestCase):
+class ScamScenario:
     """A scam pattern that scores 100: scam phrases (35), wording copied
     from another account (35), a contact number another account uses (30)
     and no photos (5)."""
@@ -155,6 +158,9 @@ class HoldForReviewTests(TestCase):
         with self.captureOnCommitCallbacks(execute=True):
             return self.client.post(reverse("create_room"), room_form_data(
                 title="Furnished room in Soshanguve", description=SCAM_TEXT, contact_phone="0731112222"), follow=True)
+
+
+class HoldForReviewTests(ScamScenario, TestCase):
 
     def test_a_very_high_risk_listing_is_held_instead_of_going_live(self):
         resp = self.post_scam_listing()
@@ -223,3 +229,41 @@ class HoldForReviewTests(TestCase):
         self.assertFalse(room.held_for_review)
         self.assertTrue(room.is_available)
         self.assertEqual([m.subject for m in mail.outbox], ["Your room is now live on Rooms4You"])
+
+
+class VerifyingReleasesHeldListingsTests(ScamScenario, TestCase):
+    """Marking a landlord Verified in admin approves their held listings:
+    the verification check is the review."""
+
+    def admin_save(self, profile, changed):
+        staff = User.objects.create_superuser("staff2@example.com", "staff2@example.com", "x")
+        request = RequestFactory().post("/")
+        request.user = staff
+        request.session = {}
+        request._messages = FallbackStorage(request)
+        # save_model only reads form.changed_data.
+        form = cast(ModelForm, type("Form", (), {"changed_data": changed})())
+        ProfileAdmin(Profile, AdminSite()).save_model(request, profile, form, change=True)
+
+    def test_ticking_verified_publishes_held_listings_and_emails(self):
+        self.post_scam_listing()
+        room = Room.objects.get(owner=self.landlord)
+        self.assertTrue(room.held_for_review)
+        mail.outbox.clear()
+
+        profile = Profile.objects.get(user=self.landlord)
+        profile.is_verified_landlord = True
+        self.admin_save(profile, ["is_verified_landlord"])
+
+        room.refresh_from_db()
+        self.assertFalse(room.held_for_review)
+        self.assertTrue(room.is_available)
+        self.assertIsNotNone(room.risk_reviewed_at)
+        self.assertEqual([m.subject for m in mail.outbox], ["Your room is now live on Rooms4You"])
+
+    def test_other_profile_edits_leave_held_listings_alone(self):
+        self.post_scam_listing()
+        profile = Profile.objects.get(user=self.landlord)
+        profile.is_verified_landlord = True  # already ticked before; this save changes something else
+        self.admin_save(profile, ["phone_number"])
+        self.assertTrue(Room.objects.get(owner=self.landlord).held_for_review)
