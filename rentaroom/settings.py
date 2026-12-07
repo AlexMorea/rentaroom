@@ -648,9 +648,16 @@ GUARDIAN4YOU_OPEN = env_bool("GUARDIAN4YOU_OPEN", "False")
 # Flip BOOSTS_ENABLED=1 on launch day.
 BOOSTS_ENABLED = env_bool("BOOSTS_ENABLED", "False")
 
-# PayFast. Checkout is only offered once PAYFAST_MERCHANT_ID and
-# PAYFAST_MERCHANT_KEY are set; PAYFAST_SANDBOX stays on until the live
-# merchant account is verified. The passphrase must match the one set
+# Online payments (Pro and Boosts) are off until this is set to 1 on
+# Render. Having PayFast credentials isn't enough: until PayFast activates
+# the merchant account, its checkout answers "This merchant account is
+# currently not able to receive payments", so no buy button is shown and
+# the checkout views refuse. Plans and Boosts stay visible meanwhile.
+ONLINE_PAYMENTS_ENABLED = env_bool("ONLINE_PAYMENTS_ENABLED", "False")
+
+# PayFast. Checkout is only offered once ONLINE_PAYMENTS_ENABLED is on and
+# PAYFAST_MERCHANT_ID and PAYFAST_MERCHANT_KEY are set; PAYFAST_SANDBOX
+# stays on until the live merchant account is verified. The passphrase must match the one set
 # in the PayFast dashboard (Settings -> Developer settings) - it's
 # required for subscriptions.
 PAYFAST_MERCHANT_ID = os.environ.get("PAYFAST_MERCHANT_ID", "").strip()

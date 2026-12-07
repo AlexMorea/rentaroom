@@ -17,6 +17,7 @@ from .boosts import featured_room_ids, pro_credits_left
 from .models import Boost, Payment
 
 PAYFAST = override_settings(
+    ONLINE_PAYMENTS_ENABLED=True,
     PAYFAST_MERCHANT_ID="10000100",
     PAYFAST_MERCHANT_KEY="46f0cd694581a",
     PAYFAST_PASSPHRASE="test-passphrase",

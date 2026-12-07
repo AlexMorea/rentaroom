@@ -46,7 +46,16 @@ CHECKOUT_FIELD_ORDER = (
 
 
 def payments_enabled() -> bool:
-    return bool(settings.PAYFAST_MERCHANT_ID and settings.PAYFAST_MERCHANT_KEY and settings.PAYFAST_PASSPHRASE)
+    """Whether to offer checkout at all. Credentials alone aren't enough:
+    until PayFast activates the merchant account its checkout refuses
+    every payment, so the switch (ONLINE_PAYMENTS_ENABLED) stays off until
+    then."""
+    return bool(
+        settings.ONLINE_PAYMENTS_ENABLED
+        and settings.PAYFAST_MERCHANT_ID
+        and settings.PAYFAST_MERCHANT_KEY
+        and settings.PAYFAST_PASSPHRASE
+    )
 
 
 def host() -> str:
