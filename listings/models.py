@@ -423,6 +423,10 @@ class Profile(models.Model):
     # never entered their code (see remind_unfinished_signups).
     signup_reminders_sent = models.PositiveSmallIntegerField(default=0)
     last_signup_reminder_at = models.DateTimeField(null=True, blank=True)
+    # Set by the admin action "Verify sign-up manually": the next login
+    # within 24 hours skips the new-device code once (staff have just
+    # confirmed who this is, and the code may be what never arrived).
+    device_check_waived_until = models.DateTimeField(null=True, blank=True)
     last_verification_reminder_at = models.DateTimeField(null=True, blank=True)
 
     # keep old for compatibility
