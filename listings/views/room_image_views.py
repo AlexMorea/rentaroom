@@ -6,6 +6,7 @@ from django.db import transaction
 from django.db.models import Max
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 from PIL import Image, UnidentifiedImageError
 
@@ -221,10 +222,24 @@ def edit_room_images(request, pk):
 
         return redirect("edit_room_images", pk=pk)
 
+    # A way out once the photos are in. The room page only shows listings
+    # that are live, so a held or hidden room finishes on My listings
+    # (which explains its status) instead of a "page not found".
+    if room.is_available:
+        done_url, done_label = reverse("room_detail", args=[room.pk]), "Done, view my listing"
+    else:
+        done_url, done_label = reverse("landlord_rooms"), "Done, back to my listings"
+
     return render(
         request,
         "listings/edit_room_images.html",
-        {"room": room, "img_count": room.images.count(), "max_images": 10},
+        {
+            "room": room,
+            "img_count": room.images.count(),
+            "max_images": MAX_IMAGES_PER_ROOM,
+            "done_url": done_url,
+            "done_label": done_label,
+        },
     )
 
 
