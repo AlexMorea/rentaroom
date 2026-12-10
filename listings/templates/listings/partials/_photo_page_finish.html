@@ -1,0 +1,10 @@
+{# The way out of the photos page. Primary once the room has photos; #}
+{# before that, uploading is the main job, so it's the quieter option. #}
+<div class="im-finish">
+  <a href="{{ done_url }}" class="{% if img_count %}btn-primary{% else %}btn-secondary{% endif %} im-done-btn" data-done>
+    <span aria-hidden="true">&#10003;</span> {{ done_label }}
+  </a>
+  {% if room.is_available %}
+  <a href="{% url 'landlord_rooms' %}" class="im-back-link">Back to my listings</a>
+  {% endif %}
+</div>

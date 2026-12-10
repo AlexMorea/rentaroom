@@ -17,6 +17,8 @@
     </div>
   </div>
 
+  {% if img_count %}{% include "listings/partials/_photo_page_finish.html" %}{% endif %}
+
   <form method="post" enctype="multipart/form-data" class="imgmgr-card" id="imgmgrForm">
     {% csrf_token %}
 
@@ -42,8 +44,9 @@
       <div class="im-selected-count" id="imSelectedCount"></div>
 
       <div class="imgmgr-upload-row im-upload-row">
-        <button type="submit" class="btn-primary im-upload-btn">Upload</button>
+        <button type="submit" class="{% if img_count %}btn-secondary{% else %}btn-primary{% endif %} im-upload-btn" id="imUploadBtn" data-upload>Upload</button>
       </div>
+      <p class="im-upload-status" id="imUploadStatus" role="status" aria-live="polite"></p>
 
       <small class="imgmgr-hint"
         >Tip: you can choose several photos at once.</small
@@ -96,6 +99,8 @@
     <p class="im-save-status" id="imSaveStatus" role="status" aria-live="polite"></p>
   </form>
 
+  {% include "listings/partials/_photo_page_finish.html" %}
+
   <!-- Separate tiny forms for reorder buttons, so they submit
        independently of the upload/delete form above without needing
        JavaScript to intercept anything. -->
@@ -122,6 +127,43 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   fileInput.addEventListener("change", updateCount);
+
+  // One upload at a time. Photos can take a while on mobile data, and a
+  // second tap or a refresh mid-upload is how photos ended up added twice
+  // (and how landlords met "Confirm form resubmission").
+  const form = document.getElementById("imgmgrForm");
+  const uploadBtn = document.getElementById("imUploadBtn");
+  const uploadStatus = document.getElementById("imUploadStatus");
+  let submitting = false;
+  form.addEventListener("submit", function (e) {
+    if (submitting) { e.preventDefault(); return; }
+    const isUpload = !e.submitter || e.submitter.hasAttribute("data-upload");
+    const n = fileInput.files ? fileInput.files.length : 0;
+    if (isUpload && n === 0) {
+      e.preventDefault();
+      uploadStatus.className = "im-upload-status is-error";
+      uploadStatus.textContent = "Choose at least one photo first.";
+      return;
+    }
+    submitting = true;
+    if (isUpload) {
+      uploadBtn.textContent = "Uploading…";
+      uploadBtn.setAttribute("aria-busy", "true");
+      uploadBtn.classList.add("is-busy");
+      uploadStatus.className = "im-upload-status";
+      uploadStatus.textContent = `Uploading ${n} photo${n === 1 ? "" : "s"}. Please keep this page open.`;
+    }
+  });
+  // Coming back with the browser's Back button can restore this page
+  // mid-"Uploading…"; reset it so the buttons work again.
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    submitting = false;
+    uploadBtn.textContent = "Upload";
+    uploadBtn.removeAttribute("aria-busy");
+    uploadBtn.classList.remove("is-busy");
+    uploadStatus.textContent = "";
+  });
 
   // Drag-and-drop is a nice-to-have on desktop - the file input above
   // already works fine on its own on mobile, this just layers extra
