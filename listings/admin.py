@@ -1,7 +1,10 @@
+from datetime import timedelta
+
 from django.contrib import admin, messages
 from django.db.models import Count, IntegerField, OuterRef, Q, Subquery
 from django.db.models.functions import Coalesce
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 
 from accounts.moderation import suspend_account
@@ -291,7 +294,10 @@ def verify_signup_manually(modeladmin, request, queryset):
             continue
         profile.is_email_verified = True
         profile.is_phone_verified = True
-        profile.save(update_fields=["is_email_verified", "is_phone_verified"])
+        # Their next login skips the emailed new-device code once, so this
+        # actually gets them in even while emails aren't arriving.
+        profile.device_check_waived_until = timezone.now() + timedelta(hours=24)
+        profile.save(update_fields=["is_email_verified", "is_phone_verified", "device_check_waived_until"])
         if not profile.user.is_active:
             profile.user.is_active = True
             profile.user.save(update_fields=["is_active"])
@@ -299,7 +305,8 @@ def verify_signup_manually(modeladmin, request, queryset):
         count += 1
     modeladmin.message_user(
         request,
-        f"{count} account(s) verified. They can log in with their email and password now.",
+        f"{count} account(s) verified. They can log in with their email and password now; "
+        "for the next 24 hours their first login skips the emailed new-device code.",
         messages.SUCCESS,
     )
     if skipped:

@@ -157,3 +157,56 @@ class SmoothDeviceTrustTests(TestCase):
         self.assertTrue(form.is_valid(), form.errors)
         form.save()
         self.assertFalse(TrustedDevice.objects.filter(user=a).exists())
+
+
+class ManualVerificationSkipsDeviceCheckOnceTests(TestCase):
+    """Staff "Verify sign-up manually" for someone whose code never came.
+    Their next login (within 24 hours) must get them in, not ask for a
+    second emailed code that may not arrive either."""
+
+    def setUp(self):
+        from django.contrib.admin.sites import AdminSite
+        from django.contrib.messages.storage.fallback import FallbackStorage
+        from django.test import RequestFactory
+
+        from listings.admin import ProfileAdmin, verify_signup_manually
+
+        self.user = User.objects.create_user("stuck@example.com", "stuck@example.com", "password123")
+        staff = User.objects.create_superuser("staff@example.com", "staff@example.com", "x")
+        request = RequestFactory().post("/")
+        request.user = staff
+        request.session = {}
+        request._messages = FallbackStorage(request)
+        verify_signup_manually(ProfileAdmin(Profile, AdminSite()), request, Profile.objects.filter(user=self.user))
+
+    def tearDown(self):
+        cache.clear()
+
+    def login(self, client):
+        return client.post("/login/", {"email": "stuck@example.com", "password": "password123"})
+
+    def test_first_login_gets_in_and_remembers_the_phone(self):
+        client = Client()
+        resp = self.login(client)
+        self.assertTrue(client.session.get("_auth_user_id"))
+        self.assertIn(DEVICE_COOKIE_NAME, resp.cookies)
+        self.assertTrue(TrustedDevice.objects.filter(user=self.user).exists())
+        self.assertIsNone(Profile.objects.get(user=self.user).device_check_waived_until)
+
+    def test_it_works_once_another_new_phone_is_still_checked(self):
+        self.login(Client())
+        other = Client()
+        resp = self.login(other)
+        self.assertFalse(other.session.get("_auth_user_id"))
+        self.assertRedirects(resp, "/verify-device/", fetch_redirect_response=False)
+
+    def test_it_expires_after_24_hours(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        Profile.objects.filter(user=self.user).update(device_check_waived_until=timezone.now() - timedelta(minutes=1))
+        client = Client()
+        resp = self.login(client)
+        self.assertFalse(client.session.get("_auth_user_id"))
+        self.assertRedirects(resp, "/verify-device/", fetch_redirect_response=False)

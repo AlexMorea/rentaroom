@@ -551,7 +551,7 @@ def user_login(request):
     # NEW DEVICE CHECK - a device that hasn't completed this challenge
     # before doesn't get a session yet, no matter how correct the
     # password was. It has to prove it's really this person first.
-    if not is_known_device(request, user):
+    if not is_known_device(request, user) and not _device_check_waived(user):
         if next_url:
             request.session[POST_LOGIN_NEXT_SESSION_KEY] = next_url
         return _start_device_challenge(request, user)
@@ -616,6 +616,19 @@ def _ensure_signup_code(request, user):
     send_otp_whatsapp(user, otp)
     set_otp_cooldown(user.id)
     messages.info(request, "Please verify your account to continue. We've emailed you a new 6-digit code.")
+
+
+def _device_check_waived(user) -> bool:
+    """True once (then cleared) if staff verified this sign-up by hand in
+    the last 24 hours ("Verify sign-up manually"). The new-device code
+    stops someone using a stolen password; staff have just confirmed who
+    this is, and during an email outage that code can't arrive either."""
+    profile = getattr(user, "profile", None)
+    until = getattr(profile, "device_check_waived_until", None)
+    if profile is None or not until or until < timezone.now():
+        return False
+    Profile.objects.filter(pk=profile.pk).update(device_check_waived_until=None)
+    return True
 
 
 def _start_device_challenge(request, user):
@@ -1292,7 +1305,7 @@ def google_auth(request):
         _remember_next(request, next_url)
         return redirect("google_complete_profile")
 
-    if is_known_device(request, user):
+    if is_known_device(request, user) or _device_check_waived(user):
         login(request, user)
         messages.success(request, f"Welcome back, {get_display_name(user)}.")
         state = get_user_state(user)
