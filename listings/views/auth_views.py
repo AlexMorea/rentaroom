@@ -1,9 +1,11 @@
 import logging
+import time
 import unicodedata
 from datetime import timedelta
 from secrets import compare_digest
 from urllib.parse import quote
 
+import jwt
 import requests
 from django.conf import settings
 from django.contrib import messages
@@ -16,6 +18,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import transaction
 from django.http import JsonResponse
+from django.http.response import HttpResponseRedirectBase
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -63,6 +66,8 @@ DEVICE_OTP_PURPOSE = "device_verification"
 # "resend signup OTP" request for the same user id (or vice versa).
 DEVICE_OTP_RESEND_PREFIX = "device_otp_resend"
 GOOGLE_TOKENINFO_URL = "https://oauth2.googleapis.com/tokeninfo"
+GOOGLE_CERTS_URL = "https://www.googleapis.com/oauth2/v3/certs"
+GOOGLE_ISSUERS = ("accounts.google.com", "https://accounts.google.com")
 # Session key carrying a validated ?next= across the device-verification
 # detour (see _start_device_challenge/verify_device) - a plain query
 # param would be lost once the OTP screen redirects away from it.
@@ -473,6 +478,13 @@ def verify_account(request):
 def user_login(request):
     if request.method != "POST":
         next_url = _safe_next_url(request, request.GET.get("next", ""))
+        if request.user.is_authenticated and not next_url:
+            # Already signed in (e.g. Back after a Google sign-in): the
+            # login form would look like the sign-in hadn't worked. With
+            # ?next= the form still shows, since a page that refused this
+            # account sends people here to switch accounts, and
+            # redirecting there would loop.
+            return redirect(get_user_state(request.user)["next_route"])
         return render(request, "listings/login.html", {"next_url": next_url})
 
     next_url = _safe_next_url(
@@ -1192,48 +1204,115 @@ def handle_phone_change(user_obj, profile_obj, new_phone):
 # ---------------------------------------------------------------------
 # "Continue with Google"
 # ---------------------------------------------------------------------
+class GoogleUnavailable(Exception):
+    """Google couldn't be reached to check a sign-in. Not the same as a
+    bad sign-in: the person should simply try again."""
+
+
+_google_keys = None
+
+
+def _google_key_client():
+    """Google's public signing keys, fetched once and kept for 6 hours
+    (Google rotates them every few days, with overlap; an unknown key
+    makes the client fetch them again)."""
+    global _google_keys
+    if _google_keys is None:
+        _google_keys = jwt.PyJWKClient(GOOGLE_CERTS_URL, cache_jwk_set=True, lifespan=6 * 3600, timeout=5)
+    return _google_keys
+
+
+def _google_claims_ok(data) -> bool:
+    return (
+        data.get("aud") == settings.GOOGLE_OAUTH_CLIENT_ID
+        and data.get("iss") in GOOGLE_ISSUERS
+        and str(data.get("email_verified", "")).lower() == "true"
+    )
+
+
+def _google_tokeninfo(credential):
+    """Asks Google's tokeninfo endpoint about the token: the fallback
+    when the keys can't be used. Tries twice on a network error or a
+    Google-side error, then raises GoogleUnavailable."""
+    for attempt in (1, 2):
+        try:
+            resp = requests.get(GOOGLE_TOKENINFO_URL, params={"id_token": credential}, timeout=(3.05, 6))
+        except requests.RequestException as exc:
+            logger.warning("Google tokeninfo request failed (attempt %s/2): %r", attempt, exc)
+            resp = None
+        if resp is not None and resp.status_code < 500 and resp.status_code != 429:
+            if resp.status_code != 200:
+                return None
+            try:
+                return resp.json()
+            except ValueError:
+                logger.warning("Google tokeninfo returned a non-JSON body")
+                return None
+        if attempt == 1:
+            time.sleep(0.5)
+    raise GoogleUnavailable()
+
+
 def _verify_google_credential(credential):
     """
-    Verifies a Google Identity Services ID token by asking Google's own
-    tokeninfo endpoint about it, rather than pulling in a whole OAuth
-    client library for one signature check. Returns the decoded claims
-    dict on success, or None on any failure (network, bad token, wrong
-    audience, unverified email) - callers just treat None as "sign-in
-    failed", they don't need to know why.
+    Checks a Google Identity Services ID token and returns its claims, or
+    None if it isn't a valid sign-in for this site (wrong audience or
+    issuer, expired, unverified email, forged). Raises GoogleUnavailable
+    when Google couldn't be reached to decide.
+
+    The token is checked here against Google's public keys, which are
+    cached, so most sign-ins need no call to Google at all. This used to
+    ask Google's tokeninfo endpoint on every sign-in, adding a network
+    round trip (and a way to fail) while the person waited; tokeninfo is
+    now only the fallback when the keys can't be fetched or used.
     """
     if not credential:
         return None
 
     try:
-        resp = requests.get(
-            GOOGLE_TOKENINFO_URL,
-            params={"id_token": credential},
-            timeout=8,
-        )
-    except requests.RequestException:
-        logger.exception("Google tokeninfo request failed")
-        return None
+        key = _google_key_client().get_signing_key_from_jwt(credential)
+    except jwt.PyJWKClientError as exc:
+        # Keys unreachable, or a key id we don't have: let Google decide.
+        logger.warning("Google keys unavailable, using tokeninfo: %r", exc)
+    except jwt.InvalidTokenError:
+        return None  # not a token at all
+    except Exception:  # noqa: BLE001 - never let a key problem block sign-in
+        logger.exception("Google key lookup failed, using tokeninfo")
+    else:
+        try:
+            data = jwt.decode(
+                credential,
+                key.key,
+                algorithms=["RS256"],
+                audience=settings.GOOGLE_OAUTH_CLIENT_ID,
+                leeway=120,  # phones and servers with slightly wrong clocks
+                options={"require": ["exp", "iat", "iss", "aud"]},
+            )
+        except jwt.InvalidTokenError as exc:
+            logger.info("Google credential rejected: %r", exc)
+            return None
+        return data if _google_claims_ok(data) else None
 
-    if resp.status_code != 200:
+    data = _google_tokeninfo(credential)
+    if not data:
         return None
-
-    try:
-        data = resp.json()
-    except ValueError:
-        logger.warning("Google tokeninfo returned a non-JSON body")
+    if not _google_claims_ok(data):
+        logger.warning("Google credential failed the audience, issuer or email check")
         return None
-
-    if data.get("aud") != settings.GOOGLE_OAUTH_CLIENT_ID:
-        logger.warning("Google credential audience mismatch")
-        return None
-
-    if data.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
-        return None
-
-    if str(data.get("email_verified", "")).lower() != "true":
-        return None
-
     return data
+
+
+def _wants_json(request) -> bool:
+    return request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+
+def _google_fail(request, text):
+    """A failed Google sign-in: shown on the page itself when its script
+    asked (no reload), otherwise as a message on the login page."""
+    if _wants_json(request):
+        return JsonResponse({"ok": False, "error": text}, status=400)
+    messages.error(request, text)
+    return redirect("login")
 
 
 @require_POST
@@ -1241,29 +1320,44 @@ def _verify_google_credential(credential):
 def google_auth(request):
     """
     Receives the ID token from the "Continue with Google" button on
-    login/register (see listings/templates/listings/login.html) and
-    either logs the matching existing account in (still subject to the
-    same new-device challenge as a password login) or, for a brand new
-    email, parks it in session and sends them to
+    login/register (listings/templates/listings/partials/_google_signin.html)
+    and either logs the matching existing account in (still subject to
+    the same new-device challenge as a password login) or, for a brand
+    new email, parks it in session and sends them to
     google_complete_profile to pick a role/phone before an account is
     fully usable.
+
+    The button's script posts here with fetch and gets JSON back
+    ({"redirect": url} or {"error": text}), so the page can say what's
+    happening and retry on a bad connection instead of looking frozen.
+    A plain form post still gets the usual redirects.
     """
+    response = _google_auth(request)
+    if _wants_json(request) and isinstance(response, HttpResponseRedirectBase):
+        answer = JsonResponse({"redirect": response.url})
+        # Keep what the redirect set, e.g. the remembered-device cookie.
+        answer.cookies = response.cookies
+        return answer
+    return response
+
+
+def _google_auth(request):
     if not settings.GOOGLE_OAUTH_CLIENT_ID:
-        messages.error(request, "Google sign-in isn't available right now.")
-        return redirect("login")
+        return _google_fail(request, "Google sign-in isn't available right now.")
 
     next_url = _safe_next_url(request, request.POST.get("next", ""))
 
-    data = _verify_google_credential(request.POST.get("credential"))
+    try:
+        data = _verify_google_credential(request.POST.get("credential"))
+    except GoogleUnavailable:
+        return _google_fail(request, "Google didn't answer in time. Please try again.")
 
     if not data:
-        messages.error(request, "Google sign-in failed. Please try again.")
-        return redirect("login")
+        return _google_fail(request, "Google sign-in didn't work. Please try again.")
 
     email = (data.get("email") or "").strip().lower()
     if not email:
-        messages.error(request, "Google sign-in failed. Please try again.")
-        return redirect("login")
+        return _google_fail(request, "Google sign-in didn't work. Please try again.")
 
     user = User.objects.filter(email__iexact=email).first()
 
@@ -1292,8 +1386,7 @@ def google_auth(request):
     # Checked before the onboarding branch below, so a deactivated account
     # can't be walked back in through the complete-profile step.
     if not user.is_active:
-        messages.error(request, "This account can't be used. Please contact our support team.")
-        return redirect("login")
+        return _google_fail(request, "This account can't be used. Please contact our support team.")
 
     profile = getattr(user, "profile", None)
 
