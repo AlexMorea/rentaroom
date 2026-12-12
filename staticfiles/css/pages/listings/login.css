@@ -257,3 +257,59 @@
     font-size: 0.75rem;
   }
 }
+
+/* Continue with Google: what is happening, and a way to retry
+   (static/js/google-signin.js). */
+.pr-google-btn-wrap {
+  min-height: 44px;
+}
+.pr-google-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+  text-align: center;
+}
+.pr-google-status[hidden],
+.pr-google-retry[hidden] {
+  display: none;
+}
+.pr-google-spinner {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: pr-google-spin 0.8s linear infinite;
+}
+.pr-google:not([data-state="working"]):not([data-state="loading"]):not([data-state="done"]) .pr-google-spinner {
+  display: none;
+}
+.pr-google[data-state="error"] .pr-google-status {
+  color: var(--danger);
+}
+.pr-google[data-state="working"] .pr-google-btn-wrap,
+.pr-google[data-state="done"] .pr-google-btn-wrap {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.pr-google-retry {
+  display: flex;
+  margin: 10px auto 0;
+}
+@keyframes pr-google-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-google-spinner {
+    animation-duration: 2s;
+  }
+}

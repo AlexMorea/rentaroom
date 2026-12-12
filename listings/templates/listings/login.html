@@ -93,13 +93,7 @@
         {% if GOOGLE_OAUTH_CLIENT_ID %}
         <div class="pr-oauth-divider"><span>or</span></div>
 
-        <form method="post" action="{% url 'google_auth' %}" id="googleAuthForm" class="pr-google-form">
-          {% csrf_token %}
-          {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
-          <input type="hidden" name="credential" id="googleCredential" />
-        </form>
-
-        <div id="googleSignInBtn" class="pr-google-btn-wrap"></div>
+        {% include "listings/partials/_google_signin.html" %}
         {% endif %}
 
         <p class="pr-forgot-hint">
@@ -133,37 +127,4 @@
   });
 </script>
 
-{% if GOOGLE_OAUTH_CLIENT_ID %}
-<script src="https://accounts.google.com/gsi/client" async defer></script>
-<script>
-  function handleGoogleCredential(response) {
-    const form = document.getElementById("googleAuthForm");
-    const field = document.getElementById("googleCredential");
-    if (!form || !field) return;
-    if (!response || !response.credential) {
-      // Google's popup closed without handing back a credential (user
-      // cancelled, or the popup lost its connection to this page) -
-      // nothing to submit, so don't post a broken form.
-      return;
-    }
-    field.value = response.credential;
-    form.submit();
-  }
-
-  window.addEventListener("load", () => {
-    if (!window.google || !window.google.accounts) return;
-
-    google.accounts.id.initialize({
-      client_id: "{{ GOOGLE_OAUTH_CLIENT_ID }}",
-      callback: handleGoogleCredential,
-      ux_mode: "popup",
-    });
-
-    google.accounts.id.renderButton(
-      document.getElementById("googleSignInBtn"),
-      { theme: "outline", size: "large", width: 320, text: "continue_with" }
-    );
-  });
-</script>
-{% endif %}
 {% endblock %}
