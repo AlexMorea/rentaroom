@@ -259,6 +259,14 @@
   gap: 8px;
   margin-bottom: 10px;
 }
+/* Price with the deposit beside it (it used to take a line of its own). */
+.rc-price-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+}
 .rc-top-row .rc-price-chip { margin-bottom: 0 !important; }
 
 /* ===== Signature: the price chip ===== */
@@ -287,11 +295,11 @@
   opacity: 0.85;
 }
 
-.rc-deposit-line {
-  margin: -4px 0 10px;
+.rc-deposit {
   font-size: 0.76rem;
   color: var(--text-muted);
   font-weight: 600;
+  white-space: nowrap;
 }
 .rc-deposit-none {
   color: var(--success);
@@ -324,9 +332,12 @@
 }
 
 .rc-location {
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   font-size: 0.85rem;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ===== Landlord trust chips (Verified / Fast replies) =====
@@ -337,7 +348,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 2px;
-  margin: -4px 0 10px;
+  margin: 0 0 6px;
 }
 /* Quiet text with an icon, not boxed chips: the Verified badge above
    is the trust signal that should stand out. */
@@ -370,9 +381,17 @@
 .rc-meta-row {
   display: flex;
   align-items: center;
+  justify-content: flex-start; /* base.css's .room-meta-row spreads them out */
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 6px 14px;
+  margin: 0 0 6px;
+}
+/* Room type (Single room, Bachelor...): what it is, before anything else. */
+.rc-type {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
 }
 
 /* Availability: a coloured dot + plain text (it used to be a filled
@@ -430,65 +449,65 @@
   color: var(--text-muted);
 }
 
-/* Footer CTA - explicit "click me" affordance so the card doesn't rely
-   on visitors guessing the whole thing is clickable. Sits inside the
-   same .rc-link anchor as the rest of the info block, so it's just a
-   styled row rather than a second/nested link. */
+/* Footer: one quiet line saying the lister's number and WhatsApp are
+   inside. It used to be a big blue button plus a note under it, which
+   made each card ~60px taller; the whole card (photo included) opens
+   the room, so it no longer needs to shout. */
 .rc-cta {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-.rc-cta-btn {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 46px;
-  padding: 0 14px 0 16px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #0B6FBF, #00489a);
-  color: #fff;
-  font-size: 0.92rem;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  color: var(--link);
+  font-size: 0.88rem;
   font-weight: 800;
-  box-shadow: 0 6px 16px rgba(11, 111, 191, 0.25);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-.rc-card:hover .rc-cta-btn,
-.rc-link:focus-visible .rc-cta-btn {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 22px rgba(11, 111, 191, 0.32);
+.rc-cta-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .rc-cta-icons {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   flex-shrink: 0;
-  font-size: 0.95rem;
-  opacity: 0.95;
+  font-size: 0.9rem;
 }
 .rc-cta-arrow {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   transition: transform 0.18s ease;
 }
-.rc-card:hover .rc-cta-arrow {
+.rc-card:hover .rc-cta-arrow,
+.rc-link:focus-visible .rc-cta-arrow {
   transform: translateX(3px);
 }
-.rc-cta-note {
-  font-size: 0.76rem;
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--text-muted);
-}
-.rc-cta-note .fa-lock {
-  margin-right: 3px;
-  color: var(--link);
-}
 @media (prefers-reduced-motion: reduce) {
-  .rc-cta-btn, .rc-cta-arrow { transition: none; }
+  .rc-cta-arrow { transition: none; }
+}
+
+/* Photo count on the photo ("5 photos", then "2/5" while swiping). */
+.rc-photo-count {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.66);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  pointer-events: none;
+}
+/* Tapping the photo opens the room (static/js/slider.js). */
+.rc-image-slider {
+  cursor: pointer;
 }
 
 @media (max-width: 480px) {

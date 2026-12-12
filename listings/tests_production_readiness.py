@@ -138,7 +138,8 @@ class RoomListQueryTests(TestCase):
     def test_pages_past_the_cached_ids_are_served_live(self):
         self._seed(20)
         pages = []
-        for page in (1, 2, 3):
+        from listings.views.room_views import ROOM_LIST_PAGE_SIZE
+        for page in range(1, -(-20 // ROOM_LIST_PAGE_SIZE) + 1):
             html = self.client.get(reverse("room_list"), {"page": page, "sort": "oldest"}).content.decode()
             pages.append([f"Room {i}" for i in range(20) if f">Room {i}<" in html])
         flat = [title for page in pages for title in page]

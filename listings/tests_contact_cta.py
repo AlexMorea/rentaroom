@@ -71,7 +71,8 @@ class LoggedOutContactTests(TestCase):
     def test_cards_say_contacts_unlock_with_a_free_account(self):
         resp = self.client.get(reverse("room_list"))
         self.assertContains(resp, "View room &amp; contact landlord")
-        self.assertContains(resp, "Free account needed to see the landlord's number and WhatsApp")
+        # Said once above the rooms, not under every card.
+        self.assertContains(resp, "Phone numbers and WhatsApp are free to see once you create an account.", count=1)
         self.assertContains(resp, "<li>Sign up to contact</li>", html=True)
 
     def test_room_page_explains_and_offers_both_ways_in(self):
@@ -105,8 +106,8 @@ class LoggedInContactTests(TestCase):
 
     def test_cards_say_what_is_inside(self):
         resp = self.client.get(reverse("room_list"))
-        self.assertContains(resp, "Tap for all photos, details and the landlord's number")
-        self.assertNotContains(resp, "Free account needed")
+        self.assertContains(resp, "View room &amp; contact landlord")
+        self.assertNotContains(resp, "free to see once you create an account")
 
     def test_room_page_explains_what_each_button_does(self):
         resp = self.client.get(reverse("room_detail", args=[self.room.id]))

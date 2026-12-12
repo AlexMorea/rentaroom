@@ -15,6 +15,8 @@
       <div class="image-slider rc-image-slider" data-slider-track>
         {% for img in room.images.all|slice:":10" %}
 
+        {# The first photo of the first two cards loads straight away (the #}
+        {# first one ahead of everything else); the rest wait until near view. #}
         <img
           src="{{ img.image|cl_url:'card' }}"
           srcset="{{ img.image|cl_srcset:'card' }}"
@@ -22,7 +24,7 @@
           width="600"
           height="450"
           alt="{{ room.title|hide_contacts }}"
-          loading="lazy"
+          {% if eager_photos and forloop.first and forloop.parentloop.counter <= 2 %}loading="eager"{% if forloop.parentloop.first %} fetchpriority="high"{% endif %}{% else %}loading="lazy"{% endif %}
           decoding="async"
           class="rc-img"
         />
@@ -63,6 +65,12 @@
       {% endif %}
     </div>
 
+    <!-- PHOTO COUNT: tells people there's more to swipe through.
+         slider.js turns "5 photos" into "1/5", "2/5"... as they swipe. -->
+    {% with photo_total=room.images.all|length %}{% if photo_total > 1 %}
+      <span class="rc-photo-count" data-photo-count data-total="{{ photo_total }}" aria-hidden="true">{{ photo_total }} photos</span>
+    {% endif %}{% endwith %}
+
     <!-- LANDLORD VERIFICATION (photo, top-left): the first thing a tenant
          should see. The only badge on the photo - small and frosted, so it
          reads on any picture without covering the room. Room status
@@ -101,12 +109,19 @@
     aria-label="View {{ room.title|hide_contacts }}"
   >
     <div class="room-info rc-info">
-      <!-- First row: price, and at most one room status tag.
+      <!-- First row: price and deposit, and at most one room status tag.
            Priority: Featured (paid boost) > Popular > New. -->
       <div class="rc-top-row">
-        <div class="rc-price-chip">
-          <span class="rc-price-amount">R{{ room.price|floatformat:0|intcomma }}</span>
-          <span class="rc-price-period">/month</span>
+        <div class="rc-price-group">
+          <div class="rc-price-chip">
+            <span class="rc-price-amount">R{{ room.price|floatformat:0|intcomma }}</span>
+            <span class="rc-price-period">/month</span>
+          </div>
+          {% if room.deposit_amount %}
+            <span class="rc-deposit">R{{ room.deposit_amount|intcomma }} deposit</span>
+          {% else %}
+            <span class="rc-deposit rc-deposit-none">No deposit</span>
+          {% endif %}
         </div>
         {% if featured_ids and room.id in featured_ids %}
           <span class="rc-tag rc-tag--featured"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.8 8.5 21 9.3 16.5 13.6 17.6 19.8 12 16.8 6.4 19.8 7.5 13.6 3 9.3 9.2 8.5Z"/></svg>Featured</span>
@@ -117,30 +132,13 @@
         {% endif %}
       </div>
 
-      {% if room.deposit_amount %}
-        <p class="rc-deposit-line">R{{ room.deposit_amount|intcomma }} deposit</p>
-      {% else %}
-        <p class="rc-deposit-line rc-deposit-none">No deposit</p>
-      {% endif %}
-
       <h3 class="room-title rc-title">{{ room.title|hide_contacts }}</h3>
 
       <p class="room-location rc-location">📍 {{ room.location }}</p>
 
-      {% with owner_profile=room.owner|profile %}
-        {% if owner_profile.is_fast_responder or owner_profile.is_agent_or_agency %}
-          <div class="rc-trust-row">
-            {% if owner_profile.is_agent_or_agency %}
-              <span class="rc-trust-chip rc-trust-agent"><svg class="rc-trust-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg>Listed by {% if owner_profile.is_agency %}an agency{% else %}an agent{% endif %}</span>
-            {% endif %}
-            {% if owner_profile.is_fast_responder %}
-              <span class="rc-trust-chip rc-trust-fast"><svg class="rc-trust-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Fast responder</span>
-            {% endif %}
-          </div>
-        {% endif %}
-      {% endwith %}
-
+      <!-- What it is and whether it's free: room type, availability, rating. -->
       <div class="room-meta-row rc-meta-row">
+        {% if room.room_type %}<span class="rc-type">{{ room.get_room_type_display }}</span>{% endif %}
         {# Card-only classes: the shared .availability-badge (landlord dashboard) is a filled pill. #}
         <span class="rc-status rc-status-{{ room.availability_state }}">
           <span class="rc-status-dot"></span>
@@ -156,26 +154,36 @@
         {% endif %}
       </div>
 
-      <p class="room-posted rc-posted">Posted {{ room.created_at|ago }}</p>
-
-      <!-- The landlord's call/WhatsApp live inside the room, so the card
-           says so (phone + WhatsApp icons) instead of an arrow pointing
-           off toward the floating support button. -->
       {% with lister=room.owner|profile %}{% with lister_word=lister.lister_word|default:"landlord" %}
+      {% if lister.is_fast_responder or lister.is_agent_or_agency %}
+        <div class="rc-trust-row">
+          {% if lister.is_agent_or_agency %}
+            <span class="rc-trust-chip rc-trust-agent"><svg class="rc-trust-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg>Listed by {% if lister.is_agency %}an agency{% else %}an agent{% endif %}</span>
+          {% endif %}
+          {% if lister.is_fast_responder %}
+            <span class="rc-trust-chip rc-trust-fast"><svg class="rc-trust-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Fast responder</span>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {# "Confirmed" once the lister has re-confirmed availability (within 30 days): #}
+      {# a two-month-old listing confirmed this week is current, and should say so. #}
+      {% if room.confirmed_recently %}
+        <p class="room-posted rc-posted" title="The {{ lister_word }} confirmed this room's availability {{ room.last_confirmed_at|ago }}">Availability confirmed {{ room.last_confirmed_at|ago }}</p>
+      {% else %}
+        <p class="room-posted rc-posted">Posted {{ room.created_at|ago }}</p>
+      {% endif %}
+
+      <!-- The lister's call/WhatsApp live inside the room, so the card
+           says so (phone + WhatsApp icons). One quiet line: the whole
+           card, photo included, opens the room. -->
       <div class="rc-cta">
-        <span class="rc-cta-btn">
-          <span class="rc-cta-text">View room &amp; contact {{ lister_word }}</span>
-          <span class="rc-cta-icons" aria-hidden="true">
-            <i class="fa-solid fa-phone"></i>
-            <i class="fa-brands fa-whatsapp"></i>
-            <i class="fa-solid fa-chevron-right rc-cta-arrow"></i>
-          </span>
+        <span class="rc-cta-text">View room &amp; contact {{ lister_word }}</span>
+        <span class="rc-cta-icons" aria-hidden="true">
+          <i class="fa-solid fa-phone"></i>
+          <i class="fa-brands fa-whatsapp"></i>
+          <i class="fa-solid fa-chevron-right rc-cta-arrow"></i>
         </span>
-        {% if user.is_authenticated %}
-          <span class="rc-cta-note">Tap for all photos, details and the {{ lister_word }}'s number</span>
-        {% else %}
-          <span class="rc-cta-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> Free account needed to see the {{ lister_word }}'s number and WhatsApp</span>
-        {% endif %}
       </div>
       {% endwith %}{% endwith %}
     </div>

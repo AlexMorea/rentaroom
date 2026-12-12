@@ -74,7 +74,9 @@ def _favorited_ids_for(request, room_ids):
 # ---------------------------------------------------------------------
 # Browse / search (the most-hit page on the site)
 # ---------------------------------------------------------------------
-ROOM_LIST_PAGE_SIZE = 8
+# 12 per batch (was 8): fewer "Show more" waits, and Browse now loads
+# the next batch by itself as people near the bottom.
+ROOM_LIST_PAGE_SIZE = 12
 ROOM_LIST_CACHE_SECONDS = 60
 # How many matching room ids one cached result keeps: 125 pages of 8.
 # The old cache kept EVERY matching id and the fast path rebuilt them as
@@ -104,6 +106,7 @@ ROOM_CARD_FIELDS = (
     "id", "title", "price", "deposit_amount", "location", "latitude", "longitude",
     "score", "hits", "created_at", "owner_id", "is_available",
     "available_units", "total_units", "availability_status", "available_from",
+    "room_type", "last_confirmed_at",
 )
 
 ROOM_LIST_FILTER_PARAMS = ("q", "location", "type", "sort", "min_price", "max_price", "exact", "verified")
@@ -516,6 +519,9 @@ def room_list(request):
             "html": html,
             "page": page_obj.number,
             "num_pages": paginator.num_pages,
+            # For "Showing 24 of 48 rooms".
+            "total": paginator.count,
+            "end_index": page_obj.end_index(),
             "has_next": page_obj.has_next(),
             "has_prev": page_obj.has_previous(),
             "next_page": page_obj.next_page_number() if page_obj.has_next() else None,
