@@ -10,8 +10,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from listings.models import Profile, Room
-
-PAGE_SIZE = 8
+from listings.views.room_views import ROOM_LIST_PAGE_SIZE as PAGE_SIZE
 
 
 class BrowseMorePaginationTests(TestCase):
@@ -30,7 +29,7 @@ class BrowseMorePaginationTests(TestCase):
     def test_page_one_links_to_page_two_without_a_back_button(self):
         resp = self.client.get(reverse("room_list"))
         html = resp.content.decode()
-        self.assertContains(resp, "Page 1 of 2")
+        self.assertContains(resp, f"Showing {PAGE_SIZE} of {PAGE_SIZE + 3} rooms")
         self.assertIn('href="?page=2"', html)
         self.assertNotIn('id="btnBack"', html)
         self.assertNotIn('href="#"\n    class="pagination-btn', html)
@@ -41,7 +40,7 @@ class BrowseMorePaginationTests(TestCase):
 
     def test_page_two_shows_the_rest_and_can_go_back(self):
         resp = self.client.get(reverse("room_list") + "?page=2")
-        self.assertContains(resp, "Page 2 of 2")
+        self.assertContains(resp, f"Rooms {PAGE_SIZE + 1}–{PAGE_SIZE + 3} of {PAGE_SIZE + 3}")
         self.assertEqual(len(resp.context["rooms"]), 3)
         self.assertContains(resp, 'href="?page=1"')
 
@@ -51,4 +50,6 @@ class BrowseMorePaginationTests(TestCase):
         )
         data = resp.json()
         self.assertEqual((data["page"], data["num_pages"], data["has_next"]), (2, 2, False))
+        # For "Showing 15 of 15 rooms" after the batch lands.
+        self.assertEqual((data["total"], data["end_index"]), (PAGE_SIZE + 3, PAGE_SIZE + 3))
         self.assertEqual(data["html"].count('class="room-card rc-card"'), 3)

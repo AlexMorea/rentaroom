@@ -256,6 +256,23 @@ class Room(models.Model):
         every card in a list without an N+1."""
         return (timezone.now() - self.created_at).days < self.NEW_LISTING_DAYS
 
+    CONFIRMED_SHOWN_DAYS: ClassVar[int] = 30
+
+    @property
+    def confirmed_recently(self) -> bool:
+        """The landlord confirmed availability after posting, within the
+        last 30 days. Room cards then say "Confirmed 3 days ago" rather
+        than "Posted 2 months ago", which put tenants off rooms that were
+        in fact current. (last_confirmed_at starts equal to created_at.)
+        No query: needs last_confirmed_at in the card's .only() fields."""
+        confirmed, posted = self.last_confirmed_at, self.created_at
+        if not confirmed or not posted:
+            return False
+        return (
+            confirmed - posted > timedelta(hours=1)
+            and timezone.now() - confirmed <= timedelta(days=self.CONFIRMED_SHOWN_DAYS)
+        )
+
     @property
     def contact_count(self):
         # lightweight contact count (RoomStat preferred for analytics)

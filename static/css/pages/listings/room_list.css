@@ -461,3 +461,18 @@
   .rl-hero-inner { padding-top: 18px; padding-bottom: 70px; }
   .search-toolbar-wrapper { position: static; }
 }
+
+/* Logged-out visitors: said once above the rooms, instead of a note on
+   every card. */
+.rl-contact-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.rl-contact-note .fa-lock {
+  color: var(--link);
+}

@@ -378,8 +378,12 @@
 </div>
 {% endif %}
 
+{% if rooms and not user.is_authenticated %}
+<p class="rl-contact-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> Phone numbers and WhatsApp are free to see once you create an account.</p>
+{% endif %}
+
 <div class="room-grid" id="roomGrid">
-  {% include "listings/_room_cards.html" with rooms=rooms %}
+  {% include "listings/_room_cards.html" with rooms=rooms eager_photos=True %}
 </div>
 
 {% if paginator and paginator.num_pages > 1 %}
@@ -395,6 +399,8 @@
   data-verified="{% if values.verified %}1{% endif %}"
   data-page="{{ page_obj.number }}"
   data-pages="{{ paginator.num_pages }}"
+  data-first-page="{{ page_obj.number }}"
+  data-total="{{ paginator.count }}"
 >
   {% if page_obj.has_previous %}
   <a
@@ -407,7 +413,7 @@
   {% endif %}
 
   <div class="page-indicator" id="pageIndicator" aria-live="polite">
-    Page {{ page_obj.number }} of {{ paginator.num_pages }}
+    {% if page_obj.number == 1 %}Showing {{ page_obj.end_index }} of {{ paginator.count }} rooms{% else %}Rooms {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ paginator.count }}{% endif %}
   </div>
 
   <a
@@ -505,11 +511,13 @@
 
 <script>
   (function () {
-    // "Show more rooms" adds the next page's rooms under the ones
-    // already shown. Page 1 has no Back button, and this used to give up
-    // when Back was missing - so the button fell through to its old
-    // href="#" and jumped to the top of the page instead. Both buttons
-    // are now real links, used as-is if anything here fails.
+    // Browse loads rooms in batches of 12. The next batch now loads by
+    // itself as people near the bottom (the "Show more rooms" button
+    // stays as a backup, and takes over after a few batches so the
+    // footer stays reachable). Rooms already loaded, and the scroll
+    // position, are remembered for this tab: opening a room and pressing
+    // Back returns to the same place instead of the first 8 rooms.
+    // Both buttons are real links, used as-is if anything here fails.
     const wrap = document.getElementById("paginationWrap");
     const grid = document.getElementById("roomGrid");
     const btnNext = document.getElementById("btnNext");
@@ -518,92 +526,151 @@
 
     if (!wrap || !grid || !indicator) return;
 
-    function getBaseParams() {
-      return {
-        q: wrap.dataset.q || "",
-        location: wrap.dataset.location || "",
-        type: wrap.dataset.type || "",
-        sort: wrap.dataset.sort || "",
-        min_price: wrap.dataset.minPrice || "",
-        max_price: wrap.dataset.maxPrice || "",
-        verified: wrap.dataset.verified || "",
-      };
+    const AUTO_LOAD_LIMIT = 4; // batches loaded without a tap
+    const KEEP_MINUTES = 30;
+    const stateKey = "browse:" + location.pathname + location.search;
+    const firstPage = parseInt(wrap.dataset.firstPage || wrap.dataset.page, 10);
+    const label = btnNext ? btnNext.textContent.trim() : "";
+    let addedHtml = "";
+    let autoLoads = 0;
+    let loading = false;
+
+    function storage() {
+      try { return window.sessionStorage; } catch (e) { return null; }
     }
 
-    function buildUrl(page) {
-      const p = getBaseParams();
-      const params = new URLSearchParams();
-
-      if (p.q) params.set("q", p.q);
-      if (p.location) params.set("location", p.location);
-      if (p.min_price) params.set("min_price", p.min_price);
-      if (p.max_price) params.set("max_price", p.max_price);
-      if (p.type) params.set("type", p.type);
-      if (p.sort) params.set("sort", p.sort);
-      if (p.verified) params.set("verified", p.verified);
-
+    // Same filters as this page (from the URL, so nothing is missed),
+    // another page, as JSON.
+    function pageUrl(page, ajax) {
+      const params = new URLSearchParams(location.search);
       params.set("page", page);
-      params.set("ajax", "1");
-
-      return "?" + params.toString();
+      if (ajax) params.set("ajax", "1");
+      else params.delete("ajax");
+      return location.pathname + "?" + params.toString();
     }
 
-    async function fetchPage(page) {
-      const res = await fetch(buildUrl(page), {
-        headers: {
-          "X-Requested-With": "XMLHttpRequest",
-        },
-      });
-
-      return await res.json();
+    function showProgress(data) {
+      const total = data.total != null ? data.total : parseInt(wrap.dataset.total, 10);
+      const shown = grid.querySelectorAll(".room-card").length;
+      if (!data.has_next) {
+        indicator.textContent = `You've seen all ${total} rooms that match.`;
+      } else if (firstPage === 1) {
+        indicator.textContent = `Showing ${shown} of ${total} rooms`;
+      } else {
+        indicator.textContent = `Page ${data.page} of ${data.num_pages}`;
+      }
     }
 
-    function pageHref(page) {
-      const url = new URL(btnNext ? btnNext.href : window.location.href);
-      url.searchParams.set("page", page);
-      return url.pathname + url.search;
+    function afterAppend(data) {
+      if (window.initRoomSliders) window.initRoomSliders(grid);
+      wrap.dataset.page = data.page;
+      showProgress(data);
+      if (!btnNext) return;
+      if (data.has_next) {
+        btnNext.href = pageUrl(data.page + 1, false);
+        btnNext.style.display = "";
+      } else {
+        btnNext.style.display = "none";
+      }
     }
 
-    btnNext?.addEventListener("click", async function (e) {
-      e.preventDefault();
-      if (btnNext.dataset.loading) return;
-
+    async function loadNext(auto) {
+      if (loading || !btnNext || btnNext.style.display === "none") return;
+      loading = true;
       const next = parseInt(wrap.dataset.page, 10) + 1;
-      const label = btnNext.textContent;
-      btnNext.dataset.loading = "1";
       btnNext.setAttribute("aria-busy", "true");
       btnNext.textContent = "Loading more rooms…";
 
       let data;
       try {
-        data = await fetchPage(next);
+        const res = await fetch(pageUrl(next, true), { headers: { "X-Requested-With": "XMLHttpRequest" } });
+        data = await res.json();
         if (!data || typeof data.html !== "string") throw new Error("bad response");
       } catch (err) {
-        // Offline for a moment, or an unexpected reply: open page 2 the
-        // ordinary way instead of leaving the button doing nothing.
+        loading = false;
+        btnNext.removeAttribute("aria-busy");
+        if (auto) {
+          // Don't leave the page by itself: offer the button instead.
+          autoLoads = AUTO_LOAD_LIMIT;
+          btnNext.textContent = "Couldn't load more rooms. Tap to try again";
+          return;
+        }
+        // Offline for a moment, or an unexpected reply: open the next
+        // page the ordinary way instead of leaving the button doing nothing.
         window.location.href = btnNext.href;
         return;
       }
 
       grid.insertAdjacentHTML("beforeend", data.html);
-      // Photo arrows on the new cards (slider.js only set up the first page).
-      if (window.initRoomSliders) window.initRoomSliders(grid);
-
-      wrap.dataset.page = data.page;
-      indicator.textContent = data.has_next
-        ? `Page ${data.page} of ${data.num_pages}`
-        : "You've seen every room that matches.";
-
-      delete btnNext.dataset.loading;
+      addedHtml += data.html;
+      afterAppend(data);
       btnNext.removeAttribute("aria-busy");
       btnNext.textContent = label;
+      loading = false;
+      if (auto) autoLoads++;
+      save();
+    }
 
-      if (data.has_next) {
-        btnNext.href = pageHref(data.page + 1);
-      } else {
-        btnNext.style.display = "none";
-      }
+    btnNext?.addEventListener("click", function (e) {
+      e.preventDefault();
+      autoLoads = 0; // a tap starts another round of automatic loading
+      loadNext(false);
     });
+
+    // Load the next batch before people reach the end of this one.
+    if (btnNext && "IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        if (entries.some(function (en) { return en.isIntersecting; }) && autoLoads < AUTO_LOAD_LIMIT) {
+          loadNext(true);
+        }
+      }, { rootMargin: "0px 0px 900px 0px" }).observe(wrap);
+    }
+
+    // ---- Coming back with the Back button --------------------------
+    function save() {
+      const store = storage();
+      if (!store || !addedHtml) return;
+      try {
+        store.setItem(stateKey, JSON.stringify({
+          html: addedHtml,
+          page: parseInt(wrap.dataset.page, 10),
+          hasNext: !!btnNext && btnNext.style.display !== "none",
+          numPages: parseInt(wrap.dataset.pages, 10),
+          total: parseInt(wrap.dataset.total, 10),
+          y: Math.round(window.scrollY),
+          at: Date.now(),
+        }));
+      } catch (e) { /* storage full or blocked: Back just starts at the top */ }
+    }
+    window.addEventListener("pagehide", save);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") save();
+    });
+
+    function restore() {
+      const store = storage();
+      if (!store) return;
+      const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+      const cameBack = nav ? nav.type === "back_forward" : false;
+      let saved = null;
+      try { saved = JSON.parse(store.getItem(stateKey) || "null"); } catch (e) { saved = null; }
+      if (!cameBack || !saved || !saved.html || Date.now() - saved.at > KEEP_MINUTES * 60000) {
+        // A fresh visit starts from the top with the first batch.
+        try { store.removeItem(stateKey); } catch (e) {}
+        return;
+      }
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      grid.insertAdjacentHTML("beforeend", saved.html);
+      addedHtml = saved.html;
+      afterAppend({ page: saved.page, has_next: saved.hasNext, num_pages: saved.numPages, total: saved.total });
+      const goBack = function () { window.scrollTo(0, saved.y); };
+      goBack();
+      requestAnimationFrame(goBack);
+      window.addEventListener("load", function () {
+        if (Math.abs(window.scrollY - saved.y) > 40) goBack();
+      }, { once: true });
+    }
+    restore();
 
     // Only on page 2+ (opened from a shared link or without this script):
     // swaps back to the previous page's rooms.
@@ -615,7 +682,8 @@
 
       let data;
       try {
-        data = await fetchPage(prev);
+        const res = await fetch(pageUrl(prev, true), { headers: { "X-Requested-With": "XMLHttpRequest" } });
+        data = await res.json();
         if (!data || typeof data.html !== "string") throw new Error("bad response");
       } catch (err) {
         window.location.href = btnBack.href;
@@ -623,14 +691,15 @@
       }
 
       grid.innerHTML = data.html;
+      addedHtml = "";
       if (window.initRoomSliders) window.initRoomSliders(grid);
 
       wrap.dataset.page = data.page;
       indicator.textContent = `Page ${data.page} of ${data.num_pages}`;
-      btnBack.href = pageHref(Math.max(data.page - 1, 1));
+      btnBack.href = pageUrl(Math.max(data.page - 1, 1), false);
       if (data.page <= 1) btnBack.style.display = "none";
       if (btnNext) {
-        btnNext.href = pageHref(data.page + 1);
+        btnNext.href = pageUrl(data.page + 1, false);
         btnNext.style.display = "";
       }
 
