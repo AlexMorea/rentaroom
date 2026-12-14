@@ -4,6 +4,7 @@ from typing import ClassVar
 
 from django import forms
 from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm
+from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
@@ -13,6 +14,7 @@ from accounts.models import Membership
 
 from .contact_text import contact_error
 from .models import Profile, Room, RoomImage
+from .signup_resume import unfinished_state
 from .utils import (
     PHONE_INVALID_MESSAGE,
     SA_PHONE_INVALID_MESSAGE,
@@ -301,11 +303,25 @@ class UserRegisterForm(forms.Form):
 
     # ---------------- VALIDATION ---------------- #
 
+    # An account with this email whose sign-up was never finished (its
+    # code was never entered). Not an error: the register view picks that
+    # sign-up back up instead - see _resume_signup.
+    unfinished_user: User | None = None
+
     def clean_email(self):
         email = (self.cleaned_data.get("email") or "").strip().lower()
 
-        if User.objects.filter(email__iexact=email).exists():
-            raise ValidationError("There's already an account with this email. Log in or reset your password.")
+        existing = User.objects.filter(email__iexact=email).select_related("profile").first()
+        if existing is not None:
+            state = unfinished_state(existing)
+            if state == "google":
+                raise ValidationError(
+                    "You started signing up with Google using this email. "
+                    "Tap \"Continue with Google\" to finish."
+                )
+            if state != "code":
+                raise ValidationError("There's already an account with this email. Log in or reset your password.")
+            self.unfinished_user = existing
 
         if is_disposable_email(email):
             raise ValidationError(
@@ -385,40 +401,70 @@ class UserRegisterForm(forms.Form):
         user.is_active = False
         user.save()
 
-        profile, _ = Profile.objects.get_or_create(user=user)
-        _apply_role(profile, self.cleaned_data)
-
-        # PERSONA (TENANT ONLY)
-        if profile.role == "tenant":
-            profile.persona = self.cleaned_data["persona"]
-
-        # PHONE
-        country_code = self.cleaned_data.get("country_code")
-        phone_number = self.cleaned_data.get("phone_number")
-        profile.country_code = country_code
-        profile.phone_number = normalize_sa_phone(phone_number)
-
-        whatsapp_number = (self.cleaned_data.get("whatsapp_number") or "").strip()
-        profile.whatsapp_number = normalize_sa_phone(whatsapp_number) if whatsapp_number else ""
-
-        # LANDLORD EXTRA
-        if profile.role == "landlord":
-
-            alt = (self.cleaned_data.get("alt_no") or "").strip()
-            profile.alt_no = normalize_sa_phone(alt) if alt else ""
-            profile.home_address = (self.cleaned_data.get("home_address") or "").strip()
-            profile.postal_code = (self.cleaned_data.get("postal_code") or "").strip()
-            profile.terms_accepted = self.cleaned_data["terms_accepted"]
-            profile.terms_accepted_at = timezone.now()
-            profile.privacy_accepted_at = timezone.now()
-
-        profile.save()
-
-        # CREATE MEMBERSHIP ONLY FOR LANDLORDS
-        if profile.role == "landlord":
-            Membership.objects.get_or_create(user=user)
+        _apply_profile_details(user, self.cleaned_data)
 
         return user
+
+    def pending_signup_data(self) -> dict:
+        """What was typed this time, kept aside (in the session) for an
+        unfinished sign-up and only applied once its code is entered -
+        see apply_signup_details. The password is stored hashed."""
+        skip = {"email", "password1", "password2", "website"}
+        return {
+            "details": {k: v for k, v in self.cleaned_data.items() if k not in skip},
+            "password_hash": make_password(self.cleaned_data["password1"]),
+        }
+
+
+def apply_signup_details(user, details: dict, password_hash: str | None = None):
+    """Sign-up details from UserRegisterForm.pending_signup_data onto an
+    existing, unfinished account: someone signed up, never entered their
+    code, and signed up again with the same email."""
+    user.first_name = (details.get("first_name") or "").strip()
+    user.last_name = (details.get("last_name") or "").strip()
+    if password_hash:
+        user.password = password_hash
+    user.save(update_fields=["first_name", "last_name", "password"])
+    return _apply_profile_details(user, details)
+
+
+def _apply_profile_details(user, data: dict):
+    """Role, phone numbers and (for landlords) address and consent, from
+    the sign-up form's cleaned data."""
+    profile, _ = Profile.objects.get_or_create(user=user)
+    _apply_role(profile, data)
+
+    # PERSONA (TENANT ONLY)
+    if profile.role == "tenant":
+        profile.persona = data["persona"]
+
+    # PHONE
+    country_code = data.get("country_code")
+    phone_number = data.get("phone_number")
+    profile.country_code = country_code
+    profile.phone_number = normalize_sa_phone(phone_number)
+
+    whatsapp_number = (data.get("whatsapp_number") or "").strip()
+    profile.whatsapp_number = normalize_sa_phone(whatsapp_number) if whatsapp_number else ""
+
+    # LANDLORD EXTRA
+    if profile.role == "landlord":
+
+        alt = (data.get("alt_no") or "").strip()
+        profile.alt_no = normalize_sa_phone(alt) if alt else ""
+        profile.home_address = (data.get("home_address") or "").strip()
+        profile.postal_code = (data.get("postal_code") or "").strip()
+        profile.terms_accepted = data["terms_accepted"]
+        profile.terms_accepted_at = timezone.now()
+        profile.privacy_accepted_at = timezone.now()
+
+    profile.save()
+
+    # CREATE MEMBERSHIP ONLY FOR LANDLORDS
+    if profile.role == "landlord":
+        Membership.objects.get_or_create(user=user)
+
+    return profile
 
 
 class GoogleCompleteProfileForm(forms.Form):

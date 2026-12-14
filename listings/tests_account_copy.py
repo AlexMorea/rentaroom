@@ -105,7 +105,10 @@ class SignupErrorMessageTests(TestCase):
         cache.clear()
 
     def test_errors_name_the_field_and_the_next_step(self):
-        User.objects.create_user("taken@example.com", "taken@example.com", PASSWORD)
+        taken = User.objects.create_user("taken@example.com", "taken@example.com", PASSWORD)
+        # A finished account: an unfinished one is picked back up instead
+        # (see tests_unfinished_signup).
+        Profile.objects.filter(user=taken).update(is_email_verified=True, is_phone_verified=True)
 
         resp = self.client.post(reverse("register"), {
             "role": "tenant", "persona": "worker", "first_name": "", "last_name": "M",

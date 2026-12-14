@@ -1,7 +1,7 @@
 import logging
 import time
 import unicodedata
-from datetime import timedelta
+from datetime import datetime, timedelta
 from secrets import compare_digest
 from urllib.parse import quote
 
@@ -21,7 +21,7 @@ from django.http import JsonResponse
 from django.http.response import HttpResponseRedirectBase
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import dateformat, timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
@@ -33,6 +33,7 @@ from utils.net import client_ip
 from accounts.state_engine import get_user_state
 
 from ..forms import (
+    apply_signup_details,
     AccountPasswordResetForm,
     BecomeLandlordForm,
     GoogleCompleteProfileForm,
@@ -207,6 +208,9 @@ def register(request):
 
     if request.method == "POST" and form.is_valid():
 
+            if form.unfinished_user is not None:
+                return _resume_signup(request, form, form.unfinished_user, next_url)
+
             user = form.save()   # <-- fixed
 
             user.is_active = True
@@ -252,6 +256,76 @@ def register(request):
         {"form": form, "next_url": next_url}
     )
 
+
+
+# What someone typed when signing up again over an unfinished sign-up,
+# waiting for its code (see _resume_signup), and how long it may wait.
+PENDING_SIGNUP_SESSION_KEY = "pending_signup_update"
+PENDING_SIGNUP_MAX_AGE = timedelta(days=1)
+
+
+def _signup_started(user) -> str:
+    """"earlier today", "yesterday" or "on 12 December" - when this
+    account's sign-up was started."""
+    joined = timezone.localdate(user.date_joined)
+    today = timezone.localdate()
+    if joined == today:
+        return "earlier today"
+    if joined == today - timedelta(days=1):
+        return "yesterday"
+    return "on " + dateformat.format(joined, "j F" if joined.year == today.year else "j F Y")
+
+
+def _resume_signup(request, form, user, next_url):
+    """
+    Signing up again with the email of a sign-up that was never finished
+    (its code was never entered - often because the inbox wasn't to hand).
+    "There's already an account" left them stuck: they couldn't log in
+    to an account they'd never confirmed, and may not remember the
+    password they chose. Instead, carry on with that account: send a new
+    code and go to the code page.
+
+    What they typed this time (password, name, phone, role) is kept aside
+    and only saved once the code is entered, so nobody can change someone
+    else's unfinished sign-up without access to its inbox.
+    """
+    request.session[PENDING_SIGNUP_SESSION_KEY] = {
+        "user_id": user.pk,
+        "at": timezone.now().isoformat(),
+        **form.pending_signup_data(),
+    }
+    request.session["pending_user_id"] = user.pk
+    _remember_next(request, next_url)
+
+    intro = f"You started signing up with this email {_signup_started(user)}, but never entered your code."
+    status = _send_signup_code(user, reuse_live_code=False)
+    if status == "sent":
+        messages.info(request, f"{intro} We've emailed you a new 6-digit code. Enter it below to finish signing up.")
+    elif status == "waiting":
+        messages.info(request, f"{intro} We emailed you a code a moment ago. Enter it below to finish signing up.")
+    else:
+        messages.warning(
+            request,
+            f"{intro} We couldn't email you a new code just now, "
+            "so tap \"Send a new code\" below in a minute.",
+        )
+    logger.info("Unfinished sign-up resumed from the register page for user %s", user.pk)
+    return redirect("verify_account")
+
+
+def _apply_pending_signup(request, user):
+    """Once an unfinished sign-up's code is entered, save what was typed
+    when they signed up again (see _resume_signup)."""
+    pending = request.session.pop(PENDING_SIGNUP_SESSION_KEY, None)
+    if not isinstance(pending, dict) or pending.get("user_id") != user.pk:
+        return
+    try:
+        saved_at = datetime.fromisoformat(pending["at"])
+    except (KeyError, TypeError, ValueError):
+        return
+    if timezone.now() - saved_at > PENDING_SIGNUP_MAX_AGE:
+        return
+    apply_signup_details(user, pending.get("details") or {}, pending.get("password_hash"))
 
 
 def mask_email(email):
@@ -362,6 +436,8 @@ def finish_signup(request, token):
             "first_name": user.first_name, "masked_email": mask_email(user.email),
         })
 
+    _apply_pending_signup(request, user)
+    profile.refresh_from_db()
     profile.is_email_verified = True
     profile.is_phone_verified = True
     profile.save(update_fields=["is_email_verified", "is_phone_verified"])
@@ -401,6 +477,17 @@ def verify_account(request):
     user_id = request.session.get("pending_user_id")
 
     if not user_id:
+        if request.user.is_authenticated:
+            return redirect(get_user_state(request.user)["next_route"])
+        # Usually the code page opened again later, in a session that's
+        # since ended. Logging in picks the sign-up back up (see
+        # _ensure_signup_code), so say that rather than just showing the
+        # login form.
+        messages.info(
+            request,
+            "To finish signing up, log in with the email and password you signed up with, "
+            "and we'll send you a new code.",
+        )
         return redirect("login")
 
     user = get_object_or_404(User, id=user_id)
@@ -429,6 +516,8 @@ def verify_account(request):
 
             record.is_verified = True
             record.save()
+
+            _apply_pending_signup(request, user)
 
             profile, _ = Profile.objects.get_or_create(user=user)
             profile.is_email_verified = True
@@ -590,6 +679,44 @@ def user_login(request):
     return remember_device(redirect(next_url or state["next_route"]), request, user)
 
 
+def _send_signup_code(user, reuse_live_code=True) -> str:
+    """
+    A new sign-up code for an account that never entered its first one.
+    Returns "sent", "failed" (the email didn't go), or "waiting": one was
+    sent too recently to send another (the resend cooldown), or - with
+    reuse_live_code - an earlier one is still valid, so it isn't replaced.
+    """
+    if cache.get(f"otp_resend_{user.id}"):
+        return "waiting"
+    if reuse_live_code:
+        live_code = (
+            PhoneOTP.objects.filter(
+                user=user,
+                is_verified=False,
+                created_at__gte=timezone.now() - timedelta(minutes=OTP_VALID_MINUTES),
+            )
+            .exclude(phone_number__in=[DEVICE_OTP_PURPOSE, "email_change"])
+            .exists()
+        )
+        if live_code:
+            return "waiting"
+
+    otp = generate_otp()
+    PhoneOTP.objects.filter(user=user).delete()
+    PhoneOTP.objects.create(user=user, phone_number="email_verification", otp=otp)
+    cache.delete(f"otp_attempts_{user.id}")
+
+    try:
+        send_otp_email(user, otp)
+    except Exception:
+        logger.exception("Failed to send sign-up OTP email for user %s", user.pk)
+        return "failed"
+
+    send_otp_whatsapp(user, otp)
+    set_otp_cooldown(user.id)
+    return "sent"
+
+
 def _ensure_signup_code(request, user):
     """
     Someone who signed up but never entered their code, logging in later.
@@ -597,37 +724,18 @@ def _ensure_signup_code(request, user):
     one has usually expired, and without this they had to work out that
     "Send a new code" was the only way forward.
     """
-    live_code = (
-        PhoneOTP.objects.filter(
-            user=user,
-            is_verified=False,
-            created_at__gte=timezone.now() - timedelta(minutes=OTP_VALID_MINUTES),
-        )
-        .exclude(phone_number__in=[DEVICE_OTP_PURPOSE, "email_change"])
-        .exists()
-    )
-    if live_code or cache.get(f"otp_resend_{user.id}"):
-        messages.info(request, "Please verify your account to continue. Enter the 6-digit code we emailed you.")
-        return
-
-    otp = generate_otp()
-    PhoneOTP.objects.filter(user=user).delete()
-    PhoneOTP.objects.create(user=user, phone_number="email_verification", otp=otp)
-
-    try:
-        send_otp_email(user, otp)
-    except Exception:
-        logger.exception("Failed to send login-time signup OTP email for user %s", user.pk)
+    intro = f"You started signing up {_signup_started(user)}, but haven't confirmed your email yet."
+    status = _send_signup_code(user)
+    if status == "sent":
+        messages.info(request, f"{intro} We've emailed you a new 6-digit code. Enter it below to finish.")
+    elif status == "waiting":
+        messages.info(request, f"{intro} Enter the 6-digit code we emailed you to finish.")
+    else:
         messages.warning(
             request,
-            "Please verify your account to continue. We couldn't email your code just now, "
-            "so use \"Send a new code\" below to try again."
+            f"{intro} We couldn't email your code just now, "
+            "so tap \"Send a new code\" below to try again."
         )
-        return
-
-    send_otp_whatsapp(user, otp)
-    set_otp_cooldown(user.id)
-    messages.info(request, "Please verify your account to continue. We've emailed you a new 6-digit code.")
 
 
 def _device_check_waived(user) -> bool:
