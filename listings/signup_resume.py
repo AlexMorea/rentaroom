@@ -48,3 +48,25 @@ def read_token(token: str):
 
 def resume_url(user) -> str:
     return SITE + reverse("finish_signup", args=[make_token(user)])
+
+
+def unfinished_state(user) -> str | None:
+    """Whether this account is a sign-up that was never finished, and how
+    to pick it back up:
+
+    "code"   - signed up with email and password but never entered the
+               6-digit code (so the email was never confirmed);
+    "google" - started with Google but stopped before the profile step;
+    None     - a finished account, or one that's been switched off.
+    """
+    if not user.is_active:
+        return None
+    membership = getattr(user, "membership", None)
+    if membership is not None and membership.status == "suspended":
+        return None
+    profile = getattr(user, "profile", None)
+    if profile is not None and profile.is_phone_verified:
+        return None
+    if profile is not None and profile.is_email_verified and not user.has_usable_password():
+        return "google"
+    return "code"
