@@ -416,9 +416,8 @@ class Profile(models.Model):
     email_change_token = models.UUIDField(null=True, blank=True)
     # NOTE: despite the name, this is set from the same email-delivered
     # OTP as is_email_verified (see listings/views/auth_views.py -
-    # verify_account/confirm_phone_change) - there is no SMS/WhatsApp
-    # channel wired up yet (Twilio in this codebase is voice-call-masking
-    # only, and isn't funded/configured). Functionally it's real: it
+    # verify_account/confirm_phone_change) - there is no SMS channel, and
+    # WhatsApp only ever repeats the emailed code. Functionally it's real: it
     # means "completed onboarding's OTP step" and correctly gates
     # get_user_state()/evaluate_user_state(). Just don't surface it to
     # users as a distinct "phone verified" trust signal anywhere - it
