@@ -791,6 +791,11 @@ class RoomImage(models.Model):
 
     order = models.PositiveIntegerField(default=0)
 
+    # Stored with the "Rooms4You.co.za" mark (see photo_watermark). Photos
+    # from before the mark, or that couldn't be processed on upload, are
+    # marked later by the hourly watermark_room_photos job.
+    watermarked = models.BooleanField(default=False)
+
     class Meta:
         ordering = ("order", "created_at")
 
