@@ -13,6 +13,7 @@ from PIL import Image, UnidentifiedImageError
 from accounts.utils import require_active_membership
 
 from ..models import Room, RoomImage
+from ..photo_watermark import prepare_room_photo
 
 logger = logging.getLogger(__name__)
 
@@ -73,8 +74,11 @@ def store_room_images(room, uploads) -> tuple[int, int]:
         if not is_valid_room_image(img):
             skipped += 1
             continue
+        # Watermarked, turned upright and stripped of location data
+        # first - see photo_watermark.
+        photo, watermarked = prepare_room_photo(img)
         try:
-            RoomImage.objects.create(room=room, image=img, order=next_order)
+            RoomImage.objects.create(room=room, image=photo, order=next_order, watermarked=watermarked)
             next_order += 1
         except Exception:  # noqa: BLE001 - e.g. Cloudinary timeout or the 10-photo limit
             logger.exception("Could not store photo %s for room %s", img.name, room.id)

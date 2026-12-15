@@ -68,6 +68,9 @@ JOBS = (
     # Scam warning signs on recent listings; emails the safety team about
     # new high-risk ones (flags only, nothing is hidden).
     Job("flag_risky_listings", "flag_risky_listings", ("--force",), every="hourly"),
+    # Adds the Rooms4You.co.za mark to photos uploaded before it existed,
+    # 40 an hour until none are left (quiet, no emails).
+    Job("watermark_room_photos", "watermark_room_photos", ("--force",), every="hourly"),
     # "Finish creating your account" for sign-ups that never verified.
     Job("remind_unfinished_signups", "remind_unfinished_signups", ("--force",), every="hourly", sends_email=True),
     Job("compute_response_stats", "compute_response_stats", ("--force",), hour=6, minute=30),
