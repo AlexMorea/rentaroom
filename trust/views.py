@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.shortcuts import redirect, render
 
 from listings.models import Profile
+from utils import ratelimit
 
 from .forms import FraudReportForm
 from .models import FraudReport
@@ -41,6 +42,9 @@ def fraud_alerts(request):
     return render(request, "trust/fraud_alerts.html")
 
 
+# Anyone can report, signed in or not - a few an hour per network, so a
+# script can't flood the safety team's queue.
+@ratelimit.limit_posts("fraud_report", 10, 3600)
 def report_fraud(request):
     if request.method == "POST":
         form = FraudReportForm(request.POST)

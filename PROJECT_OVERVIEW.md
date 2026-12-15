@@ -14,7 +14,7 @@ Django web application in public beta, deployed as a single web service with a
 progressive-web-app front end and thin native shells for the app stores.
 
 **Stack:** Django 5.2.7 · Python 3 / WSGI · PostgreSQL (SQLite in dev) · Render
-hosting · Cloudinary media · Brevo email · Twilio Verify (optional) · PWA + TWA /
+hosting · Cloudinary media · Brevo email · WhatsApp (optional) · PWA + TWA /
 iOS shell · rooms4you.co.za
 
 ---
@@ -160,7 +160,7 @@ CLIENTS                    RENDER WEB SERVICE                 STORES & SERVICES
 │ / iOS shell  │           │  www 301 · auth ·       │· · · ·▶│                           │
 └──────────────┘           │  membership · cache hdr │        │ Cloudinary — images       │
                            │ ┌─────────────────────┐ │───────▶│ Brevo — transactional mail│
-                           │ │ Django apps · views │ │───────▶│ Twilio Verify — SMS (opt) │ (dashed)
+                           │ │ Django apps · views │ │───────▶│ WhatsApp — codes (opt)    │ (dashed)
                            │ └─────────────────────┘ │· · · ·▶│ Google — OAuth, Maps      │
                            │ LocMem cache (60s)      │───────▶└───────────────────────────┘
                            └─────────────────────────┘
@@ -183,7 +183,6 @@ static assets through WhiteNoise; only user-uploaded images go to Cloudinary.
 | PostgreSQL     | Primary datastore in production; SQLite file locally                 | `DATABASE_URL`        |
 | Cloudinary     | All room / guest-house / vehicle / proof-of-payment images; deletes cascade via `post_delete` signals | `CLOUDINARY_*` |
 | Brevo          | Transactional email over HTTPS API (no SMTP, Render-free-tier friendly) | `BREVO_API_KEY`    |
-| Twilio         | Scaffolding for a masked-call feature (`call_landlord()`) - installed but not currently wired to any URL, and no `TWILIO_*` settings exist yet | (none live)   |
 | WhatsApp (Meta Cloud API) | Bonus notification channel alongside email/push - dormant no-op until configured, see §10 | `WHATSAPP_*` |
 | Redis          | Shared cache and Celery broker when present; LocMem otherwise        | `REDIS_URL`           |
 | Celery + beat  | Scheduled scoring, freshness sweeps, digests, response-time stats    | `CELERY_BROKER_URL`   |
@@ -420,10 +419,10 @@ sign-in, and new-device challenges. The custom login view lives in
   `verify_account` confirms it and sets `is_email_verified` / `is_phone_verified`.
 - OTP delivery is email, plus WhatsApp as a bonus channel once configured (see
   §10) - email is always sent and is the channel that's actually checked;
-  WhatsApp never replaces it. `twilio` is in requirements.txt but only backs
-  the (currently unrouted) call-masking helper in `call_landlord()` - there's
-  no live SMS OTP path today despite the name suggesting otherwise.
-- Resend is rate-limited (90 s cooldown, cache-keyed per user).
+  WhatsApp never replaces it. There's no SMS path, despite the
+  `is_phone_verified` name.
+- Resend is rate-limited: a 90 s cooldown and at most 6 codes an hour per
+  account (`CODES_MAX_PER_HOUR`), for sign-up and new-device codes alike.
 - Email-change and phone-change flows each re-verify with a fresh OTP;
   `pending_email` + a UUID token guard the change.
 

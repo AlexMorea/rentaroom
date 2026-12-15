@@ -1,4 +1,4 @@
-{% extends "listings/base.html" %} {% load static %} 
+{% extends "listings/base.html" %} {% load static humanize %} 
 {% block title %}Browse rooms | Rooms4You{% endblock %}
 {% block meta_description %}Browse rooms to rent across South Africa. Filter by area, price and room type, from single rooms to flats. Look for verified landlords.{% endblock %}
 {% block extra_css %}
@@ -301,11 +301,11 @@
   {% endif %}
 
   {% if values.min_price %}
-  <span class="rl-chip">Min R{{ values.min_price }}</span>
+  <span class="rl-chip">Min R{{ values.min_price|intcomma }}</span>
   {% endif %}
 
   {% if values.max_price %}
-  <span class="rl-chip">Max R{{ values.max_price }}</span>
+  <span class="rl-chip">Max R{{ values.max_price|intcomma }}</span>
   {% endif %}
 </div>
 {% endif %}

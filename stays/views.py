@@ -1,13 +1,21 @@
+import logging
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Exists, OuterRef, Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from listings.photo_watermark import prepare_room_photo
+from listings.views.room_image_views import is_valid_room_image, skipped_images_message
+
 from .availability import confirm_booking, get_unavailable_ranges
 from .forms import BookingForm, GuestHouseForm
 from .models import Booking, GuestHouse, GuestHouseImage
+
+logger = logging.getLogger(__name__)
 
 MAX_GUESTHOUSE_PHOTOS = 15  # GuestHouseImage.clean enforces the same limit
 
@@ -131,11 +139,29 @@ def upload_guesthouse_images(request, pk):
             messages.error(request, f"This listing already has {MAX_GUESTHOUSE_PHOTOS} photos, the most it can have.")
             return redirect("stays:my_guesthouses")
 
-        uploaded_count = 0
+        # The same checks and processing as room photos: real JPG/PNG/WebP
+        # under 10 MB, watermarked, upright, without location data. A bad
+        # file or a storage hiccup skips that photo instead of ending in
+        # an error page that loses the rest.
+        uploaded_count = skipped = 0
         for f in uploads[:remaining]:
-            GuestHouseImage.objects.create(guesthouse=guesthouse, image=f)
+            if not is_valid_room_image(f):
+                skipped += 1
+                continue
+            photo, _watermarked = prepare_room_photo(f)
+            try:
+                # Own savepoint, so a failed upload can't spoil an
+                # enclosing transaction for the photos after it.
+                with transaction.atomic():
+                    GuestHouseImage.objects.create(guesthouse=guesthouse, image=photo)
+            except Exception:  # noqa: BLE001 - e.g. a Cloudinary timeout
+                logger.exception("Could not store photo %s for guest house %s", f.name, guesthouse.pk)
+                skipped += 1
+                continue
             uploaded_count += 1
 
+        if skipped:
+            messages.warning(request, skipped_images_message(skipped))
         if uploaded_count:
             messages.success(request, f"{_photos(uploaded_count)} added.")
         if len(uploads) > remaining:

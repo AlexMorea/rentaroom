@@ -78,7 +78,10 @@ def store_room_images(room, uploads) -> tuple[int, int]:
         # first - see photo_watermark.
         photo, watermarked = prepare_room_photo(img)
         try:
-            RoomImage.objects.create(room=room, image=photo, order=next_order, watermarked=watermarked)
+            # Own savepoint, so a failed upload can't spoil an enclosing
+            # transaction for the photos after it.
+            with transaction.atomic():
+                RoomImage.objects.create(room=room, image=photo, order=next_order, watermarked=watermarked)
             next_order += 1
         except Exception:  # noqa: BLE001 - e.g. Cloudinary timeout or the 10-photo limit
             logger.exception("Could not store photo %s for room %s", img.name, room.id)

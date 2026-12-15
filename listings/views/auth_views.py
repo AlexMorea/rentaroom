@@ -140,6 +140,21 @@ def _client_ip(request):
 # OTP_RESEND_SECONDS and at most this many an hour. Without a cap, any
 # account could make Rooms4You email unlimited codes to any address.
 CHANGE_CODE_MAX_PER_HOUR = 5
+# Sign-up and new-device codes: one per OTP_RESEND_SECONDS, and at most
+# this many an hour per account. The cooldown alone still allowed 40 an
+# hour - each one an email to whatever address the account was given and
+# a paid WhatsApp message.
+CODES_MAX_PER_HOUR = 6
+CODES_LIMIT_MESSAGE = (
+    "You've asked for a lot of codes. Please use the newest one we sent, "
+    "or try again in an hour."
+)
+
+
+def _hourly_codes_used_up(user_id, kind) -> bool:
+    """Counts one more code of this kind ("signup" or "device") for the
+    account; True if that's over CODES_MAX_PER_HOUR."""
+    return ratelimit.hit(f"{kind}_codes_hourly_{user_id}", CODES_MAX_PER_HOUR, 3600)
 # Wrong codes allowed per confirmation screen per 15 minutes.
 OTP_MAX_ATTEMPTS = 5
 OTP_ATTEMPT_WINDOW_SECONDS = 900
@@ -303,6 +318,8 @@ def _resume_signup(request, form, user, next_url):
         messages.info(request, f"{intro} We've emailed you a new 6-digit code. Enter it below to finish signing up.")
     elif status == "waiting":
         messages.info(request, f"{intro} We emailed you a code a moment ago. Enter it below to finish signing up.")
+    elif status == "limited":
+        messages.warning(request, f"{intro} {CODES_LIMIT_MESSAGE}")
     else:
         messages.warning(
             request,
@@ -682,9 +699,10 @@ def user_login(request):
 def _send_signup_code(user, reuse_live_code=True) -> str:
     """
     A new sign-up code for an account that never entered its first one.
-    Returns "sent", "failed" (the email didn't go), or "waiting": one was
-    sent too recently to send another (the resend cooldown), or - with
-    reuse_live_code - an earlier one is still valid, so it isn't replaced.
+    Returns "sent", "failed" (the email didn't go), "limited" (too many
+    codes this hour), or "waiting": one was sent too recently to send
+    another (the resend cooldown), or - with reuse_live_code - an earlier
+    one is still valid, so it isn't replaced.
     """
     if cache.get(f"otp_resend_{user.id}"):
         return "waiting"
@@ -700,6 +718,8 @@ def _send_signup_code(user, reuse_live_code=True) -> str:
         )
         if live_code:
             return "waiting"
+    if _hourly_codes_used_up(user.id, "signup"):
+        return "limited"
 
     otp = generate_otp()
     PhoneOTP.objects.filter(user=user).delete()
@@ -730,6 +750,8 @@ def _ensure_signup_code(request, user):
         messages.info(request, f"{intro} We've emailed you a new 6-digit code. Enter it below to finish.")
     elif status == "waiting":
         messages.info(request, f"{intro} Enter the 6-digit code we emailed you to finish.")
+    elif status == "limited":
+        messages.warning(request, f"{intro} {CODES_LIMIT_MESSAGE}")
     else:
         messages.warning(
             request,
@@ -865,6 +887,9 @@ def resend_device_otp(request):
             "cooldown": OTP_RESEND_SECONDS
         }, status=429)
 
+    if _hourly_codes_used_up(user.id, "device"):
+        return JsonResponse({"level": "error", "message": CODES_LIMIT_MESSAGE}, status=429)
+
     cache.delete(f"device_otp_attempts_{user.id}")
 
     otp = generate_otp()
@@ -936,6 +961,9 @@ def resend_account_otp(request):
             "message": "Please wait before asking for another code.",
             "cooldown": OTP_RESEND_SECONDS
         }, status=429)
+
+    if _hourly_codes_used_up(user.id, "signup"):
+        return JsonResponse({"level": "error", "message": CODES_LIMIT_MESSAGE}, status=429)
 
     # reset failed attempts safely
     cache.delete(f"otp_attempts_{user.id}")

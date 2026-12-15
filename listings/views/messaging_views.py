@@ -18,6 +18,7 @@ from trust.models import FraudReport
 from trust.scam_detection import auto_flag_if_scammy
 from utils.email import send_template_email
 
+from ..contact_limits import LIMIT_MESSAGE, new_contact_blocked
 from ..models import BlockedUser, Contact, Message, Room
 
 logger = logging.getLogger(__name__)
@@ -164,6 +165,8 @@ def conversation_thread(request, room_id, other_user_id):
             sender=request.user, created_at__gte=timezone.now() - timedelta(minutes=1)
         ).count() >= MESSAGES_PER_MINUTE:
             error = "You're sending messages very quickly. Please wait a minute and try again."
+        elif not is_owner and new_contact_blocked(request.user, room):
+            error = LIMIT_MESSAGE
 
         if error:
             if _wants_json(request):
