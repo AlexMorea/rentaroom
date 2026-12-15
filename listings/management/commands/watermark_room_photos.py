@@ -4,6 +4,7 @@ import logging
 import requests
 from django.conf import settings
 from django.core.management.base import BaseCommand
+from django.db import transaction
 
 from listings.models import RoomImage
 from listings.photo_watermark import prepare_room_photo
@@ -76,7 +77,8 @@ class Command(BaseCommand):
         photo.image = upload
         photo.watermarked = True
         try:
-            photo.save(update_fields=["image", "watermarked"])
+            with transaction.atomic():
+                photo.save(update_fields=["image", "watermarked"])
         except Exception:  # noqa: BLE001 - e.g. a Cloudinary upload error
             logger.exception("Watermark: couldn't store the new version of photo %s", photo.pk)
             return False

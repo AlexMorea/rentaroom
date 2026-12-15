@@ -18,6 +18,7 @@ from accounts.push import notify_user
 from trust.models import FraudReport
 
 from ..analytics import record_once
+from ..contact_limits import LIMIT_MESSAGE, new_contact_blocked
 from ..models import Contact, Message, Review, Room
 from ..utils import normalize_sa_phone
 
@@ -176,6 +177,12 @@ def track_contact(request, room_id, method):
 
     if request.user.id == room.owner_id:
         messages.error(request, "You can't contact yourself about your own listing.")
+        return redirect("room_detail", pk=room.id)
+
+    # Each tap reveals the landlord's real number or address, so one
+    # account can't collect them for every room (see contact_limits).
+    if new_contact_blocked(request.user, room):
+        messages.error(request, LIMIT_MESSAGE)
         return redirect("room_detail", pk=room.id)
 
     # Only the bookkeeping is de-duplicated. This used to bounce a second

@@ -1,4 +1,5 @@
 {% extends "emails/base_email.html" %}
+{% load humanize %}
 {% block eyebrow %}Your listing{% endblock %}
 {% block preheader %}Tenants searching in {{ room.location }} can now find "{{ room.title }}" and contact you.{% endblock %}
 {% block content %}
@@ -10,7 +11,7 @@
 </p>
 <div class="info-card">
   <p><strong>Area:</strong> {{ room.location }}</p>
-  <p><strong>Rent:</strong> R{{ room.price|floatformat:0 }} a month</p>
+  <p><strong>Rent:</strong> R{{ room.price|floatformat:0|intcomma }} a month</p>
   <p style="margin:0;"><strong>Status:</strong> {{ room.availability_badge_text }}</p>
 </div>
 <p style="text-align:center;">

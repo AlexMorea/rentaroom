@@ -1,4 +1,5 @@
 {% extends "emails/base_email.html" %}
+{% load humanize %}
 {% block eyebrow %}Trust &amp; Safety{% endblock %}
 {% block preheader %}{{ rows|length }} new listing{{ rows|length|pluralize }} with strong scam warning signs.{% endblock %}
 {% block signoff %}{% endblock %}
@@ -15,7 +16,7 @@ or mark it as reviewed if it looks fine.
 
 {% for row in rows %}
 <div class="info-card">
-  <p style="margin:0 0 6px;"><strong>{{ row.room.title }}</strong> · R{{ row.room.price|floatformat:0 }} · {{ row.room.location }}</p>
+  <p style="margin:0 0 6px;"><strong>{{ row.room.title }}</strong> · R{{ row.room.price|floatformat:0|intcomma }} · {{ row.room.location }}</p>
   <p style="margin:0 0 6px;">Risk {{ row.room.risk_score }}/100: {{ row.labels|join:", " }}</p>
   {% if row.room.held_for_review %}<p style="margin:0 0 6px;"><strong>Held:</strong> off the site until you approve it.</p>{% endif %}
   <p style="margin:0;"><a href="{{ row.admin_url }}">Open in admin</a></p>
