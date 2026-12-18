@@ -131,7 +131,7 @@ class Command(BaseCommand):
             )
         notify_user(
             room.owner,
-            title="Please confirm your listing",
+            title="Please confirm your advert",
             body=f'Is "{room.title}" still available? Tap to confirm.',
             url=reverse("landlord_rooms"),
         )
@@ -152,7 +152,7 @@ class Command(BaseCommand):
             )
         notify_user(
             room.owner,
-            title="A listing was paused",
+            title="An advert was paused",
             body=f'"{room.title}" was hidden because it wasn\'t confirmed for {days} days. Tap to show it again.',
             url=reverse("landlord_rooms"),
         )

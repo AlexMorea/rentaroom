@@ -5,8 +5,8 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/listings/for_agents.css' %}" />
 {% endblock %}
-{% block title %}For agents &amp; agencies: list rentals free | Rooms4You{% endblock %}
-{% block meta_description %}Letting agents and agencies can list rooms and rentals on Rooms4You for free. No commission and no move-in fee. Tenants contact you directly by call, WhatsApp or chat.{% endblock %}
+{% block title %}For agents &amp; agencies: advertise rentals free | Rooms4You{% endblock %}
+{% block meta_description %}Letting agents and agencies can advertise rooms and rentals on Rooms4You for free. No commission and no move-in fee. Tenants contact you directly by call, WhatsApp or chat.{% endblock %}
 {% block content %}
 
 <div class="ag-wrap">
@@ -18,16 +18,16 @@
 
     <div class="ag-hero-inner">
       <p class="ag-kicker">For letting agents and agencies</p>
-      <h1 class="ag-title">List your rentals on Rooms4You for <span class="ag-title-accent">free</span></h1>
+      <h1 class="ag-title">Advertise your rentals on Rooms4You for <span class="ag-title-accent">free</span></h1>
       <p class="ag-lead">
         Tenants search for a room, then contact you directly by call, WhatsApp or in-app message.
-        We're a listing platform, not an agency, so we never come between you and your tenants.
+        We're a place to advertise rentals, not an agency, so we never come between you and your tenants.
       </p>
 
       <ul class="ag-hero-points" aria-label="At a glance">
         <li><span aria-hidden="true">✓</span> Free to list</li>
         <li><span aria-hidden="true">✓</span> No commission</li>
-        <li><span aria-hidden="true">✓</span> Your agency's name on every listing</li>
+        <li><span aria-hidden="true">✓</span> Your agency's name on every advert</li>
       </ul>
 
       <div class="ag-cta-row">
@@ -38,7 +38,7 @@
           <a class="ag-btn ag-btn-light" href="{% url 'become_landlord' %}?as=agency">Switch to an agency account</a>
           <a class="ag-btn ag-btn-ghost" href="{% url 'become_landlord' %}?as=agent">Switch to an agent account</a>
         {% elif viewer_role == "landlord" %}
-          <a class="ag-btn ag-btn-light" href="{% url 'create_room' %}">Post a listing</a>
+          <a class="ag-btn ag-btn-light" href="{% url 'create_room' %}">Post an advert</a>
           {% if not viewer_profile.is_agent_or_agency %}
             <a class="ag-btn ag-btn-ghost" href="{% url 'edit_profile' %}">Change my account to agent or agency</a>
           {% endif %}
@@ -54,7 +54,7 @@
   <section class="ag-card ag-pricing" aria-labelledby="agPricing">
     <h2 id="agPricing" class="ag-h2">What it costs</h2>
     <ul class="ag-ticks">
-      <li><span class="ag-tick" aria-hidden="true">✓</span> <span><strong>Listing is free</strong></span></li>
+      <li><span class="ag-tick" aria-hidden="true">✓</span> <span><strong>Advertising is free</strong></span></li>
       <li><span class="ag-tick" aria-hidden="true">✓</span> <span><strong>No commission and no move-in fee</strong></span></li>
       {% if founding_open %}
       <li><span class="ag-tick" aria-hidden="true">✓</span> <span><strong>Founding Landlords and partners get Pro tools free until {{ founding_free_until|date:"j F Y" }}</strong></span></li>
@@ -92,7 +92,7 @@
       <li class="ag-card ag-step">
         <span class="ag-step-num" aria-hidden="true">2</span>
         <div>
-          <h3>Post your listings</h3>
+          <h3>Post your adverts</h3>
           <p>Add photos, the price, the area and when each room or unit is available. Tenants contact you directly about them.</p>
         </div>
       </li>
@@ -100,7 +100,7 @@
         <span class="ag-step-num" aria-hidden="true">3</span>
         <div>
           <h3>Get verified</h3>
-          <p>Add your PPRA registration or Fidelity Fund Certificate number at sign-up or in your profile. We check it on the public PPRA register, along with the checks we do for every landlord, then add the Verified badge to your listings.</p>
+          <p>Add your PPRA registration or Fidelity Fund Certificate number at sign-up or in your profile. We check it on the public PPRA register, along with the checks we do for every landlord, then add the Verified badge to your adverts.</p>
         </div>
       </li>
     </ol>
@@ -108,13 +108,13 @@
 
   <!-- WHAT TENANTS SEE -->
   <section class="ag-card ag-see" aria-labelledby="agSee">
-    <h2 id="agSee" class="ag-h2">What tenants see on your listings</h2>
+    <h2 id="agSee" class="ag-h2">What tenants see on your adverts</h2>
     <div class="ag-chips" aria-hidden="true">
-      <span class="ag-chip">Listed by an agency</span>
+      <span class="ag-chip">Advertised by an agency</span>
       <span class="ag-chip ag-chip-ok">★ Verified agency</span>
       <span class="ag-chip ag-chip-ok">✓ PPRA no. on file</span>
     </div>
-    <p>Your agency's name on every listing and on your profile page. Once we've verified you, tenants also see your PPRA number, so they know they're dealing with a registered property practitioner.</p>
+    <p>Your agency's name on every advert and on your profile page. Once we've verified you, tenants also see your PPRA number, so they know they're dealing with a registered property practitioner.</p>
   </section>
 
   <!-- FAQ -->
@@ -122,19 +122,19 @@
     <h2 id="agFaq" class="ag-h2">Questions</h2>
     <details class="ag-faq">
       <summary>Do I need a PPRA number to sign up?</summary>
-      <p>No. You can create your account and post listings straight away. To get the Verified badge, we need your PPRA registration or Fidelity Fund Certificate number, which we check on the public register.</p>
+      <p>No. You can create your account and post adverts straight away. To get the Verified badge, we need your PPRA registration or Fidelity Fund Certificate number, which we check on the public register.</p>
     </details>
     <details class="ag-faq">
       <summary>Can several agents from one agency list?</summary>
-      <p>Yes. Create an agency account for the agency's own listings, and each agent can create their own agent account and add the agency's name. Tenants then contact the agent who listed the room.</p>
+      <p>Yes. Create an agency account for the agency's own adverts, and each agent can create their own agent account and add the agency's name. Tenants then contact the agent who advertised the room.</p>
     </details>
     <details class="ag-faq">
       <summary>Is Rooms4You an agency?</summary>
-      <p>No. We're a listing platform. Tenants deal with you directly, and we don't take commission or a move-in fee.</p>
+      <p>No. We're a place to advertise rentals. Tenants deal with you directly, and we don't take commission or a move-in fee.</p>
     </details>
     <details class="ag-faq">
       <summary>Will you give my details to anyone?</summary>
-      <p>Your listing shows the contact number and WhatsApp you choose. Your business address is only used to verify you and is never shown publicly.</p>
+      <p>Your advert shows the contact number and WhatsApp you choose. Your business address is only used to verify you and is never shown publicly.</p>
     </details>
   </section>
 
@@ -148,7 +148,7 @@
       {% elif viewer_role == "tenant" %}
         <a class="btn-primary ag-btn" href="{% url 'become_landlord' %}?as=agency">Switch to an agency account</a>
       {% elif viewer_role == "landlord" %}
-        <a class="btn-primary ag-btn" href="{% url 'create_room' %}">Post a listing</a>
+        <a class="btn-primary ag-btn" href="{% url 'create_room' %}">Post an advert</a>
       {% endif %}
     </div>
     <p class="ag-note">

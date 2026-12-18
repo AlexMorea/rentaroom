@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="{% static 'css/pages/listings/pricing_refunds.css' %}" />
 {% endblock %}
 {% block title %}Pricing and refunds | Rooms4You{% endblock %}
-{% block meta_description %}Rooms4You pricing for landlords: free listings, optional Pro membership and Boosts, how payment works, cancellation and our refund policy.{% endblock %}
+{% block meta_description %}Rooms4You pricing for landlords: free adverts, optional Pro membership and Boosts, how payment works, cancellation and our refund policy.{% endblock %}
 {% block content %}
 {# Lawyer review pending - see docs/pricing_terms_draft.md. Bump LEGAL_LAST_UPDATED when this changes materially. #}
 <div class="legal-page">
@@ -29,12 +29,12 @@
   <section id="money" class="form-card legal-section pr-money">
     <h2>How Rooms4You makes money</h2>
     <p class="pr-money-lead">
-      <strong>Tenants never pay, and listing is free.</strong> There's no commission and no move-in fee.
+      <strong>Tenants never pay, and advertising is free.</strong> There's no commission and no move-in fee.
     </p>
     <p>We earn only from two optional extras that landlords and agents can choose to buy:</p>
     <ol class="pr-money-list">
       <li>
-        <strong>Boosts</strong>, from R{{ boost_from|intcomma }} once-off: a listing shows near the top of matching searches, labelled "Featured".
+        <strong>Boosts</strong>, from R{{ boost_from|intcomma }} once-off: an advert shows near the top of matching searches, labelled "Featured".
         {% if BOOSTS_ENABLED %}Available now.{% else %}Not on sale yet: Boosts open when the app opens to tenants on 4 January 2027.{% endif %}
       </li>
       <li>
@@ -52,23 +52,23 @@
   <section id="free" class="form-card legal-section">
     <h2>1. Free for everyone</h2>
     <ul>
-      <li><strong>Tenants never pay</strong> to search, view listings or contact a landlord on Rooms4You.</li>
-      <li><strong>Landlords list for free</strong>, with no limit on the number of rooms.</li>
+      <li><strong>Tenants never pay</strong> to search, view adverts or contact a landlord on Rooms4You.</li>
+      <li><strong>Landlords advertise for free</strong>, with no limit on the number of rooms.</li>
       <li>We don't charge commission or a move-in fee, and we never collect rent or deposits.</li>
     </ul>
-    <p>The paid services below are optional extras for verified landlords and agents who want more people to see their listings. Only accounts that have passed our free verification can buy them, so scammers can't pay to be seen.</p>
+    <p>The paid services below are optional extras for verified landlords and agents who want more people to see their adverts. Only accounts that have passed our free verification can buy them, so scammers can't pay to be seen.</p>
   </section>
 
   <section id="pro" class="form-card legal-section">
     <h2>2. Pro membership (optional, for landlords)</h2>
     <p>
-      Pro is a subscription. The price depends on how many rooms you have listed
-      (a listing with several identical rooms counts each room). The Plans and billing page shows
+      Pro is a subscription. The price depends on how many rooms you have advertised
+      (an advert with several identical rooms counts each room). The Plans and billing page shows
       your exact price before you pay.
     </p>
     <div class="legal-table-wrap">
       <table class="legal-table">
-        <thead><tr><th>Rooms listed</th><th>Monthly</th><th>Yearly</th></tr></thead>
+        <thead><tr><th>Rooms advertised</th><th>Monthly</th><th>Yearly</th></tr></thead>
         <tbody>
           {% for row in bands %}
           <tr>
@@ -104,9 +104,9 @@
       </table>
     </div>
     <p>
-      A Boost shows one listing near the top of matching search results, clearly labelled <strong>"Featured"</strong>,
+      A Boost shows one advert near the top of matching search results, clearly labelled <strong>"Featured"</strong>,
       for the period bought. It's a once-off payment, not a subscription. A Boost increases visibility; it does
-      not guarantee enquiries or a tenant. Only listings with a vacancy that have been recently confirmed as
+      not guarantee enquiries or a tenant. Only adverts with a vacancy that have been recently confirmed as
       accurate can be boosted.
     </p>
     <p>Paid services never affect verification: the Verified badge is awarded only after our own checks and can't be bought.</p>
@@ -137,7 +137,7 @@
     <ul>
       <li>You can cancel Pro at any time from the <a href="{% url 'membership' %}">Plans and billing page</a> (or the link in any PayFast subscription email). There's no contract and no cancellation fee.</li>
       <li>Cancelling stops future payments. You keep Pro until the end of the period you've already paid for, then your account moves to the free plan.</li>
-      <li>Your listings are never removed because a subscription ends.</li>
+      <li>Your adverts are never removed because a subscription ends.</li>
       <li>Boosts are once-off and end automatically; there's nothing to cancel.</li>
     </ul>
   </section>

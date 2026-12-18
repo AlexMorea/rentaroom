@@ -22,13 +22,13 @@ Dashboard | Rooms4You
     <h1 class="ld-hello-title">{{ greeting }}, {{ user.first_name|default:"there" }}</h1>
     <p class="ld-hello-sub">
       {% if rooms %}
-        {{ rooms|length }} room listing{{ rooms|length|pluralize }} · {{ week_views }} view{{ week_views|pluralize }}, {{ week_contacts }} contact tap{{ week_contacts|pluralize }} and {{ week_interested }} interested tenant{{ week_interested|pluralize }} in the last 7 days
+        {{ rooms|length }} room advert{{ rooms|length|pluralize }} · {{ week_views }} view{{ week_views|pluralize }}, {{ week_contacts }} contact tap{{ week_contacts|pluralize }} and {{ week_interested }} interested tenant{{ week_interested|pluralize }} in the last 7 days
       {% else %}
-        List your first room and tenants can start contacting you.
+        Advertise your first room and tenants can start contacting you.
       {% endif %}
     </p>
   </div>
-  <a href="{{ create_room_url }}" class="btn-primary ld-hello-btn">List a room</a>
+  <a href="{{ create_room_url }}" class="btn-primary ld-hello-btn">Advertise your room</a>
 </div>
 
 {% if rooms and not user.profile.is_verified_landlord %}
@@ -37,11 +37,11 @@ Dashboard | Rooms4You
   <div class="ld-verify-head">
     <span class="ld-verify-icon" aria-hidden="true">!</span>
     <div>
-      <h2 id="ld-verify-title" class="ld-verify-title">Your listing{{ rooms|length|pluralize }} {{ rooms|length|pluralize:"isn't,aren't" }} verified yet</h2>
+      <h2 id="ld-verify-title" class="ld-verify-title">Your advert{{ rooms|length|pluralize }} {{ rooms|length|pluralize:"isn't,aren't" }} verified yet</h2>
       <p class="ld-verify-text">
         We tell tenants to look for the <strong>&#10003; Verified</strong> badge and to take extra care with
-        listings that don't have it. Unverified listings show a "Not verified yet" note, and verified
-        listings get a boost in search.
+        adverts that don't have it. Unverified adverts show a "Not verified yet" note, and verified
+        adverts get a boost in search.
       </p>
     </div>
   </div>
@@ -74,7 +74,7 @@ Dashboard | Rooms4You
 <!-- ================= STATS ================= -->
 <div class="ld-kpis">
   <div class="ld-kpi"><span class="ld-kpi-num">{{ week_views }}</span><span class="ld-kpi-label">Views, 7 days</span></div>
-  <div class="ld-kpi" title="Tenants who tapped Call, WhatsApp or Email on a listing"><span class="ld-kpi-num">{{ week_contacts }}</span><span class="ld-kpi-label">Contact taps, 7 days</span></div>
+  <div class="ld-kpi" title="Tenants who tapped Call, WhatsApp or Email on an advert"><span class="ld-kpi-num">{{ week_contacts }}</span><span class="ld-kpi-label">Contact taps, 7 days</span></div>
   <a class="ld-kpi" href="{% url 'placements:landlord_dashboard' %}" title="Tenants who messaged you or tapped I'm interested"><span class="ld-kpi-num">{{ week_interested }}</span><span class="ld-kpi-label">Interested, 7 days</span></a>
   <a class="ld-kpi" href="{% url 'inbox' %}"><span class="ld-kpi-num">{{ unread_messages_count }}</span><span class="ld-kpi-label">Unread messages</span></a>
   <a class="ld-kpi" href="{% url 'contacts_analytics' %}"><span class="ld-kpi-num">{{ contact_count }}</span><span class="ld-kpi-label">Contact taps, all time</span></a>
@@ -88,13 +88,13 @@ Dashboard | Rooms4You
       <span class="ld-choice-icon">🏠</span>
       <h3 class="ld-choice-card-title">A room to rent</h3>
       <p class="ld-choice-card-desc">Monthly rentals. Tenants find your room and contact you directly.</p>
-      <a href="{% url 'create_room' %}" class="btn-primary ld-choice-btn">List a room</a>
+      <a href="{% url 'create_room' %}" class="btn-primary ld-choice-btn">Advertise your room</a>
     </div>
     <div class="ld-choice-card">
       <span class="ld-choice-icon">🏡</span>
       <h3 class="ld-choice-card-title">A guest house or B&amp;B</h3>
       <p class="ld-choice-card-desc">Nightly stays. Guests request dates and you accept or decline.</p>
-      <a href="{% url 'stays:create_guesthouse' %}" class="btn-primary ld-choice-btn">List a guest house</a>
+      <a href="{% url 'stays:create_guesthouse' %}" class="btn-primary ld-choice-btn">Advertise your guest house</a>
     </div>
   </div>
 </div>
@@ -105,7 +105,7 @@ Dashboard | Rooms4You
 
 <div class="dashboard-section ld-section">
   <div class="section-header ld-listings-head">
-    <h2>Your listings</h2>
+    <h2>Your adverts</h2>
     {% if rooms %}<a href="{% url 'landlord_rooms' %}" class="ld-see-all">Manage all →</a>{% endif %}
   </div>
 
@@ -152,7 +152,7 @@ Dashboard | Rooms4You
           <a href="{% url 'edit_room' room.id %}" class="ld-action-link"> Edit </a>
           {% if BOOSTS_ENABLED %}<a href="{% url 'billing:boost_room' room.id %}" class="ld-action-link"> Boost </a>{% endif %}
           <form method="post" action="{% url 'delete_room' room.id %}" class="inline-delete-form"
-                onsubmit="return confirm('Delete this listing? This can\'t be undone.');">
+                onsubmit="return confirm('Delete this advert? This can\'t be undone.');">
             {% csrf_token %}
             <button type="submit" class="danger-link">Delete</button>
           </form>
@@ -175,7 +175,7 @@ Dashboard | Rooms4You
     <div>
       <h3>You're a Founding Landlord</h3>
       <p>
-        Thank you for joining Rooms4You early. Listing is free, with no commission and no move-in fee.
+        Thank you for joining Rooms4You early. Advertising is free, with no commission and no move-in fee.
         {% if membership.on_pro_trial %}You have <strong>Pro free until {{ membership.trial_end|date:"j F Y" }}</strong>,
         then {% else %}You get {% endif %}<strong>{{ membership.founding_discount_percent }}% off Pro until {{ membership.founding_discount_ends_at|date:"j F Y" }}</strong>
         while you stay subscribed.
@@ -190,7 +190,7 @@ Dashboard | Rooms4You
     <div>
       <h3>More visibility with Pro</h3>
       <p>
-        You're on <strong>Free</strong>, with unlimited listings. Pro adds free monthly
+        You're on <strong>Free</strong>, with unlimited adverts. Pro adds free monthly
         boosts and a ranking lift, from R{{ pro_from }}/month.
       </p>
     </div>

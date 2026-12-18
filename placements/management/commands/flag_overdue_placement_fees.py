@@ -96,7 +96,7 @@ class Command(BaseCommand):
                     f"Hi {landlord.get_full_name() or landlord.username},\n\n"
                     f"Your Success Fee of R{invoice.amount} for \"{invoice.placement.room.title}\" "
                     f"is still unpaid. Please settle this soon to avoid your account being "
-                    f"suspended for new listings.\n\n"
+                    f"blocked from posting new adverts.\n\n"
                     f"- The Rooms4You Team"
                 ),
                 None,
@@ -118,8 +118,8 @@ class Command(BaseCommand):
                     f"Hi {landlord.get_full_name() or landlord.username},\n\n"
                     f"Your Success Fee of R{invoice.amount} for \"{invoice.placement.room.title}\" "
                     f"remained unpaid for {SUSPEND_AFTER_DAYS} days, so your account has been "
-                    f"suspended - you won't be able to add new listings until this is settled. "
-                    f"Your existing listings have not been deleted.\n\n"
+                    f"suspended - you won't be able to add new adverts until this is settled. "
+                    f"Your existing adverts have not been deleted.\n\n"
                     f"Please contact support@rooms4you.co.za to arrange payment and reactivate "
                     f"your account.\n\n"
                     f"- The Rooms4You Team"

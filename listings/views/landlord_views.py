@@ -240,7 +240,7 @@ def _dashboard_attention(user, rooms):
         items.append({
             "icon": "⏰",
             "text": (f'"{stale[0].title}" needs confirming so tenants know it\'s still available.'
-                     if len(stale) == 1 else f"{len(stale)} listings need confirming so tenants know they're still available."),
+                     if len(stale) == 1 else f"{len(stale)} adverts need confirming so tenants know they're still available."),
             "url": reverse("landlord_rooms"),
             "action": "Confirm",
         })
@@ -251,7 +251,7 @@ def _dashboard_attention(user, rooms):
         items.append({
             "icon": "📷",
             "text": (f'"{room.title}" has no photos yet. Add some so tenants can see the room.'
-                     if len(no_photos) == 1 else f"{len(no_photos)} listings have no photos yet."),
+                     if len(no_photos) == 1 else f"{len(no_photos)} adverts have no photos yet."),
             "url": reverse("upload_room_images", args=[room.id]),
             "action": "Add photos",
         })

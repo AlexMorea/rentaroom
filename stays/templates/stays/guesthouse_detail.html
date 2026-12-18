@@ -80,8 +80,8 @@
     <div class="gh-detail-sidebar">
       {% if is_host %}
         <div class="gh-host-notice">
-          <p>This is your own listing.</p>
-          <a href="{% url 'stays:edit_guesthouse' guesthouse.id %}" class="btn-secondary">Edit listing</a>
+          <p>This is your own advert.</p>
+          <a href="{% url 'stays:edit_guesthouse' guesthouse.id %}" class="btn-secondary">Edit advert</a>
         </div>
       {% elif form %}
         <form method="post" action="{% url 'stays:request_booking' guesthouse.id %}" class="gh-booking-form">

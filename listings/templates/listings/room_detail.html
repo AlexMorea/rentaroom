@@ -80,7 +80,7 @@
         {% else %}
         <div class="rd-trust rd-trust-wait" role="note">
           <span class="rd-trust-icon" aria-hidden="true">!</span>
-          <p><strong>Not verified yet.</strong> We haven't checked this {{ lister_word }}'s details. Many good listings start this way, but take extra care: view the room in person, and never pay a deposit or any fee before you have. Where you can, choose verified listings. <a href="{{ verification_url }}">What Verified means</a></p>
+          <p><strong>Not verified yet.</strong> We haven't checked this {{ lister_word }}'s details. Many good adverts start this way, but take extra care: view the room in person, and never pay a deposit or any fee before you have. Where you can, choose verified adverts. <a href="{{ verification_url }}">What Verified means</a></p>
         </div>
         {% endif %}
 
@@ -319,7 +319,7 @@
           {% endif %}
 
           <p class="rd-support-note">
-            Stuck, or something wrong with this listing?
+            Stuck, or something wrong with this advert?
             <a href="{% support_whatsapp_url %}" target="_blank" rel="noopener noreferrer">Ask Rooms4You support</a>
             (this goes to our team, not the {{ lister_word }}).
           </p>
@@ -403,10 +403,10 @@
         <!-- REPORT -->
         {% if request.user.id != room.owner_id %}
         <section class="detail-section rd-section rd-report-section" id="report" aria-labelledby="rpTitle">
-          <h3 class="rd-section-title" id="rpTitle">Something wrong with this listing?</h3>
+          <h3 class="rd-section-title" id="rpTitle">Something wrong with this advert?</h3>
           {% if my_open_report %}
           <p class="rp-done">
-            ✓ You reported this listing (ref <strong>{{ my_open_report.reference_code }}</strong>).
+            ✓ You reported this advert (ref <strong>{{ my_open_report.reference_code }}</strong>).
             Our Trust &amp; Safety team is looking into it.
           </p>
           {% elif user.is_authenticated %}
@@ -418,7 +418,7 @@
               <option value="">Choose one</option>
               <option value="scam">Looks like a scam</option>
               <option value="deposit_scam">Asked for money before a viewing</option>
-              <option value="fake_listing">Fake listing / room doesn't exist</option>
+              <option value="fake_listing">Fake advert / room doesn't exist</option>
               <option value="fake_landlord">Not the real landlord or agent</option>
               <option value="wrong_info">Wrong price, photos or details</option>
               <option value="spam">Spam or duplicate</option>
@@ -433,7 +433,7 @@
           {% else %}
           {% url 'room_detail' room.id as rp_room_url %}
           <p class="rp-intro">
-            See something wrong? <a href="{% url 'login' %}?next={{ rp_room_url|add:'#report'|urlencode }}">Log in to report this listing</a>,
+            See something wrong? <a href="{% url 'login' %}?next={{ rp_room_url|add:'#report'|urlencode }}">Log in to report this advert</a>,
             or <a href="{% url 'trust:report_fraud' %}">report it without an account</a>.
           </p>
           {% endif %}

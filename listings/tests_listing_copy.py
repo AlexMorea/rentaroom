@@ -112,7 +112,7 @@ class ListingFormCopyTests(TestCase):
     def test_create_page_uses_plain_labels(self):
         resp = self.client.get(reverse("create_room"))
 
-        self.assertContains(resp, "<title>List a room | Rooms4You</title>", html=True)
+        self.assertContains(resp, "<title>Advertise your room | Rooms4You</title>", html=True)
         self.assertContains(resp, "Monthly rent (R)")
         self.assertNotContains(resp, "(ZAR)")
 
@@ -121,8 +121,8 @@ class ListingFormCopyTests(TestCase):
 
         body = self.client.get(reverse("edit_room", args=[room.id])).content.decode()
 
-        self.assertEqual(body.count("Edit listing | Rooms4You"), 1)
-        self.assertIn("<title>Edit listing | Rooms4You</title>", body)
+        self.assertEqual(body.count("Edit advert | Rooms4You"), 1)
+        self.assertIn("<title>Edit advert | Rooms4You</title>", body)
 
 
 class RoomPageCopyTests(TestCase):

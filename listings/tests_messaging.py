@@ -133,7 +133,7 @@ class LandlordDashboardTests(TestCase):
         self.assertIn("has no photos", body)
         self.assertIn(reverse("upload_room_images", args=[room.id]), body)
         # Listings come before the membership/placements cards.
-        self.assertLess(body.index("Your listings"), body.index("ld-placements-card"))
+        self.assertLess(body.index("Your adverts"), body.index("ld-placements-card"))
 
     def test_add_room_page_is_stepped(self):
         body = self.client.get(reverse("create_room")).content.decode()

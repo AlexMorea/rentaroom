@@ -28,7 +28,7 @@ def needed_items(profile) -> list[str]:
     items = [
         "a photo of your room, taken today",
         "your location pin, sent from the property (WhatsApp: attach, then Location)",
-        "the property's street address, if it isn't on your listing",
+        "the property's street address, if it isn't on your advert",
     ]
     if profile.is_agent_or_agency:
         items.append("your PPRA registration or Fidelity Fund Certificate number")

@@ -350,7 +350,7 @@
 
   <p class="rl-empty-text">
     {% if search_info.corrected_text and search_info.mode == "none" %}
-      No rooms listed in {{ search_info.corrected_text }} yet.
+      No rooms advertised in {{ search_info.corrected_text }} yet.
     {% else %}
       No rooms match your current filters.
     {% endif %}
@@ -477,7 +477,7 @@
         marker.bindPopup(`
         <b>${escapeHtml(room.title)}</b><br>
         R${escapeHtml(room.price)}/month<br>
-        <a href="/rooms/${encodeURIComponent(room.id)}/">View listing</a>
+        <a href="/rooms/${encodeURIComponent(room.id)}/">View advert</a>
       `);
 
         markers.push(marker);

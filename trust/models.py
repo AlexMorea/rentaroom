@@ -37,7 +37,7 @@ class FraudReport(models.Model):
         (CATEGORY_ABUSE, "Abuse"),
         (CATEGORY_WRONG_INFO, "Wrong information"),
         (CATEGORY_FAKE_LANDLORD, "Fake landlord"),
-        (CATEGORY_FAKE_LISTING, "Fake listing"),
+        (CATEGORY_FAKE_LISTING, "Fake advert"),
         (CATEGORY_DEPOSIT_SCAM, "Deposit scam"),
         (CATEGORY_IMPERSONATION, "Someone impersonating Rooms4You"),
         (CATEGORY_SUSPICIOUS_PAYMENT, "Suspicious payment request"),

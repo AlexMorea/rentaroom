@@ -1,6 +1,6 @@
 {% extends "emails/base_email.html" %}
 {% load humanize %}
-{% block eyebrow %}Listing check{% endblock %}
+{% block eyebrow %}Advert check{% endblock %}
 {% block preheader %}One tap keeps “{{ room.title }}” up to date and near the top of search.{% endblock %}
 
 {% block content %}
@@ -10,12 +10,12 @@
 <p>Hi {{ room.owner.first_name|default:"there" }},</p>
 
 <p>
-It's been {{ days }} days since you last confirmed this listing, and tenants are still seeing it as available.
-Please let us know whether that's still true. Listings that are kept up to date rank higher in search.
+It's been {{ days }} days since you last confirmed this advert, and tenants are still seeing it as available.
+Please let us know whether that's still true. Adverts that are kept up to date rank higher in search.
 </p>
 
 <div class="info-card">
-  <p><strong>Listing:</strong> {{ room.title }}</p>
+  <p><strong>Advert:</strong> {{ room.title }}</p>
   <p><strong>Area:</strong> {{ room.location }}</p>
   <p style="margin:0;"><strong>Rent:</strong> R{{ room.price|floatformat:0|intcomma }} a month</p>
 </div>
@@ -30,10 +30,10 @@ Please let us know whether that's still true. Listings that are kept up to date 
 <p class="muted" style="margin-top:24px;">
 {% if auto_hide_enabled %}
 Both buttons work without logging in. If we don't hear from you within {{ auto_hide_days }} days of your last
-confirmation, we'll hide the listing for now so tenants don't make a trip to a room that's already taken. You can
+confirmation, we'll hide the advert for now so tenants don't make a trip to a room that's already taken. You can
 switch it back on at any time.
 {% else %}
-Both buttons work without logging in. Until you confirm, tenants see that the listing hasn't been confirmed
+Both buttons work without logging in. Until you confirm, tenants see that the advert hasn't been confirmed
 recently and it shows lower in search, so one tap keeps your room near the top.
 {% endif %}
 </p>

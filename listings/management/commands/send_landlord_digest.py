@@ -12,18 +12,18 @@ from utils.email import send_template_email
 # track, and it means "did you see this week's tip?" is a coherent
 # question if support ever needs to reference one.
 LANDLORD_TIPS = [
-    "Listings with at least three clear photos get more enquiries. Daylight "
+    "Adverts with at least three clear photos get more enquiries. Daylight "
     "photos taken on a phone are all you need.",
     "Try to reply within a few hours. Tenants usually contact several "
     "landlords at once, and the first landlord to reply is often the one "
     "who gets the viewing.",
-    "Make sure the rent and deposit on your listing match what you ask for "
+    "Make sure the rent and deposit on your advert match what you ask for "
     "at the viewing. A difference between the two is a common reason tenants "
-    "report a listing as misleading.",
+    "report an advert as misleading.",
     "Confirming that your room is still available takes one tap from your "
-    "dashboard, and it keeps your listing ranking well in search.",
+    "dashboard, and it keeps your advert ranking well in search.",
     "If your WhatsApp number is different from your call number, add it to "
-    "the listing. Many tenants prefer WhatsApp for a first message.",
+    "the advert. Many tenants prefer WhatsApp for a first message.",
     "Name the suburb and nearby landmarks, such as a taxi rank, mall or "
     "school, in your description. Tenants can judge the distance to work "
     "without you sharing your street address.",
@@ -130,11 +130,11 @@ class Command(BaseCommand):
         body = f"{_count(totals['contacts'], 'contact')}, {_count(totals['views'], 'view')} this week."
         if stale_rooms:
             verb = "needs" if len(stale_rooms) == 1 else "need"
-            body += f" {_count(len(stale_rooms), 'listing')} {verb} confirming."
+            body += f" {_count(len(stale_rooms), 'advert')} {verb} confirming."
 
         notify_user(
             user,
-            title="Your weekly listing summary",
+            title="Your weekly advert summary",
             body=body,
             url=reverse("landlord_rooms"),
         )

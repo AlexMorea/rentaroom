@@ -80,7 +80,7 @@ class StaleJobKeepsRoomsListedTests(TestCase):
             call_command("flag_stale_listings", "--force")
         from django.core import mail
         body = mail.outbox[0].alternatives[0][0]
-        self.assertNotIn("we'll hide the listing", body)
+        self.assertNotIn("we'll hide the advert", body)
         self.assertIn("shows lower in search", body)
 
     def test_one_failed_email_does_not_stop_the_other_landlords(self):

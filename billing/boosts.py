@@ -42,7 +42,7 @@ def boost_blocker(room) -> str | None:
         # couldn't do anything for them.
         return "Add at least one photo before boosting this room."
     if room.is_stale:
-        return "Please confirm this listing is still accurate before boosting it."
+        return "Please confirm this advert is still accurate before boosting it."
     membership = getattr(room.owner, "membership", None)
     if membership is not None and not membership.can_create_listing():
         return "Your account is suspended."

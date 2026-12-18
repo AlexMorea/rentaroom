@@ -158,7 +158,7 @@
       {% if lister.is_fast_responder or lister.is_agent_or_agency %}
         <div class="rc-trust-row">
           {% if lister.is_agent_or_agency %}
-            <span class="rc-trust-chip rc-trust-agent"><svg class="rc-trust-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg>Listed by {% if lister.is_agency %}an agency{% else %}an agent{% endif %}</span>
+            <span class="rc-trust-chip rc-trust-agent"><svg class="rc-trust-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg>Advertised by {% if lister.is_agency %}an agency{% else %}an agent{% endif %}</span>
           {% endif %}
           {% if lister.is_fast_responder %}
             <span class="rc-trust-chip rc-trust-fast"><svg class="rc-trust-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Fast responder</span>

@@ -1,5 +1,5 @@
 {% extends "emails/base_email.html" %}
-{% block eyebrow %}Listing paused{% endblock %}
+{% block eyebrow %}Advert paused{% endblock %}
 {% block preheader %}If “{{ room.title }}” is still available, one tap puts it back in search.{% endblock %}
 
 {% block content %}
@@ -10,11 +10,11 @@
 
 <p>
 We sent a few reminders asking whether this room is still available but didn't hear back, so we've taken the
-listing out of search for the time being. That way tenants won't travel to see a room that may already be taken.
+advert out of search for the time being. That way tenants won't travel to see a room that may already be taken.
 </p>
 
 <div class="info-card">
-  <p><strong>Listing:</strong> {{ room.title }}</p>
+  <p><strong>Advert:</strong> {{ room.title }}</p>
   <p><strong>Area:</strong> {{ room.location }}</p>
   <p style="margin:0;"><strong>Last confirmed:</strong> {{ days }} days ago</p>
 </div>

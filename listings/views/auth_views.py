@@ -1282,7 +1282,7 @@ def delete_account(request):
 
         if hidden:
             clear_room_list_cache(user.id)
-        messages.success(request, "Your account is closed and your listings have been taken down.")
+        messages.success(request, "Your account is closed and your adverts have been taken down.")
         return redirect("room_list")
 
     return render(request, "listings/delete_account.html")
@@ -1605,7 +1605,7 @@ def become_landlord(request):
     if request.method == "POST" and form.is_valid():
         form.apply_to(request.user)
         kind = {"agent": "an agent", "agency": "an agency"}.get(form.cleaned_data["account_type"], "a landlord")
-        messages.success(request, f"Your account is now {kind} account. Let's list your first room.")
+        messages.success(request, f"Your account is now {kind} account. Let's advertise your first room.")
         return redirect("create_room")
 
     return render(request, "listings/become_landlord.html", {"form": form})

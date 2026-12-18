@@ -82,14 +82,14 @@ def report_room(request, pk):
     detail = (request.POST.get("detail") or "").strip()[:1500]
 
     if room.owner_id == request.user.id:
-        messages.info(request, "You can't report your own listing.")
+        messages.info(request, "You can't report your own advert.")
         return redirect(report_url)
 
     # reason required
     if not reason:
         messages.error(
             request,
-            "Please choose what's wrong with this listing."
+            "Please choose what's wrong with this advert."
         )
         return redirect(report_url)
 
@@ -110,7 +110,7 @@ def report_room(request, pk):
     if existing:
         messages.info(
             request,
-            f"You've already reported this listing (ref {existing.reference_code}). Our team is looking into it.",
+            f"You've already reported this advert (ref {existing.reference_code}). Our team is looking into it.",
         )
         return redirect(report_url)
 
@@ -136,7 +136,7 @@ def report_room(request, pk):
     messages.success(
         request,
         f"Thanks, your report was received (ref {report.reference_code}). "
-        "Our Trust & Safety team will check this listing."
+        "Our Trust & Safety team will check this advert."
     )
 
     return redirect(report_url)
@@ -157,7 +157,7 @@ def track_contact(request, room_id, method):
     room = get_object_or_404(Room, id=room_id, is_available=True)
 
     if request.user.id == room.owner_id:
-        messages.error(request, "You can't contact yourself about your own listing.")
+        messages.error(request, "You can't contact yourself about your own advert.")
         return redirect("room_detail", pk=room.id)
 
     # Each tap reveals the landlord's real number or address, so one
@@ -226,7 +226,7 @@ def track_contact(request, room_id, method):
             return redirect("room_detail", pk=room.id)
 
         subject = quote(f"Rooms4You enquiry: {room.title}")
-        body = quote(f"Hi, I'm interested in your room listing ({room.title}) in {room.location}.")
+        body = quote(f"Hi, I'm interested in your room advert ({room.title}) in {room.location}.")
         mailto = f"mailto:{landlord_email}?subject={subject}&body={body}"
 
         if first_ever:
@@ -246,7 +246,7 @@ def track_contact(request, room_id, method):
             notify_user(
                 room.owner,
                 title=f"New enquiry on {room.title}",
-                body=f"{request.user.first_name or request.user.username} is interested in your listing.",
+                body=f"{request.user.first_name or request.user.username} is interested in your advert.",
                 url=reverse("room_detail", args=[room.id]),
             )
 

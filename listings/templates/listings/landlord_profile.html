@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="{% static 'css/pages/listings/landlord_profile.css' %}" />
 {% endblock %}
 {% block title %}{{ landlord.get_full_name|default:landlord.username }} | Rooms4You{% endblock %}
-{% block meta_description %}View {{ landlord.profile.lister_display_name|default:landlord.username }}'s {{ landlord.profile.lister_word }} profile and available room listings on Rooms4You.{% endblock %}
+{% block meta_description %}View {{ landlord.profile.lister_display_name|default:landlord.username }}'s {{ landlord.profile.lister_word }} profile and available room adverts on Rooms4You.{% endblock %}
 {% block content %}
 
 <div class="landlord-hero">
@@ -56,7 +56,7 @@
     <div class="landlord-stat-card">
       <div class="landlord-stat-icon">🏠</div>
       <p class="landlord-stat-value">{{ active_room_count }}</p>
-      <p class="text-muted landlord-stat-label">Active listing{{ active_room_count|pluralize }}</p>
+      <p class="text-muted landlord-stat-label">Active advert{{ active_room_count|pluralize }}</p>
     </div>
     <div class="landlord-stat-card">
       <div class="landlord-stat-icon">⭐</div>
@@ -78,7 +78,7 @@
 
 <div class="landlord-listings-header">
   <h2 class="page-title landlord-listings-title">
-    Listings from {{ landlord.first_name|default:landlord.username }}
+    Adverts from {{ landlord.first_name|default:landlord.username }}
   </h2>
 </div>
 
@@ -88,7 +88,7 @@
 
 {% if not rooms %}
 <div class="form-card landlord-empty-state">
-  <p class="text-muted m-0">No active listings from this landlord right now.</p>
+  <p class="text-muted m-0">No active adverts from this landlord right now.</p>
 </div>
 {% endif %}
 

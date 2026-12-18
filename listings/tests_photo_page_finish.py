@@ -44,7 +44,7 @@ class PhotoPageFinishTests(TestCase):
         done = self.tag(html, "data-done")
         self.assertIn(f'href="{reverse("room_detail", args=[self.room.pk])}"', done)
         self.assertIn("btn-primary", done)
-        self.assertIn("Done, view my listing", html)
+        self.assertIn("Done, view my advert", html)
         self.assertIn(f'href="{reverse("landlord_rooms")}" class="im-back-link"', html)
         # Upload steps back so it's obvious which button finishes.
         self.assertIn("btn-secondary", self.tag(html, "data-upload"))
@@ -70,7 +70,7 @@ class PhotoPageFinishTests(TestCase):
 
         done = self.tag(html, "data-done")
         self.assertIn(f'href="{reverse("landlord_rooms")}"', done)
-        self.assertIn("Done, back to my listings", html)
+        self.assertIn("Done, back to my adverts", html)
         self.assertNotIn(reverse("room_detail", args=[self.room.pk]) + '"', html)
         self.assertNotIn("im-back-link", html)
 

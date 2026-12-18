@@ -128,13 +128,13 @@ class CreateListingCopyTests(TestCase):
     def test_visible_listing_is_live(self):
         resp = self.client.post(reverse("stays:create_guesthouse"), {**HOUSE, "is_active": "on"}, follow=True)
 
-        self.assertContains(resp, "Your listing is live.")
+        self.assertContains(resp, "Your advert is live.")
 
     def test_hidden_listing_is_not_called_live(self):
         resp = self.client.post(reverse("stays:create_guesthouse"), HOUSE, follow=True)
 
-        self.assertContains(resp, "Listing saved but hidden.")
-        self.assertNotContains(resp, "Your listing is live.")
+        self.assertContains(resp, "Advert saved but hidden.")
+        self.assertNotContains(resp, "Your advert is live.")
 
 
 class PhotoCountTests(TestCase):
