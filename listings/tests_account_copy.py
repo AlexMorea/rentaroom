@@ -134,14 +134,14 @@ class CloseAccountCopyTests(TestCase):
         resp = self.client.get(reverse("delete_account"))
 
         self.assertContains(resp, "<title>Close your account | Rooms4You</title>", html=True)
-        self.assertContains(resp, "your listings will be taken down")
+        self.assertContains(resp, "your adverts will be taken down")
         self.assertContains(resp, "mailto:privacy@rooms4you.co.za")
         self.assertNotContains(resp, "permanent")
 
     def test_closing_confirms_what_happened(self):
         resp = self.client.post(reverse("delete_account"), follow=True)
 
-        self.assertContains(resp, "Your account is closed and your listings have been taken down.")
+        self.assertContains(resp, "Your account is closed and your adverts have been taken down.")
         self.user.refresh_from_db()
         self.assertFalse(self.user.is_active)
 

@@ -47,10 +47,10 @@
       {% if user.profile.role == "landlord" %}
         <p><strong>No messages yet.</strong></p>
         <p class="text-muted">When a tenant writes to you about one of your rooms, the conversation will appear here and we'll let you know by email.</p>
-        <a href="{% url 'landlord_rooms' %}" class="btn-primary">Check my listings</a>
+        <a href="{% url 'landlord_rooms' %}" class="btn-primary">Check my adverts</a>
       {% else %}
         <p><strong>No messages yet.</strong></p>
-        <p class="text-muted">Found a room you like? Open the listing and tap "Contact landlord" to ask a question or arrange a viewing.</p>
+        <p class="text-muted">Found a room you like? Open the advert and tap "Contact landlord" to ask a question or arrange a viewing.</p>
         <a href="{% url 'room_list' %}" class="btn-primary">Browse rooms</a>
       {% endif %}
     </div>

@@ -178,7 +178,7 @@ class Room(models.Model):
 
             if self.available_units != 0:
                 raise ValidationError({
-                    "available_units": "Set available units to 0 for occupied listings."
+                    "available_units": "Set available units to 0 for occupied rooms."
                 })
 
         if (self.availability_status == "mixed" and

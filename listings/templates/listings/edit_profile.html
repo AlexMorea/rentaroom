@@ -86,10 +86,10 @@
       </div>
 
       {% elif user.profile.role == "landlord" %}
-      <div class="ep-section-title">Listing account and verification</div>
+      <div class="ep-section-title">Advertiser account and verification</div>
 
       <div class="ep-field">
-        <label for="{{ p_form.lister_type.id_for_label }}">I list as {% mark p_form.lister_type %}</label>
+        <label for="{{ p_form.lister_type.id_for_label }}">I advertise as {% mark p_form.lister_type %}</label>
         {{ p_form.lister_type }} {{ p_form.lister_type.errors }}
       </div>
 
@@ -98,7 +98,7 @@
           <label for="{{ p_form.business_name.id_for_label }}">Agency or trading name
             <span data-show-for="agency">{% mark required=True %}</span><span data-show-for="agent">{% mark required=False %}</span></label>
           {{ p_form.business_name }} {{ p_form.business_name.errors }}
-          <small class="ep-hint">Shown on your listings.</small>
+          <small class="ep-hint">Shown on your adverts.</small>
         </div>
         <div class="ep-field">
           <label for="{{ p_form.ppra_number.id_for_label }}">PPRA or FFC number {% mark p_form.ppra_number %}</label>

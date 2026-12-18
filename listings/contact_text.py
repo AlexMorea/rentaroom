@@ -39,7 +39,7 @@ _WHATSAPP_LINK_RE = re.compile(
 
 CONTACT_IN_TEXT_MESSAGE = (
     'Please take out "{found}". Phone numbers, email addresses and WhatsApp links '
-    "can't go in the listing text: tenants reach you with the Call, WhatsApp and "
+    "can't go in the advert text: tenants reach you with the Call, WhatsApp and "
     "message buttons, which use the contact details further down this form."
 )
 

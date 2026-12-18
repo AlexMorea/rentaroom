@@ -1,6 +1,6 @@
 {% extends "emails/base_email.html" %}
 {% load humanize %}
-{% block eyebrow %}Your listing{% endblock %}
+{% block eyebrow %}Your advert{% endblock %}
 {% block preheader %}Tenants searching in {{ room.location }} can now find "{{ room.title }}" and contact you.{% endblock %}
 {% block content %}
 <h1>Your room is live</h1>
@@ -15,13 +15,13 @@
   <p style="margin:0;"><strong>Status:</strong> {{ room.availability_badge_text }}</p>
 </div>
 <p style="text-align:center;">
-  <a href="{{ site_url }}/rooms/{{ room.id }}/" class="btn">View your listing</a>
+  <a href="{{ site_url }}/rooms/{{ room.id }}/" class="btn">View your advert</a>
 </p>
 <h2>Get more enquiries</h2>
 <ul class="steps">
   <li>Add at least four clear photos: the room, the bathroom and the entrance.</li>
   <li>Say what's included, such as electricity, Wi-Fi or parking.</li>
-  <li>Reply quickly. Fast replies earn a "Fast responder" badge on your listings.</li>
+  <li>Reply quickly. Fast replies earn a "Fast responder" badge on your adverts.</li>
 </ul>
-<p class="muted">You can edit the listing, add photos or mark the room as occupied at any time from your dashboard.</p>
+<p class="muted">You can edit the advert, add photos or mark the room as occupied at any time from your dashboard.</p>
 {% endblock %}

@@ -92,13 +92,13 @@ ROOM_LIST_MAX_CACHED_IDS = 1000
 # Shown to a landlord whose new listing is held for review. Says nothing
 # about why: the warning signs stay with the safety team.
 HELD_FOR_REVIEW_MESSAGE = (
-    "Thanks, your listing is saved. We check some new listings before they go live, "
+    "Thanks, your advert is saved. We check some new adverts before they go live, "
     "and we're checking yours now. It usually takes less than a day, and we'll email "
     "you when it's live. You can add photos in the meantime."
 )
 
 HELD_STATUS_MESSAGE = (
-    "This listing is waiting for our review, so it isn't on the site yet. "
+    "This advert is waiting for our review, so it isn't on the site yet. "
     "We'll email you as soon as it's live."
 )
 
@@ -792,7 +792,7 @@ def create_room(request):
     if not membership.can_create_listing():
         messages.error(
             request,
-            "Your account is suspended, so you can't add listings right now. "
+            "Your account is suspended, so you can't add adverts right now. "
             "Please contact support@rooms4you.co.za."
         )
         return redirect("dashboard")
@@ -876,7 +876,7 @@ def create_room(request):
 def edit_room(request, pk):
 
     if not require_active_membership(request.user):
-        messages.error(request, "Your account is suspended, so you can't edit listings. Please contact support@rooms4you.co.za.")
+        messages.error(request, "Your account is suspended, so you can't edit adverts. Please contact support@rooms4you.co.za.")
         return redirect("dashboard")
 
     room = get_object_or_404(
@@ -920,7 +920,7 @@ def edit_room(request, pk):
 
                 messages.success(
                     request,
-                    "Listing updated."
+                    "Advert updated."
                 )
 
                 return redirect("dashboard")
@@ -954,15 +954,15 @@ def delete_room(request, pk):
     except ProtectedError:
         messages.error(
             request,
-            "This listing can't be deleted because a tenant was matched "
-            "through it. To hide it, edit the listing and untick "
+            "This advert can't be deleted because a tenant was matched "
+            "through it. To hide it, edit the advert and untick "
             '"Show this room publicly".'
         )
         return redirect("dashboard")
 
     messages.success(
         request,
-        "Listing deleted."
+        "Advert deleted."
     )
 
     return redirect("dashboard")
@@ -999,7 +999,7 @@ def toggle_room_vacancy(request, room_id):
         # stale-listing job and account suspension hide a room.
         room.available_units = 0
         room.availability_status = "now"
-        messages.success(request, f'"{room.title}" marked as occupied. It stays listed as full so tenants can join your waitlist.')
+        messages.success(request, f'"{room.title}" marked as occupied. It stays on the site, marked full, so tenants can join your waitlist.')
     else:
         room.is_available = True
         room.available_units = max(room.total_units, 1)

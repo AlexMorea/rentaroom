@@ -53,7 +53,7 @@ class TrustAndLegalCopyTests(TestCase):
         resp = self.client.get(reverse("trust:report_fraud"))
 
         self.assertContains(resp, "Your email or phone, so we can follow up")
-        self.assertContains(resp, "Listing link or address")
+        self.assertContains(resp, "Advert link or address")
         self.assertNotContains(resp, "(optional, so we can follow up)")
         self.assertNotContains(resp, "(if any)")
 

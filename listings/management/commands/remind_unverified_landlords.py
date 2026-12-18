@@ -66,7 +66,7 @@ class Command(BaseCommand):
             send_template_email(
                 subject=(
                     "Get your Verified badge on Rooms4You"
-                    if first else "Reminder: your listing isn't verified yet"
+                    if first else "Reminder: your advert isn't verified yet"
                 ),
                 to_email=user.email,
                 template="emails/verify_reminder.html",
@@ -82,6 +82,6 @@ class Command(BaseCommand):
         notify_user(
             user,
             title="Get your Verified badge",
-            body="Tenants are told to look for verified listings. It takes about 5 minutes on WhatsApp.",
+            body="Tenants are told to look for verified adverts. It takes about 5 minutes on WhatsApp.",
             url="/dashboard/",
         )

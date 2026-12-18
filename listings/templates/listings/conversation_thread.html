@@ -32,7 +32,7 @@
     <details class="conv-menu">
       <summary aria-label="Conversation options">⋯</summary>
       <div class="conv-menu-panel">
-        <a href="{% url 'room_detail' room.id %}">View the listing</a>
+        <a href="{% url 'room_detail' room.id %}">View the advert</a>
         {% if is_owner %}<a href="{% url 'placements:landlord_dashboard' %}">Update this enquiry</a>{% endif %}
         <form method="post" action="{% url 'report_conversation' room.id other_user.id %}"
               onsubmit="return confirm('Report this conversation to our Trust & Safety team? They will see the recent messages.');">

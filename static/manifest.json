@@ -41,7 +41,7 @@
       "icons": [{ "src": "/static/images/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "List a Room",
+      "name": "Advertise your room",
       "short_name": "List",
       "description": "Add a room for tenants to find",
       "url": "/rooms/new/?source=shortcut",

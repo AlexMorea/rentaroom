@@ -81,9 +81,9 @@ def create_guesthouse(request):
             guesthouse.host = request.user
             guesthouse.save()
             if guesthouse.is_active:
-                messages.success(request, "Your listing is live. Add photos so guests can picture the place.")
+                messages.success(request, "Your advert is live. Add photos so guests can picture the place.")
             else:
-                messages.success(request, "Listing saved but hidden. Add photos, then make it visible when you're ready.")
+                messages.success(request, "Advert saved but hidden. Add photos, then make it visible when you're ready.")
             return redirect("stays:upload_guesthouse_images", pk=guesthouse.id)
     else:
         form = GuestHouseForm()
@@ -99,7 +99,7 @@ def edit_guesthouse(request, pk):
         form = GuestHouseForm(request.POST, instance=guesthouse)
         if form.is_valid():
             form.save()
-            messages.success(request, "Listing updated.")
+            messages.success(request, "Advert updated.")
             return redirect("stays:my_guesthouses")
     else:
         form = GuestHouseForm(instance=guesthouse)
@@ -136,7 +136,7 @@ def upload_guesthouse_images(request, pk):
         existing_count = guesthouse.images.count()
         remaining = max(0, MAX_GUESTHOUSE_PHOTOS - existing_count)
         if not remaining:
-            messages.error(request, f"This listing already has {MAX_GUESTHOUSE_PHOTOS} photos, the most it can have.")
+            messages.error(request, f"This advert already has {MAX_GUESTHOUSE_PHOTOS} photos, the most it can have.")
             return redirect("stays:my_guesthouses")
 
         # The same checks and processing as room photos: real JPG/PNG/WebP
@@ -167,7 +167,7 @@ def upload_guesthouse_images(request, pk):
         if len(uploads) > remaining:
             messages.warning(
                 request,
-                f"A listing can have up to {MAX_GUESTHOUSE_PHOTOS} photos, so only {_photos(remaining)} could be added.",
+                f"An advert can have up to {MAX_GUESTHOUSE_PHOTOS} photos, so only {_photos(remaining)} could be added.",
             )
 
         return redirect("stays:my_guesthouses")
@@ -180,7 +180,7 @@ def request_booking(request, pk):
     guesthouse = get_object_or_404(GuestHouse, pk=pk, is_active=True)
 
     if request.user == guesthouse.host:
-        messages.error(request, "You can't book your own listing.")
+        messages.error(request, "You can't book your own advert.")
         return redirect("stays:guesthouse_detail", pk=pk)
 
     if request.method != "POST":

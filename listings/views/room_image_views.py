@@ -47,7 +47,7 @@ def photo_count(n: int) -> str:
     return f"{n} photo{'s' if n != 1 else ''}"
 
 
-FULL_LISTING_MESSAGE = "This listing already has 10 photos. Delete one to add another."
+FULL_LISTING_MESSAGE = "This advert already has 10 photos. Delete one to add another."
 
 
 def skipped_images_message(skipped: int) -> str:
@@ -147,7 +147,7 @@ def upload_room_images(request, room_id):
         if len(request.FILES.getlist("images")) > remaining:
             messages.warning(
                 request,
-                f"A listing can have up to 10 photos, so only {remaining} more could be added."
+                f"An advert can have up to 10 photos, so only {remaining} more could be added."
             )
 
         return redirect("edit_room_images", pk=room.id)
@@ -214,7 +214,7 @@ def edit_room_images(request, pk):
                 if added:
                     messages.success(
                         request,
-                        f"{photo_count(added)} added. This listing now has "
+                        f"{photo_count(added)} added. This advert now has "
                         f"{RoomImage.objects.filter(room=room).count()} of {MAX_IMAGES_PER_ROOM}.",
                     )
                 if skipped:
@@ -223,7 +223,7 @@ def edit_room_images(request, pk):
                 if len(uploads) > remaining_slots:
                     messages.warning(
                         request,
-                        f"A listing can have up to {MAX_IMAGES_PER_ROOM} photos, so only "
+                        f"An advert can have up to {MAX_IMAGES_PER_ROOM} photos, so only "
                         f"{photo_count(remaining_slots)} could be added.",
                     )
 
@@ -233,9 +233,9 @@ def edit_room_images(request, pk):
     # that are live, so a held or hidden room finishes on My listings
     # (which explains its status) instead of a "page not found".
     if room.is_available:
-        done_url, done_label = reverse("room_detail", args=[room.pk]), "Done, view my listing"
+        done_url, done_label = reverse("room_detail", args=[room.pk]), "Done, view my advert"
     else:
-        done_url, done_label = reverse("landlord_rooms"), "Done, back to my listings"
+        done_url, done_label = reverse("landlord_rooms"), "Done, back to my adverts"
 
     return render(
         request,

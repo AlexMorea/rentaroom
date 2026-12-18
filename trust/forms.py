@@ -9,7 +9,7 @@ class FraudReportForm(forms.ModelForm):
     # Vosman Street" without needing to know an internal room ID.
     listing_reference = forms.CharField(
         required=False,
-        label="Listing link or address",
+        label="Advert link or address",
         widget=forms.TextInput(attrs={"placeholder": "e.g. rooms4you.co.za/rooms/42/ or the address"}),
     )
 

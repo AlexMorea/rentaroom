@@ -2,20 +2,20 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/listings/create_room.css' %}" />
 {% endblock %}
- {% block title %}List a room | Rooms4You{% endblock %} {% block content %}
+ {% block title %}Advertise your room | Rooms4You{% endblock %} {% block content %}
 
-<h1 class="page-title">List a room</h1>
-<p class="cr-lead">It takes about two minutes. Listing is free, and tenants never see your street address.</p>
+<h1 class="page-title">Advertise your room</h1>
+<p class="cr-lead">It takes about two minutes. Advertising is free, and tenants never see your street address.</p>
 
 <div class="form-shell">
   <details class="cr-tips">
-    <summary>Tips for a listing that gets enquiries</summary>
+    <summary>Tips for an advert that gets enquiries</summary>
   <!-- Guidance tabs -->
   <div class="guide-box" aria-label="Landlord form guide">
     <div class="guide-head">
       <h3 class="guide-title">How to fill in this form</h3>
       <p class="guide-sub">
-        Short tips so tenants understand your listing and it passes our checks.
+        Short tips so tenants understand your advert and it passes our checks.
       </p>
     </div>
 
@@ -80,7 +80,7 @@
         <div class="guide-card">
           <div class="guide-label">Area (tenants see this)</div>
           <div class="guide-text">
-            Shown on Browse and on your listing. Use the suburb and town only,
+            Shown on Browse and on your advert. Use the suburb and town only,
             without a street number.<br />
             <strong>Example:</strong> “Mamelodi East, Pretoria”
           </div>
@@ -104,7 +104,7 @@
         <div class="guide-card">
           <div class="guide-label">Street address (private)</div>
           <div class="guide-text">
-            We use it to check that the listing is real, so please make it
+            We use it to check that the advert is real, so please make it
             accurate.<br />
             <strong>Example:</strong> “123 Tsutsuma St, Mamelodi East, Pretoria”
           </div>
@@ -132,7 +132,7 @@
             <strong>0</strong> on its own.
           </div>
           <div class="guide-mini">
-            <span class="guide-pill">Note:</span> An occupied listing needs an
+            <span class="guide-pill">Note:</span> An occupied room needs an
             “Available from” date.
           </div>
         </div>
@@ -412,7 +412,7 @@
       <a href="{% url 'dashboard' %}" class="btn-secondary" data-cr-cancel>Cancel</a>
       <button type="button" class="btn-secondary" data-cr-back hidden>← Back</button>
       <button type="button" class="btn-primary" data-cr-next hidden>Next →</button>
-      <button type="submit" class="btn-primary" data-cr-submit>Publish listing</button>
+      <button type="submit" class="btn-primary" data-cr-submit>Publish advert</button>
     </div>
   </form>
 </div>

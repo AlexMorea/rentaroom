@@ -106,7 +106,7 @@ def profile(request):
             {
                 "href": reverse("landlord_rooms"),
                 "number": rooms_count,
-                "label": "Listings"
+                "label": "Adverts"
             },
             {
                 "href": reverse("landlord_images_hub"),

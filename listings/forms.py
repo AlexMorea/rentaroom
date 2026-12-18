@@ -713,7 +713,7 @@ class ProfileUpdateForm(forms.ModelForm):
 
         return whatsapp
 
-DUPLICATE_LISTING_MESSAGE = "You already have a listing with this title, area, room type and price."
+DUPLICATE_LISTING_MESSAGE = "You already have an advert with this title, area, room type and price."
 
 
 class RoomForm(forms.ModelForm):

@@ -1,14 +1,14 @@
 {% extends "emails/base_email.html" %}
 {% block eyebrow %}Getting started{% endblock %}
-{% block preheader %}Listing your room is free and takes about two minutes.{% endblock %}
+{% block preheader %}Advertising your room is free and takes about two minutes.{% endblock %}
 {% block content %}
 <h1>Ready to add your first room?</h1>
 <p>Hi {{ user.first_name|default:"there" }},</p>
 <p>
-  Your account is set up, but you haven't added a room yet. It takes about two minutes, and listing
+  Your account is set up, but you haven't added a room yet. It takes about two minutes, and advertising
   is free, with no limit on rooms and no commission on your rent.
 </p>
-<p>What helps a listing get enquiries:</p>
+<p>What helps an advert get enquiries:</p>
 <ul class="steps">
   <li>The monthly rent and what it includes, such as water, electricity or Wi-Fi</li>
   <li>The suburb or area (your street address is never shown publicly)</li>
@@ -17,7 +17,7 @@
 <p style="text-align:center;">
   <a href="{{ app_url }}" class="btn">Add your room</a>
 </p>
-<p>Want help with the listing or the photos? Email <a href="mailto:{{ company.support_email }}">{{ company.support_email }}</a> and we'll walk you through it.</p>
+<p>Want help with the advert or the photos? Email <a href="mailto:{{ company.support_email }}">{{ company.support_email }}</a> and we'll walk you through it.</p>
 <p class="signoff">
   Kind regards,<br>
   <strong>Alex Morea</strong><br>

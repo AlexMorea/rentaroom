@@ -1,5 +1,5 @@
 {% extends "listings/base.html" %}
-{% block title %}Your listing | Rooms4You{% endblock %}
+{% block title %}Your advert | Rooms4You{% endblock %}
 {% block content %}
 
 <div class="auth-shell">
@@ -10,27 +10,27 @@
       <h2 class="auth-title">This link has expired</h2>
       <p class="auth-note">
         This link is too old or has already been used. You can still confirm
-        or update your listing from your dashboard.
+        or update your advert from your dashboard.
       </p>
-      <a class="btn-primary auth-btn" href="{% url 'landlord_rooms' %}">Go to my listings</a>
+      <a class="btn-primary auth-btn" href="{% url 'landlord_rooms' %}">Go to my adverts</a>
 
     {% elif action == "confirm" %}
 
-      <h2 class="auth-title">Thanks, your listing is confirmed</h2>
+      <h2 class="auth-title">Thanks, your advert is confirmed</h2>
       <p class="auth-note">
         "{{ room.title }}" is confirmed as up to date and will keep showing as available.
       </p>
-      <a class="btn-primary auth-btn" href="{% url 'room_detail' room.id %}">View listing</a>
+      <a class="btn-primary auth-btn" href="{% url 'room_detail' room.id %}">View advert</a>
 
     {% elif action == "vacate" %}
 
       <h2 class="auth-title">Got it, we've marked the room as occupied</h2>
       <p class="auth-note">
-        "{{ room.title }}" now shows as fully occupied, and it stays listed so tenants can
+        "{{ room.title }}" now shows as fully occupied, and it stays on the site so tenants can
         join your waitlist for when it opens up again. You can switch it back to available
         any time from your dashboard.
       </p>
-      <a class="btn-primary auth-btn" href="{% url 'landlord_rooms' %}">Go to my listings</a>
+      <a class="btn-primary auth-btn" href="{% url 'landlord_rooms' %}">Go to my adverts</a>
 
     {% endif %}
 

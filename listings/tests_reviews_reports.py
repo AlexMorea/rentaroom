@@ -143,7 +143,7 @@ class ReportListingTests(TestCase):
 
         self.assertEqual(FraudReport.objects.count(), 1)
         page = self.client.get(reverse("room_detail", args=[self.room.pk]))
-        self.assertContains(page, "You reported this listing")
+        self.assertContains(page, "You reported this advert")
 
     def test_something_else_needs_details(self):
         self.client.force_login(self.tenant)
@@ -155,7 +155,7 @@ class ReportListingTests(TestCase):
     def test_visitors_are_sent_to_log_in_or_the_public_form(self):
         page = self.client.get(reverse("room_detail", args=[self.room.pk]))
 
-        self.assertContains(page, "Log in to report this listing")
+        self.assertContains(page, "Log in to report this advert")
         self.assertContains(page, reverse("trust:report_fraud"))
         self.assertNotContains(page, reverse("report_room", args=[self.room.pk]))
 

@@ -4,15 +4,15 @@
 <link rel="stylesheet" href="{% static 'css/pages/listings/services.css' %}" />
 {% endblock %}
  {% block title %}Services | Rooms4You{% endblock %}
-{% block meta_description %}What Rooms4You offers: free room search for tenants, free listings for landlords, agents and agencies, guest houses, and how we make money (optional Boosts and Pro only).{% endblock %}
+{% block meta_description %}What Rooms4You offers: free room search for tenants, free adverts for landlords, agents and agencies, guest houses, and how we make money (optional Boosts and Pro only).{% endblock %}
 {% block content %}
 
 <div class="sv-wrap">
   <h1 class="page-title">Services</h1>
   <p class="sv-lead">
     Rooms4You is a South African room and rental app. Tenants find a room and contact the landlord or agent
-    directly. <strong>Tenants never pay, listing is free</strong>, and there's no commission and no
-    move-in fee. We're a listing platform, not an agency.
+    directly. <strong>Tenants never pay, advertising is free</strong>, and there's no commission and no
+    move-in fee. We're a place to advertise rooms, not an agency.
   </p>
 
   <div class="sv-grid">
@@ -45,18 +45,18 @@
         </div>
       </div>
       <ul class="sv-list">
-        <li><strong>Unlimited free listings</strong>, with no commission and no move-in fee</li>
+        <li><strong>Unlimited free adverts</strong>, with no commission and no move-in fee</li>
         <li><strong>Enquiries and placement tracking</strong> from first contact to a confirmed move-in</li>
         <li><strong>Verified badge</strong> once our team has checked your details (agents and agencies: also your PPRA number)</li>
-        <li><strong>Listing analytics</strong>: views, contacts and how your rooms perform</li>
+        <li><strong>Advert analytics</strong>: views, contacts and how your rooms perform</li>
         <li><strong>Pro</strong> (optional), from R{{ pro_from }}/month: a free Boost every month and a ranking lift.{% if founding_open %} Free until {{ founding_free_until|date:"j F Y" }} for everyone who joins now.{% endif %}</li>
         <li><strong>Boosts</strong> (optional), from R{{ boost_from }} once-off: a room shows near the top of its area, labelled "Featured".{% if not BOOSTS_ENABLED %} On sale from 4 January 2027.{% endif %}</li>
       </ul>
       <div class="sv-btn-row">
-        <a class="btn-primary sv-btn" href="{% url 'register' %}?role=landlord">List your room free</a>
+        <a class="btn-primary sv-btn" href="{% url 'register' %}?role=landlord">Advertise your room free</a>
         <a class="btn-secondary sv-btn" href="{% url 'pricing_refunds' %}">See pricing</a>
       </div>
-      <p class="sv-agent-note">Letting agent or agency? <a href="{% url 'for_agents' %}">See how listing works for you →</a></p>
+      <p class="sv-agent-note">Letting agent or agency? <a href="{% url 'for_agents' %}">See how advertising works for you →</a></p>
     </section>
   </div>
 
@@ -78,7 +78,7 @@
     <a class="form-card sv-mini" href="{% url 'stays:guesthouse_list' %}">
       <span class="sv-icon" aria-hidden="true"><i class="fa-solid fa-bed"></i></span>
       <h3>Guest houses <span class="sv-status sv-status-live">Live</span></h3>
-      <p>Hosts list free. Guests request dates, and once the host accepts, you pay the host directly. We don't charge either of you.</p>
+      <p>Hosts advertise free. Guests request dates, and once the host accepts, you pay the host directly. We don't charge either of you.</p>
     </a>
     {% comment "Hidden until Bakkie4You and Guardian4You launch. Routes, models and the BAKKIE4YOU_OPEN / GUARDIAN4YOU_OPEN switches are unchanged." %}
     <a class="form-card sv-mini" href="{% url 'services:bakkie_home' %}">

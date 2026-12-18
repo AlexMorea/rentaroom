@@ -73,7 +73,7 @@ class Command(BaseCommand):
             )
         notify_user(
             user,
-            title="Add your first listing",
-            body="You haven't added a room yet. Listing is free and only takes about two minutes.",
+            title="Add your first advert",
+            body="You haven't added a room yet. Advertising is free and only takes about two minutes.",
             url="/rooms/new/",
         )

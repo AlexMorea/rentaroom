@@ -3,10 +3,10 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/stays/create_guesthouse.css' %}" />
 {% endblock %}
-{% block title %}List a guest house | Rooms4You{% endblock %}
+{% block title %}Advertise your guest house | Rooms4You{% endblock %}
 {% block content %}
 
-<h1 class="page-title">List a guest house or B&amp;B</h1>
+<h1 class="page-title">Advertise your guest house or B&amp;B</h1>
 
 <div class="form-shell">
   <form method="post" class="form-card">
@@ -136,14 +136,14 @@
         <label for="id_is_active">Visible to guests</label>
         <div class="checkbox-wrap">
           {{ form.is_active }}
-          <span>Yes, show this listing publicly</span>
+          <span>Yes, show this advert publicly</span>
         </div>
       </div>
     </div>
 
     <div class="form-actions">
       <a href="{% url 'stays:guesthouse_list' %}" class="btn-secondary">Cancel</a>
-      <button type="submit" class="btn-primary">Publish listing</button>
+      <button type="submit" class="btn-primary">Publish advert</button>
     </div>
   </form>
 </div>

@@ -212,7 +212,7 @@ class AgentListingDisplayTests(TestCase):
 
         resp = self.client.get(reverse("room_list"))
 
-        self.assertContains(resp, "Listed by an agency")
+        self.assertContains(resp, "Advertised by an agency")
         self.assertContains(resp, "View room &amp; contact agency")
 
     def test_public_profile_shows_agency(self):
@@ -230,7 +230,7 @@ class ForAgentsPageTests(TestCase):
 
         self.assertContains(resp, reverse("register") + "?role=agency")
         self.assertContains(resp, reverse("register") + "?role=agent")
-        self.assertContains(resp, "Listing is free")
+        self.assertContains(resp, "Advertising is free")
         self.assertNotContains(resp, "forever")
         self.assertContains(resp, "No commission and no move-in fee")
         self.assertContains(resp, "Tenants never pay")

@@ -47,7 +47,7 @@
           <ul>
             <li><a href="{% url 'room_list' %}">Browse rooms</a></li>
             <li><a href="{% url 'stays:guesthouse_list' %}">Guest houses and B&amp;Bs</a></li>
-            <li><a href="{% url 'register' %}?role=landlord">List your property</a></li>
+            <li><a href="{% url 'register' %}?role=landlord">Advertise your room</a></li>
             <li><a href="{% url 'for_agents' %}">For agents &amp; agencies</a></li>
             {% comment "Hidden until Bakkie4You and Guardian4You launch" %}
             <li><a href="{% url 'services:bakkie_home' %}">Bakkie4You{% if not BAKKIE4YOU_OPEN %} <span class="ft-soon"><em>on hold</em></span>{% endif %}</a></li>
@@ -70,7 +70,7 @@
             <li><a href="{% url 'support' %}">Help Centre</a></li>
             <li><a href="{% url 'trust:stay_safe' %}">Safety tips</a></li>
             <li><a href="{% url 'trust:home' %}">Trust Centre</a></li>
-            <li><a href="{% url 'trust:report_fraud' %}">Report a listing</a></li>
+            <li><a href="{% url 'trust:report_fraud' %}">Report an advert</a></li>
           </ul>
         </div>
         <div class="ft-col">
@@ -88,7 +88,7 @@
     <ul class="ft-trust">
       <li>
         <span class="ft-trust-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
-        <span><strong>Every report reviewed.</strong> Our team checks suspicious listings and landlords.</span>
+        <span><strong>Every report reviewed.</strong> Our team checks suspicious adverts and landlords.</span>
       </li>
       <li>
         <span class="ft-trust-icon" aria-hidden="true"><i class="fa-solid fa-lock"></i></span>

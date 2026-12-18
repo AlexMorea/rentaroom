@@ -108,7 +108,7 @@ class RoomSearchTests(TestCase):
     def test_place_with_no_rooms_points_to_areas_that_have_some(self):
         resp = self.search("centurian")
         self.assertEqual(self.titles(resp), [])
-        self.assertContains(resp, "No rooms listed in Centurion yet")
+        self.assertContains(resp, "No rooms advertised in Centurion yet")
         self.assertContains(resp, "Areas with rooms right now")
         self.assertContains(resp, "Mamelodi East (1)")
 

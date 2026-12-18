@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="{% static 'css/pages/listings/become_landlord.css' %}" />
 {% endblock %}
 
-{% block title %}List your room | Rooms4You{% endblock %}
+{% block title %}Advertise your room | Rooms4You{% endblock %}
 {% block body_class %}auth-page{% endblock %}
 
 {% block content %}
@@ -13,10 +13,10 @@
 <div class="auth-shell">
   <div class="auth-card bl-card">
 
-    <h2 class="auth-title">List your room on Rooms4You</h2>
+    <h2 class="auth-title">Advertise your room on Rooms4You</h2>
     <p class="auth-hint bl-intro">
-      Your account is set up as a <strong>tenant</strong>. To list rooms, switch it to a
-      landlord, agent or agency account. Listing is free. We just need a few details to verify
+      Your account is set up as a <strong>tenant</strong>. To advertise rooms, switch it to a
+      landlord, agent or agency account. Advertising is free. We just need a few details to verify
       you, and we never show your address publicly.
     </p>
 
@@ -26,7 +26,7 @@
       {% form_legend %}
 
       <fieldset class="bl-field bl-types">
-        <legend>I'm listing as {% mark required=True %}</legend>
+        <legend>I'm advertising as {% mark required=True %}</legend>
         <div class="bl-type-grid">
           {% for choice in form.account_type %}
             <label class="bl-type" for="{{ choice.id_for_label }}">
@@ -46,7 +46,7 @@
             <span data-show-for="agency">{% mark required=True %}</span><span data-show-for="agent" hidden>{% mark required=False %}</span></label>
           {{ form.business_name }}
           {% if form.business_name.errors %}<div class="bl-error" role="alert">{{ form.business_name.errors.0 }}</div>{% endif %}
-          <small class="bl-hint">Shown on your listings.</small>
+          <small class="bl-hint">Shown on your adverts.</small>
         </div>
         <div class="bl-field">
           <label for="{{ form.ppra_number.id_for_label }}">PPRA or FFC number {% mark form.ppra_number %}</label>
@@ -93,7 +93,7 @@
         {% if form.terms_accepted.errors %}<div class="bl-error" role="alert">{{ form.terms_accepted.errors.0 }}</div>{% endif %}
       </div>
 
-      <button class="btn-primary bl-submit" type="submit" id="blSubmit">Switch my account and list a room</button>
+      <button class="btn-primary bl-submit" type="submit" id="blSubmit">Switch my account and advertise a room</button>
     </form>
 
   </div>

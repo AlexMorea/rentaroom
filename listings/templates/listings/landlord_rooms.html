@@ -3,17 +3,17 @@
 {% block extra_css %}{{ block.super }}
 <link rel="stylesheet" href="{% static 'css/pages/listings/landlord_rooms.css' %}" />
 {% endblock %}
-{% block title %}My listings | Rooms4You{% endblock %}
+{% block title %}My adverts | Rooms4You{% endblock %}
  {% block content %}
 
 <div class="lr-page">
 
   <div class="lr-header">
-    <h1 class="page-title lr-title">My listings</h1>
+    <h1 class="page-title lr-title">My adverts</h1>
 
     <div class="lr-header-actions">
       <a href="{% url 'dashboard' %}" class="btn-secondary">← Back</a>
-      <a href="{% url 'create_room' %}" class="btn-primary">List a room</a>
+      <a href="{% url 'create_room' %}" class="btn-primary">Advertise your room</a>
     </div>
   </div>
 
@@ -41,7 +41,7 @@
           {% endif %}
         </div>
         {% if room.held_for_review %}
-        <p class="held-note">It isn't on the site yet. We check some new listings first, and we'll email you as soon as it's live.</p>
+        <p class="held-note">It isn't on the site yet. We check some new adverts first, and we'll email you as soon as it's live.</p>
         {% endif %}
 
         {% if room.completeness_percent < 100 %}
@@ -60,7 +60,7 @@
         {% if not room.held_for_review %}
         <form method="post" action="{% url 'confirm_room_availability' room.id %}" class="lr-confirm-form">
           {% csrf_token %}
-          <button type="submit" class="lr-confirm-btn" title="Confirm this listing is still accurate">
+          <button type="submit" class="lr-confirm-btn" title="Confirm this advert is still accurate">
             Confirm
           </button>
         </form>
@@ -80,7 +80,7 @@
           <a href="{% url 'edit_room' room.id %}" class="lr-action-link">Edit</a>
           {% if BOOSTS_ENABLED %}<a href="{% url 'billing:boost_room' room.id %}" class="lr-action-link">Boost</a>{% endif %}
           <form method="post" action="{% url 'delete_room' room.id %}" class="inline-delete-form"
-                onsubmit="return confirm('Delete this listing? This can\'t be undone.');">
+                onsubmit="return confirm('Delete this advert? This can\'t be undone.');">
             {% csrf_token %}
             <button type="submit" class="danger-link">Delete</button>
           </form>
@@ -89,8 +89,8 @@
     </div>
     {% empty %}
     <div class="lr-empty-state">
-      <p class="lr-empty-text">You haven't listed any rooms yet.</p>
-      <a href="{% url 'create_room' %}" class="btn-primary">List your first room</a>
+      <p class="lr-empty-text">You haven't advertised any rooms yet.</p>
+      <a href="{% url 'create_room' %}" class="btn-primary">Advertise your first room</a>
     </div>
     {% endfor %}
   </div>

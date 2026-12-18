@@ -3,18 +3,18 @@
 {% block preheader %}Tenants are told to look for the Verified badge. It takes about 5 minutes on WhatsApp.{% endblock %}
 
 {% block content %}
-<h1>{% if first %}Get your Verified badge{% else %}Your listing{{ listings|pluralize }} {{ listings|pluralize:"isn't,aren't" }} verified yet{% endif %}</h1>
+<h1>{% if first %}Get your Verified badge{% else %}Your advert{{ listings|pluralize }} {{ listings|pluralize:"isn't,aren't" }} verified yet{% endif %}</h1>
 
 <p>
-Hi {{ user.first_name|default:"there" }}, your {{ listings }} listing{{ listings|pluralize }} on Rooms4You
+Hi {{ user.first_name|default:"there" }}, your {{ listings }} advert{{ listings|pluralize }} on Rooms4You
 {{ listings|pluralize:"is,are" }} live, but your {{ profile.lister_word }} account isn't verified yet.
 </p>
 
 <h2>Why it matters</h2>
 <ul>
-  <li>We tell tenants to look for the <strong>&#10003; Verified</strong> badge, and to take extra care with listings that don't have it.</li>
-  <li>Unverified listings show a "Not verified yet" note to tenants.</li>
-  <li>Verified listings get a boost in search results.</li>
+  <li>We tell tenants to look for the <strong>&#10003; Verified</strong> badge, and to take extra care with adverts that don't have it.</li>
+  <li>Unverified adverts show a "Not verified yet" note to tenants.</li>
+  <li>Verified adverts get a boost in search results.</li>
 </ul>
 
 <h2>What we need</h2>
