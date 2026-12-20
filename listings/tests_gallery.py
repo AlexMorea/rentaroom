@@ -74,6 +74,60 @@ class GalleryTests(TestCase):
         self.assertContains(resp, "No photos yet")
         self.assertNotContains(resp, 'class="rgv"')
 
+    def test_photo_descriptions_hide_phone_numbers(self):
+        room = room_with_photos(1)
+        room.title = "Big room call 0821234567"
+        room.save()
+
+        resp = self.client.get(reverse("room_detail", args=[room.pk]))
+
+        self.assertNotContains(resp, "0821234567, photo 1")
+        self.assertNotContains(resp, "Photos of Big room call 0821234567")
+
+
+class GuestHouseGalleryTests(TestCase):
+    """Guest-house pages use the same gallery and viewer as rooms."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls._cloud_name = cloudinary.config().cloud_name
+        cloudinary.config(cloud_name="r4y-test")
+
+    @classmethod
+    def tearDownClass(cls):
+        cloudinary.config(cloud_name=cls._cloud_name)
+        super().tearDownClass()
+
+    def house_with_photos(self, n):
+        from stays.tests_copy import make_house, make_user
+
+        house = make_house(make_user("host@example.com", "landlord"), is_active=True)
+        for i in range(n):
+            house.images.create(image=f"stays/photo{i}")
+        return house
+
+    def test_photos_open_in_the_fullscreen_viewer(self):
+        house = self.house_with_photos(4)
+
+        resp = self.client.get(reverse("stays:guesthouse_detail", args=[house.pk]))
+
+        self.assertContains(resp, "css/components/room-gallery")
+        self.assertContains(resp, 'data-gallery data-count="4"')
+        self.assertContains(resp, "Show all 4 photos")
+        self.assertContains(resp, 'class="rgv-slide"', count=4)
+        self.assertContains(resp, "Photos of Sunrise B&amp;B")
+        self.assertContains(resp, "Sunrise B&amp;B, photo 1 of 4")
+        self.assertContains(resp, "stays/photo3")
+
+    def test_no_photos(self):
+        house = self.house_with_photos(0)
+
+        resp = self.client.get(reverse("stays:guesthouse_detail", args=[house.pk]))
+
+        self.assertContains(resp, "No photos yet")
+        self.assertNotContains(resp, 'class="rgv"')
+
 
 class HowItWorksStripTests(TestCase):
     def setUp(self):

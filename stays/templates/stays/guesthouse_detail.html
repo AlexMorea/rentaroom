@@ -2,6 +2,7 @@
 {% load listing_text %} {% load image_tags %} {% load static %} {% load humanize %}
 
 {% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/components/room-gallery.css' %}" />
 <link rel="stylesheet" href="{% static 'css/pages/stays/guesthouse_detail.css' %}" />
 {% endblock %}
 {% block title %}{{ guesthouse.name|hide_contacts }} – R{{ guesthouse.price_per_night|floatformat:0|intcomma }}/night in {{ guesthouse.location }} | Rooms4You{% endblock %}
@@ -13,14 +14,9 @@
 
 <div class="gh-detail">
 
+  {# Same photo gallery and full-screen viewer as the room page. #}
   <div class="gh-detail-gallery">
-    {% if guesthouse.images.all %}
-      {% for image in guesthouse.images.all|slice:":5" %}
-        <img src="{{ image.image|cl_url:'detail' }}" srcset="{{ image.image|cl_srcset:'detail' }}" sizes="(max-width: 900px) 100vw, 900px" alt="{{ guesthouse.name|hide_contacts }}" class="gh-gallery-img {% if forloop.first %}gh-gallery-main{% endif %}" loading="lazy">
-      {% endfor %}
-    {% else %}
-      <div class="gh-gallery-placeholder"><i class="fa-solid fa-house" aria-hidden="true"></i></div>
-    {% endif %}
+    {% include "listings/partials/_room_gallery.html" with gallery_photos=guesthouse.images.all gallery_title=guesthouse.name|hide_contacts %}
   </div>
 
   <div class="gh-detail-body">
