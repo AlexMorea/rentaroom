@@ -1,13 +1,15 @@
 {% load image_tags %}
 {% comment %}
-  Room photos. On phones: a swipeable carousel with a counter and dots.
+  Room and guest-house photos. Include with gallery_photos (the images,
+  each with an .image field) and gallery_title (a contacts-free name).
+  On phones: a swipeable carousel with a counter and dots.
   On wider screens: one large photo and up to two smaller ones. Any
   photo, or "Show all photos", opens a fullscreen viewer: swipe or arrow
   keys, thumbnails, pinch, double-tap / double-click (or the zoom button) to zoom,
   Esc or the phone's back button to close. Viewer images load only when
   opened, so the page itself stays light on data.
 {% endcomment %}
-{% with photos=room.images.all|slice:":20" %}{% with count=photos|length %}
+{% with photos=gallery_photos|slice:":20" %}{% with count=photos|length %}
 <div class="rg" data-gallery data-count="{% if count > 4 %}5{% else %}{{ count }}{% endif %}">
   {% if count %}
     <div class="rg-track" data-gallery-track>
@@ -21,7 +23,7 @@
           <img class="rg-img"
             src="{{ img.image|cl_url:'detail' }}" srcset="{{ img.image|cl_srcset:'detail' }}"
             sizes="{% if forloop.first %}(min-width: 700px) 520px, 100vw{% else %}(min-width: 700px) 260px, 100vw{% endif %}"
-            alt="{{ room.title }}, photo {{ forloop.counter }} of {{ count }}"
+            alt="{{ gallery_title }}, photo {{ forloop.counter }} of {{ count }}"
             {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
         </button>
       {% endfor %}
@@ -47,7 +49,7 @@
 </div>
 
 {% if count %}
-<div class="rgv" data-viewer hidden role="dialog" aria-modal="true" aria-label="Photos of {{ room.title }}">
+<div class="rgv" data-viewer hidden role="dialog" aria-modal="true" aria-label="Photos of {{ gallery_title }}">
   <div class="rgv-top">
     <span class="rgv-count" aria-live="polite"><span data-viewer-current>1</span> / {{ count }}</span>
     <div class="rgv-actions">
@@ -65,7 +67,7 @@
       {% for img in photos %}
         <div class="rgv-slide" data-slide="{{ forloop.counter0 }}">
           <img class="rgv-img" data-src="{{ img.image|cl_url:'full' }}" data-srcset="{{ img.image|cl_srcset:'full' }}"
-            sizes="100vw" alt="{{ room.title }}, photo {{ forloop.counter }} of {{ count }}" decoding="async" draggable="false">
+            sizes="100vw" alt="{{ gallery_title }}, photo {{ forloop.counter }} of {{ count }}" decoding="async" draggable="false">
         </div>
       {% endfor %}
     </div>

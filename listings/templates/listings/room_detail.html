@@ -45,7 +45,7 @@
     <div class="room-detail-card room-detail-card--wide rd-card">
 
       <!-- ================= PHOTOS ================= -->
-      {% include "listings/partials/_room_gallery.html" %}
+      {% include "listings/partials/_room_gallery.html" with gallery_photos=room.images.all gallery_title=room.title|hide_contacts %}
 
       <!-- ================= CONTENT ================= -->
       <div class="detail-content rd-content">
