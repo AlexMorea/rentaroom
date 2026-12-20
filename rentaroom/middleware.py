@@ -88,25 +88,39 @@ class HealthCheckMiddleware:
 
 class BlockedBotMiddleware:
     """
-    Refuses crawlers named in settings.BLOCKED_BOT_AGENTS (matched
-    case-insensitively against the User-Agent) with a 403, before
-    sessions or the database are touched. robots.txt tells these bots to
-    stay out too (see listings.views.static_pages.robots_txt); this is
-    the backup for a bot that doesn't keep to it. /robots.txt itself is
-    still served to them, so they can read that they're disallowed.
+    Refuses, with a 403 and before sessions or the database are touched:
+
+    - crawlers named in settings.BLOCKED_BOT_AGENTS. robots.txt tells
+      them to stay out too (listings.views.static_pages.robots_txt);
+      this is the backup for one that doesn't keep to it.
+    - scraping tools in settings.SCRAPER_TOOL_AGENTS, on GET/HEAD only
+      (so POST callbacks like PayFast's still arrive), and not with
+      DEBUG on.
+
+    Names are matched case-insensitively anywhere in the User-Agent.
+    /robots.txt is always served, so a blocked bot can read that it's
+    disallowed. /healthz is answered before this middleware runs.
     """
+
+    MESSAGE = "This crawler is not allowed on Rooms4You. See /robots.txt.\n"
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        blocked = settings.BLOCKED_BOT_AGENTS
-        if blocked and request.path != "/robots.txt":
-            agent = request.META.get("HTTP_USER_AGENT", "").lower()
-            if any(name.lower() in agent for name in blocked):
-                return HttpResponse(
-                    "This crawler is not allowed on Rooms4You. See /robots.txt.\n",
-                    status=403,
-                    content_type="text/plain",
-                )
+        if request.path != "/robots.txt" and self.is_blocked(request):
+            return HttpResponse(self.MESSAGE, status=403, content_type="text/plain")
         return self.get_response(request)
+
+    @staticmethod
+    def is_blocked(request):
+        agent = request.META.get("HTTP_USER_AGENT", "").lower()
+        if not agent:
+            return False
+        if any(name.lower() in agent for name in settings.BLOCKED_BOT_AGENTS):
+            return True
+        return (
+            not settings.DEBUG
+            and request.method in ("GET", "HEAD")
+            and any(name.lower() in agent for name in settings.SCRAPER_TOOL_AGENTS)
+        )

@@ -117,13 +117,41 @@ USE_TZ = True
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-# Crawlers told to stay out in robots.txt and refused with a 403 by
-# BlockedBotMiddleware. Comma-separated User-Agent names, matched
-# case-insensitively. AmaRoomsBot republishes room adverts on another
-# site, once a day, so taken rooms would still show there as available.
+# Crawlers that copy pages to use somewhere else. robots.txt tells them to
+# stay out and BlockedBotMiddleware refuses them with a 403, as a backup.
+# Comma-separated User-Agent names, matched case-insensitively. Set the
+# env var to change the list without a code change.
+# - AmaRoomsBot republishes room adverts on another site once a day, so
+#   rooms taken since would still show there as available.
+# - The rest collect pages to train AI models. They send no tenants.
+# Search engines (Googlebot, bingbot, Applebot, PetalBot), link previews
+# (WhatsApp, facebookexternalhit) and AI search that links back to the
+# page (OAI-SearchBot, ChatGPT-User, PerplexityBot) are not on the list.
+# "Google-Extended" and "Applebot-Extended" are robots.txt-only names:
+# they opt out of AI training without touching Google or Apple search.
+_DEFAULT_BLOCKED_BOTS = (
+    "AmaRoomsBot,"
+    "GPTBot,ClaudeBot,anthropic-ai,CCBot,Google-Extended,Applebot-Extended,"
+    "Bytespider,meta-externalagent,FacebookBot,cohere-ai,cohere-training-data-crawler,"
+    "Diffbot,Omgilibot,img2dataset,Timpibot,ImagesiftBot,AI2Bot"
+)
 BLOCKED_BOT_AGENTS = [
     name.strip()
-    for name in os.environ.get("BLOCKED_BOT_AGENTS", "AmaRoomsBot").split(",")
+    for name in os.environ.get("BLOCKED_BOT_AGENTS", _DEFAULT_BLOCKED_BOTS).split(",")
+    if name.strip()
+]
+
+# Scraping tools and scripts. They never read robots.txt, so these are
+# only refused by BlockedBotMiddleware, and only on GET/HEAD: callbacks
+# such as PayFast's payment notification are POSTs and still get through.
+# Not applied when DEBUG is on, so local curl and browser checks work.
+SCRAPER_TOOL_AGENTS = [
+    name.strip()
+    for name in os.environ.get(
+        "SCRAPER_TOOL_AGENTS",
+        "python-requests,python-urllib,aiohttp,httpx,Scrapy,curl/,Wget,Go-http-client,"
+        "axios/,node-fetch,HeadlessChrome,PhantomJS,libwww-perl,Apache-HttpClient,colly",
+    ).split(",")
     if name.strip()
 ]
 
@@ -132,7 +160,8 @@ MIDDLEWARE = [
     # First: answers /healthz before host checks, redirects or sessions,
     # so Render's health check can't be broken by any of them.
     "rentaroom.middleware.HealthCheckMiddleware",
-    # Turns away crawlers we've chosen to block (BLOCKED_BOT_AGENTS below).
+    # Turns away crawlers and scraping tools we block (BLOCKED_BOT_AGENTS,
+    # SCRAPER_TOOL_AGENTS above).
     "rentaroom.middleware.BlockedBotMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
