@@ -60,11 +60,11 @@
 .cr-progress li::before { content: counter(crstep) ". "; }
 .cr-progress li.is-done { border-top-color: #16a34a; color: var(--text); }
 .cr-progress li.is-current { border-top-color: var(--link); color: var(--link); }
-.cr-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+/* Phone sizing for these buttons comes from .form-actions in base.css. */
+.cr-actions { display: flex; gap: 10px; justify-content: flex-end; }
 .cr-actions [hidden] { display: none !important; }
 @media (max-width: 520px) {
   .cr-progress li { font-size: 0.75rem; }
-  .cr-actions > * { flex: 1; text-align: center; }
 }
 
 /* Photo error under the uploader. Its display stays inline: the page's
