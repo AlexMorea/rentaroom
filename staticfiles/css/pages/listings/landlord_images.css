@@ -31,14 +31,11 @@
   overflow: hidden;
   background: var(--card);
 }
+/* The whole photo (see .pf in components/room-gallery.css). It links
+   to the room's photos page, so the pointer is a normal link one. */
 .li-thumb-link {
-  display: block;
-}
-.li-thumb {
-  width: 100%;
   height: 140px;
-  object-fit: cover;
-  display: block;
+  cursor: pointer;
 }
 .li-item-body {
   padding: 10px 12px;

@@ -1,6 +1,7 @@
 {% extends "listings/base.html" %}{% load static %}
- {% load image_tags %}
+ {% load image_tags %} {% load listing_text %}
 {% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/components/room-gallery.css' %}" />
 <link rel="stylesheet" href="{% static 'css/pages/listings/upload_images.css' %}" />
 {% endblock %}
  {% block content %}
@@ -44,17 +45,22 @@
 
   {% if room.images.all %}
   <div class="ui-existing">
-    <div class="ui-existing-label">Already uploaded</div>
+    <div class="ui-existing-label">Already uploaded <span class="ui-existing-hint">Tap a photo to see it full size.</span></div>
     <div class="ui-existing-grid">
       {% for img in room.images.all|slice:":10" %}
-      <img
-        class="ui-existing-img"
-        src="{{ img.image|cl_url:'thumb' }}" srcset="{{ img.image|cl_srcset:'thumb' }}" sizes="160px" loading="lazy" decoding="async"
-        alt="Room photo"
-      />
+      <button type="button" class="pf ui-existing-photo" data-viewer-open="{{ img.id }}" aria-label="View photo {{ forloop.counter }} full size">
+        <img class="pf-fill" src="{{ img.image|cl_url:'preview' }}" srcset="{{ img.image|cl_srcset:'preview' }}" sizes="160px"
+          alt="" aria-hidden="true" loading="lazy" decoding="async">
+        <img
+          class="pf-img"
+          src="{{ img.image|cl_url:'preview' }}" srcset="{{ img.image|cl_srcset:'preview' }}" sizes="160px" loading="lazy" decoding="async"
+          alt="Room photo {{ forloop.counter }}"
+        />
+      </button>
       {% endfor %}
     </div>
   </div>
+  {% include "listings/partials/_photo_viewer.html" with viewer_photos=room.images.all viewer_title=room.title|hide_contacts %}
   {% endif %}
 </div>
 

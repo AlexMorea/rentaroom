@@ -120,6 +120,16 @@ class GuestHouseGalleryTests(TestCase):
         self.assertContains(resp, "Sunrise B&amp;B, photo 1 of 4")
         self.assertContains(resp, "stays/photo3")
 
+    def test_host_photos_page_shows_whole_photos_that_open_full_size(self):
+        house = self.house_with_photos(2)
+        self.client.force_login(house.host)
+
+        resp = self.client.get(reverse("stays:upload_guesthouse_images", args=[house.pk]))
+
+        self.assertContains(resp, 'class="pf ui-existing-photo"', count=2)
+        self.assertContains(resp, 'class="rgv-slide"', count=2)
+        self.assertContains(resp, "Photos of Sunrise B&amp;B")
+
     def test_no_photos(self):
         house = self.house_with_photos(0)
 
@@ -237,3 +247,30 @@ class PhotoOrderTests(TestCase):
         self.assertContains(resp, 'class="im-handle"', count=3)
         self.assertContains(resp, 'class="im-cover-btn"', count=3)  # hidden on the current cover
         self.assertContains(resp, reverse("save_room_image_order", args=[self.room.pk]))
+
+    def test_room_page_photos_open_the_viewer_by_photo(self):
+        resp = self.client.get(reverse("room_detail", args=[self.room.pk]))
+
+        self.assertContains(resp, f'class="rg-item" data-viewer-open="{self.a.id}"')
+        self.assertContains(resp, f'class="rgv-slide" data-photo="{self.c.id}"')
+
+    def test_photos_page_shows_whole_photos_that_open_full_size(self):
+        resp = self.client.get(reverse("edit_room_images", args=[self.room.pk]))
+
+        for img in (self.a, self.b, self.c):
+            self.assertContains(resp, f'data-viewer-open="{img.id}"', count=1)
+            self.assertContains(resp, f'class="rgv-slide" data-photo="{img.id}"', count=1)
+        self.assertContains(resp, "w_480")  # the whole-photo preview, not the cropped thumbnail
+        self.assertContains(resp, "Tap a photo to see it full size")
+
+    def test_add_photos_page_shows_whole_photos_that_open_full_size(self):
+        resp = self.client.get(reverse("upload_room_images", args=[self.room.pk]))
+
+        self.assertContains(resp, 'class="pf ui-existing-photo"', count=3)
+        self.assertContains(resp, 'class="rgv-slide"', count=3)
+
+    def test_all_photos_page_shows_whole_photos(self):
+        resp = self.client.get(reverse("landlord_images_hub"))
+
+        self.assertContains(resp, 'class="pf li-thumb-link"', count=3)
+        self.assertContains(resp, "w_480")

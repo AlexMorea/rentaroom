@@ -1,6 +1,7 @@
-{% extends "listings/base.html" %} {% load image_tags %} {% load static %}
+{% extends "listings/base.html" %} {% load image_tags %} {% load static %} {% load listing_text %}
 
 {% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/components/room-gallery.css' %}" />
 <link rel="stylesheet" href="{% static 'css/pages/stays/upload_guesthouse_images.css' %}" />
 {% endblock %}
 {% block title %}Add photos | Rooms4You{% endblock %}
@@ -45,13 +46,19 @@
 
   {% if guesthouse.images.all %}
   <div class="ui-existing">
-    <div class="ui-existing-label">Already uploaded</div>
+    <div class="ui-existing-label">Already uploaded <span class="ui-existing-hint">Tap a photo to see it full size.</span></div>
     <div class="ui-existing-grid">
       {% for image in guesthouse.images.all %}
-      <img class="ui-existing-img" src="{{ image.image|cl_url:'thumb' }}" alt="Photo">
+      <button type="button" class="pf ui-existing-photo" data-viewer-open="{{ image.id }}" aria-label="View photo {{ forloop.counter }} full size">
+        <img class="pf-fill" src="{{ image.image|cl_url:'preview' }}" srcset="{{ image.image|cl_srcset:'preview' }}" sizes="160px"
+          alt="" aria-hidden="true" loading="lazy" decoding="async">
+        <img class="pf-img" src="{{ image.image|cl_url:'preview' }}" srcset="{{ image.image|cl_srcset:'preview' }}" sizes="160px"
+          alt="Photo {{ forloop.counter }}" loading="lazy" decoding="async">
+      </button>
       {% endfor %}
     </div>
   </div>
+  {% include "listings/partials/_photo_viewer.html" with viewer_photos=guesthouse.images.all viewer_title=guesthouse.name|hide_contacts %}
   {% endif %}
 </div>
 

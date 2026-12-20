@@ -26,6 +26,9 @@ PRESETS = {
     "card": ({"width": 600, "height": 450, "crop": "fill", "gravity": "auto"}, (360, 600, 900)),
     "detail": ({"width": 1200, "crop": "limit"}, (480, 800, 1200)),
     "thumb": ({"width": 320, "height": 240, "crop": "fill", "gravity": "auto"}, (160, 320)),
+    # Small but whole (never cropped): landlords' photo tiles, so they see
+    # the entire photo they uploaded.
+    "preview": ({"width": 480, "crop": "limit"}, (240, 480)),
     # Fullscreen photo viewer on the room page: the whole photo, sharp on
     # big screens, never cropped.
     "full": ({"width": 2000, "crop": "limit"}, (800, 1200, 1600, 2000)),
