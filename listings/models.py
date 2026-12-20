@@ -61,7 +61,8 @@ class Room(models.Model):
         ("Student Accommodation", "Student accommodation"),
         ("Backroom", "Backroom"),
         ("Cottage", "Cottage"),
-        ("Apartment", "Flat / apartment")
+        ("Apartment", "Flat / apartment"),
+        ("House", "Full house"),
     ]
 
     AVAILABILITY_CHOICES: ClassVar[list[tuple[str, str]]] = [

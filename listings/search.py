@@ -61,6 +61,14 @@ ROOM_TYPE_PHRASES = {
     "apartment": "Apartment",
     "flats": "Apartment",
     "flat": "Apartment",
+    # Not plain "house": it's in "guest house", "commune house" and
+    # "room in a house", which are rooms. Plain "house" still finds full
+    # houses through the text search (room_type is a search field).
+    "full house": "House",
+    "whole house": "House",
+    "entire house": "House",
+    "bedroom house": "House",
+    "bedroomed house": "House",
 }
 
 # Filler that says nothing about which room someone wants.
