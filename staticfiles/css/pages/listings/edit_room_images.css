@@ -80,11 +80,10 @@
   padding: 4px 9px;
   border-radius: 999px;
 }
-.im-img {
-  width: 100%;
+/* The whole photo (see .pf in components/room-gallery.css); tap to view
+   it full size. */
+.im-photo {
   height: 130px;
-  object-fit: cover;
-  display: block;
 }
 
 .im-controls {

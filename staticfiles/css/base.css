@@ -2534,19 +2534,26 @@ body.auth-page .auth-link:hover {
   overflow: hidden;
   border: 1px solid rgba(0, 0, 0, 0.08);
   box-shadow: 0 10px 22px rgba(0, 0, 0, 0.06);
-  background: var(--dm-bg-fff, #fff);
+  background: #0f172a;
   position:relative;
 }
 
+/* Photos picked for an advert show whole (contain), on a blurred copy of
+   themselves, so landlords see exactly what they chose, uncropped. */
 .img-preview-item img{
+  position: relative;
   display: block;
   width: 100%;
-  height: 110px;
+  height: 140px;
+  object-fit: contain;
+}
+.img-preview-item img.img-preview-fill{
+  position: absolute;
+  inset: 0;
+  height: 100%;
   object-fit: cover;
-  width:100%;
-  height:140px;
-  object-fit:cover;
-  border-radius:10px;
+  filter: blur(14px) brightness(0.8);
+  transform: scale(1.15);
 }
 
 .remove-image-btn{

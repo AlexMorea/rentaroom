@@ -1,5 +1,6 @@
 {% extends "listings/base.html" %} {% load image_tags %} {% load static %}
 {% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/components/room-gallery.css' %}" />
 <link rel="stylesheet" href="{% static 'css/pages/listings/landlord_images.css' %}" />
 {% endblock %}
  {% block content %}
@@ -24,11 +25,14 @@
     {% for img in images %}
     <div
      class="li-item">
-      <a href="{% url 'edit_room_images' img.room.id %}" class="li-thumb-link">
+      <a href="{% url 'edit_room_images' img.room.id %}" class="pf li-thumb-link">
+        <img class="pf-fill" src="{{ img.image|cl_url:'preview' }}" srcset="{{ img.image|cl_srcset:'preview' }}" sizes="220px"
+          alt="" aria-hidden="true" loading="lazy" decoding="async">
         <img
-          src="{{ img.image|cl_url:'thumb' }}" srcset="{{ img.image|cl_srcset:'thumb' }}" sizes="160px" loading="lazy" decoding="async"
+          class="pf-img li-thumb"
+          src="{{ img.image|cl_url:'preview' }}" srcset="{{ img.image|cl_srcset:'preview' }}" sizes="220px" loading="lazy" decoding="async"
           alt="Room image"
-        / class="li-thumb">
+        />
       </a>
 
       <div class="li-item-body">

@@ -90,10 +90,13 @@
   grid-template-columns: repeat(auto-fill, minmax(min(90px, 100%), 1fr));
   gap: 10px;
 }
-.ui-existing-img {
-  width: 100%;
-  height: 80px;
-  object-fit: cover;
+/* The whole photo (see .pf in components/room-gallery.css). */
+.ui-existing-photo {
+  height: 96px;
   border-radius: 10px;
   border: 1px solid var(--border);
+}
+.ui-existing-hint {
+  font-weight: 500;
+  color: var(--text-muted);
 }

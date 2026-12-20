@@ -584,6 +584,17 @@
         renderPreviews();
       });
 
+      // A blurred copy of the same photo fills the space around it, so
+      // upright photos show whole without empty bars.
+      if (img.src) {
+        img.alt = "Photo " + (index + 1);
+        const fill = document.createElement("img");
+        fill.className = "img-preview-fill";
+        fill.src = img.src;
+        fill.alt = "";
+        fill.setAttribute("aria-hidden", "true");
+        card.appendChild(fill);
+      }
       card.appendChild(img);
       card.appendChild(removeBtn);
       wrap.appendChild(card);
