@@ -92,6 +92,7 @@ def home(request):
             "Backroom": room_type == "Backroom",
             "Cottage": room_type == "Cottage",
             "Apartment": room_type == "Apartment",
+            "House": room_type == "House",
         },
     }
 
