@@ -31,12 +31,24 @@
   overflow: hidden;
 }
 .rg-item:focus-visible { outline: 3px solid #0B6FBF; outline-offset: -3px; }
+/* The whole photo always shows (contain), never cropped. Upright or very
+   wide photos sit on a blurred, darkened copy of themselves. */
 .rg-img {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  transition: filter 0.25s ease;
+}
+.rg-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  transition: transform 0.35s ease, filter 0.25s ease;
+  filter: blur(18px) brightness(0.8);
+  transform: scale(1.15); /* hides the blur's soft edges */
 }
 
 .rg-counter {
@@ -107,29 +119,28 @@
 }
 .rg-empty p { margin: 0; font-weight: 600; }
 
-/* Wider screens: a photo grid - one large, up to four small. */
+/* Wider screens: one large photo and two smaller ones beside it. The
+   grid keeps every tile close to 4:3, the shape most phone photos are
+   taken in (and the shape of the phone carousel), so photos aren't
+   cropped into tall, zoomed-in strips. "Show all photos" opens the rest. */
 @media (min-width: 700px) {
   .rg-track {
     display: grid;
-    aspect-ratio: auto;
-    height: 440px;
+    aspect-ratio: 2 / 1;
     max-height: none;
     gap: 6px;
     overflow: hidden;
     scroll-snap-type: none;
-    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-columns: 2fr 1fr;
     grid-template-rows: 1fr 1fr;
   }
   .rg-item { flex: none; }
   .rg-item:first-child { grid-row: 1 / span 2; }
-  .rg-item:nth-child(n + 6) { display: none; }
-  .rg[data-count="1"] .rg-track { grid-template-columns: 1fr; grid-template-rows: 1fr; }
-  .rg[data-count="2"] .rg-track { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+  .rg-item:nth-child(n + 4) { display: none; }
+  .rg[data-count="1"] .rg-track { aspect-ratio: 4 / 3; max-height: 520px; margin-inline: auto; grid-template-columns: 1fr; grid-template-rows: 1fr; }
+  .rg[data-count="2"] .rg-track { aspect-ratio: 8 / 3; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
   .rg[data-count="2"] .rg-item:first-child { grid-row: auto; }
-  .rg[data-count="3"] .rg-track,
-  .rg[data-count="4"] .rg-track { grid-template-columns: 2fr 1fr; }
-  .rg[data-count="4"] .rg-item:nth-child(n + 4) { display: none; }
-  .rg-item:hover .rg-img { transform: scale(1.04); filter: brightness(0.92); }
+  .rg-item:hover .rg-img { filter: brightness(0.92); }
   .rg-counter, .rg-dots { display: none; }
   .rg-all {
     top: auto;
@@ -204,6 +215,11 @@ html.rgv-lock, html.rgv-lock body { overflow: hidden; }
   flex: 0 0 100%;
   height: 100%;
   display: grid;
+  /* One cell exactly the size of the screen area, so the photo's
+     max-width / max-height below fit it inside. Without this the cell
+     grew to the photo's height and wide screens cut the photo off. */
+  grid-template-columns: 100%;
+  grid-template-rows: 100%;
   place-items: center;
   overflow: hidden;
   scroll-snap-align: center;
@@ -231,7 +247,10 @@ html.rgv-lock, html.rgv-lock body { overflow: hidden; }
   animation: rgv-spin 0.8s linear infinite;
 }
 .rgv-slide.is-zoomed { overflow: auto; place-items: start; touch-action: pan-x pan-y; }
-.rgv-slide.is-zoomed .rgv-img { max-width: none; max-height: none; width: 220%; cursor: zoom-out; }
+/* Zoomed: the script sets the width (about twice the fitted size). Auto
+   margins keep a photo that's still narrower than the screen centred,
+   and one that's bigger starts at the edge so all of it can be scrolled. */
+.rgv-slide.is-zoomed .rgv-img { max-width: none; max-height: none; width: 220%; margin: auto; cursor: zoom-out; }
 
 .rgv-nav {
   position: absolute;

@@ -1,9 +1,9 @@
 {% load image_tags %}
 {% comment %}
   Room photos. On phones: a swipeable carousel with a counter and dots.
-  On wider screens: one large photo and up to four smaller ones. Any
+  On wider screens: one large photo and up to two smaller ones. Any
   photo, or "Show all photos", opens a fullscreen viewer: swipe or arrow
-  keys, thumbnails, double-tap / double-click (or the zoom button) to zoom,
+  keys, thumbnails, pinch, double-tap / double-click (or the zoom button) to zoom,
   Esc or the phone's back button to close. Viewer images load only when
   opened, so the page itself stays light on data.
 {% endcomment %}
@@ -14,9 +14,13 @@
       {% for img in photos %}
         <button type="button" class="rg-item" data-index="{{ forloop.counter0 }}"
           aria-label="Open photo {{ forloop.counter }} of {{ count }} full screen">
+          {# A blurred copy fills the space around photos that aren't 4:3 (upright ones), so the whole photo shows without empty bars. Same address as the photo below, so it's never downloaded twice. #}
+          <img class="rg-fill" src="{{ img.image|cl_url:'detail' }}" srcset="{{ img.image|cl_srcset:'detail' }}"
+            sizes="{% if forloop.first %}(min-width: 700px) 520px, 100vw{% else %}(min-width: 700px) 260px, 100vw{% endif %}"
+            alt="" aria-hidden="true" {% if not forloop.first %}loading="lazy"{% endif %} decoding="async">
           <img class="rg-img"
             src="{{ img.image|cl_url:'detail' }}" srcset="{{ img.image|cl_srcset:'detail' }}"
-            sizes="{% if forloop.first %}(min-width: 700px) 480px, 100vw{% else %}(min-width: 700px) 240px, 100vw{% endif %}"
+            sizes="{% if forloop.first %}(min-width: 700px) 520px, 100vw{% else %}(min-width: 700px) 260px, 100vw{% endif %}"
             alt="{{ room.title }}, photo {{ forloop.counter }} of {{ count }}"
             {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
         </button>
@@ -233,6 +237,10 @@
       var fx = Math.min(1, Math.max(0, (x - r.left) / r.width));
       var fy = Math.min(1, Math.max(0, (y - r.top) / r.height));
       zoomed = true;
+      // Zoom relative to the photo as it's shown, not to the screen: an
+      // upright photo on a wide screen is narrow, and 220% of the screen
+      // would blow it up six times.
+      img.style.width = Math.round(r.width * 2.2) + "px";
       viewer.classList.add("is-zoomed");
       slide.classList.add("is-zoomed");
       if (zoomBtn) zoomBtn.setAttribute("aria-label", "Zoom out");
@@ -245,7 +253,12 @@
       if (!zoomed) return;
       zoomed = false;
       viewer.classList.remove("is-zoomed");
-      slides.forEach(function (s) { s.classList.remove("is-zoomed"); s.scrollLeft = 0; s.scrollTop = 0; });
+      slides.forEach(function (s) {
+        s.classList.remove("is-zoomed");
+        s.scrollLeft = 0; s.scrollTop = 0;
+        var im = s.querySelector("img");
+        if (im) im.style.width = "";
+      });
       if (zoomBtn) zoomBtn.setAttribute("aria-label", "Zoom in");
     }
     function toggleZoom(x, y) {
@@ -272,6 +285,28 @@
       }
     });
     vTrack.addEventListener("pointercancel", function () { down = null; });
+
+    // Pinch with two fingers: spread to zoom in where the fingers are,
+    // squeeze to zoom back out. Touch events keep arriving while the
+    // browser scrolls, so this works alongside swiping.
+    var pinch = null;
+    function spread(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+    vTrack.addEventListener("touchstart", function (e) {
+      if (e.touches.length === 2) { pinch = { d: spread(e.touches) || 1, done: false }; down = null; lastTap = null; }
+    }, { passive: true });
+    vTrack.addEventListener("touchmove", function (e) {
+      if (!pinch || pinch.done || e.touches.length !== 2) return;
+      var ratio = spread(e.touches) / pinch.d;
+      if (ratio > 1.2 && !zoomed) {
+        pinch.done = true;
+        zoomAt((e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+      } else if (ratio < 0.83 && zoomed) {
+        pinch.done = true;
+        unzoom();
+      }
+    }, { passive: true });
+    vTrack.addEventListener("touchend", function (e) { if (e.touches.length < 2) pinch = null; }, { passive: true });
+    vTrack.addEventListener("touchcancel", function () { pinch = null; }, { passive: true });
 
     // ---- Wiring
     items.forEach(function (item) {
