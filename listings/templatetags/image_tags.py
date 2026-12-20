@@ -23,7 +23,10 @@ register = template.Library()
 # preset -> (transformation, srcset widths). Heights follow the aspect
 # ratio the layout shows (cards are 4:3).
 PRESETS = {
-    "card": ({"width": 600, "height": 450, "crop": "fill", "gravity": "auto"}, (360, 600, 900)),
+    # Browse cards: the whole photo, fitted inside 600x450 (never cropped,
+    # never bigger than the card needs). The card shows it on a blurred
+    # copy of itself.
+    "card": ({"width": 600, "height": 450, "crop": "limit"}, (360, 600, 900)),
     "detail": ({"width": 1200, "crop": "limit"}, (480, 800, 1200)),
     "thumb": ({"width": 320, "height": 240, "crop": "fill", "gravity": "auto"}, (160, 320)),
     # Small but whole (never cropped): landlords' photo tiles, so they see

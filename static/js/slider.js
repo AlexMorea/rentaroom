@@ -5,7 +5,8 @@
     slider.dataset.sliderReady = "1";
 
     const track = slider.querySelector("[data-slider-track]");
-    const images = track?.querySelectorAll("img") || [];
+    // Each photo is one slide (the blurred .rc-fill behind it isn't).
+    const images = track?.querySelectorAll("img:not(.rc-fill)") || [];
     const prev = slider.querySelector("[data-slider-prev]");
     const next = slider.querySelector("[data-slider-next]");
 
