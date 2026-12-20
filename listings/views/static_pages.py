@@ -242,7 +242,10 @@ def robots_txt(request):
     """Tells search engine crawlers what they can index and points them
     at the sitemap. Served dynamically (not a static file) so the
     sitemap URL is always correct without needing to hardcode it twice."""
-    lines = [
+    lines = []
+    for agent in settings.BLOCKED_BOT_AGENTS:
+        lines += [f"User-agent: {agent}", "Disallow: /", ""]
+    lines += [
         "User-agent: *",
         "Allow: /",
         "Disallow: /dashboard/",

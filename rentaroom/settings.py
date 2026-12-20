@@ -117,11 +117,23 @@ USE_TZ = True
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
+# Crawlers told to stay out in robots.txt and refused with a 403 by
+# BlockedBotMiddleware. Comma-separated User-Agent names, matched
+# case-insensitively. AmaRoomsBot republishes room adverts on another
+# site, once a day, so taken rooms would still show there as available.
+BLOCKED_BOT_AGENTS = [
+    name.strip()
+    for name in os.environ.get("BLOCKED_BOT_AGENTS", "AmaRoomsBot").split(",")
+    if name.strip()
+]
+
 # ================= MIDDLEWARE =================
 MIDDLEWARE = [
     # First: answers /healthz before host checks, redirects or sessions,
     # so Render's health check can't be broken by any of them.
     "rentaroom.middleware.HealthCheckMiddleware",
+    # Turns away crawlers we've chosen to block (BLOCKED_BOT_AGENTS below).
+    "rentaroom.middleware.BlockedBotMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     # Compresses HTML/JSON responses (static files are pre-compressed by

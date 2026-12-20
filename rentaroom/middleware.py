@@ -2,7 +2,7 @@
 SEO and domain canonicalization middleware for Rooms4You.
 Ensures all traffic is redirected to the canonical www domain.
 """
-from django.http import HttpResponsePermanentRedirect
+from django.http import HttpResponse, HttpResponsePermanentRedirect
 from django.conf import settings
 
 
@@ -84,3 +84,29 @@ class HealthCheckMiddleware:
         response = HttpResponse("ok", content_type="text/plain")
         response["Cache-Control"] = "no-store"
         return response
+
+
+class BlockedBotMiddleware:
+    """
+    Refuses crawlers named in settings.BLOCKED_BOT_AGENTS (matched
+    case-insensitively against the User-Agent) with a 403, before
+    sessions or the database are touched. robots.txt tells these bots to
+    stay out too (see listings.views.static_pages.robots_txt); this is
+    the backup for a bot that doesn't keep to it. /robots.txt itself is
+    still served to them, so they can read that they're disallowed.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        blocked = settings.BLOCKED_BOT_AGENTS
+        if blocked and request.path != "/robots.txt":
+            agent = request.META.get("HTTP_USER_AGENT", "").lower()
+            if any(name.lower() in agent for name in blocked):
+                return HttpResponse(
+                    "This crawler is not allowed on Rooms4You. See /robots.txt.\n",
+                    status=403,
+                    content_type="text/plain",
+                )
+        return self.get_response(request)
