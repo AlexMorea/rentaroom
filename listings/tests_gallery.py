@@ -58,7 +58,7 @@ class GalleryTests(TestCase):
         self.assertContains(resp, 'class="rgv-img" data-src=')
         self.assertNotContains(resp, 'class="rgv-img" src=')
 
-    def test_many_photos_show_five_in_the_grid(self):
+    def test_many_photos_all_open_in_the_viewer(self):
         room = room_with_photos(7)
 
         resp = self.client.get(reverse("room_detail", args=[room.pk]))

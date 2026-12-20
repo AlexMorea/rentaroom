@@ -31,12 +31,24 @@
   overflow: hidden;
 }
 .rg-item:focus-visible { outline: 3px solid #0B6FBF; outline-offset: -3px; }
+/* The whole photo always shows (contain), never cropped. Upright or very
+   wide photos sit on a blurred, darkened copy of themselves. */
 .rg-img {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  transition: filter 0.25s ease;
+}
+.rg-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  transition: transform 0.35s ease, filter 0.25s ease;
+  filter: blur(18px) brightness(0.8);
+  transform: scale(1.15); /* hides the blur's soft edges */
 }
 
 .rg-counter {

@@ -3,7 +3,7 @@
   Room photos. On phones: a swipeable carousel with a counter and dots.
   On wider screens: one large photo and up to two smaller ones. Any
   photo, or "Show all photos", opens a fullscreen viewer: swipe or arrow
-  keys, thumbnails, double-tap / double-click (or the zoom button) to zoom,
+  keys, thumbnails, pinch, double-tap / double-click (or the zoom button) to zoom,
   Esc or the phone's back button to close. Viewer images load only when
   opened, so the page itself stays light on data.
 {% endcomment %}
@@ -14,6 +14,10 @@
       {% for img in photos %}
         <button type="button" class="rg-item" data-index="{{ forloop.counter0 }}"
           aria-label="Open photo {{ forloop.counter }} of {{ count }} full screen">
+          {# A blurred copy fills the space around photos that aren't 4:3 (upright ones), so the whole photo shows without empty bars. Same address as the photo below, so it's never downloaded twice. #}
+          <img class="rg-fill" src="{{ img.image|cl_url:'detail' }}" srcset="{{ img.image|cl_srcset:'detail' }}"
+            sizes="{% if forloop.first %}(min-width: 700px) 520px, 100vw{% else %}(min-width: 700px) 260px, 100vw{% endif %}"
+            alt="" aria-hidden="true" {% if not forloop.first %}loading="lazy"{% endif %} decoding="async">
           <img class="rg-img"
             src="{{ img.image|cl_url:'detail' }}" srcset="{{ img.image|cl_srcset:'detail' }}"
             sizes="{% if forloop.first %}(min-width: 700px) 520px, 100vw{% else %}(min-width: 700px) 260px, 100vw{% endif %}"
@@ -281,6 +285,28 @@
       }
     });
     vTrack.addEventListener("pointercancel", function () { down = null; });
+
+    // Pinch with two fingers: spread to zoom in where the fingers are,
+    // squeeze to zoom back out. Touch events keep arriving while the
+    // browser scrolls, so this works alongside swiping.
+    var pinch = null;
+    function spread(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+    vTrack.addEventListener("touchstart", function (e) {
+      if (e.touches.length === 2) { pinch = { d: spread(e.touches) || 1, done: false }; down = null; lastTap = null; }
+    }, { passive: true });
+    vTrack.addEventListener("touchmove", function (e) {
+      if (!pinch || pinch.done || e.touches.length !== 2) return;
+      var ratio = spread(e.touches) / pinch.d;
+      if (ratio > 1.2 && !zoomed) {
+        pinch.done = true;
+        zoomAt((e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+      } else if (ratio < 0.83 && zoomed) {
+        pinch.done = true;
+        unzoom();
+      }
+    }, { passive: true });
+    vTrack.addEventListener("touchend", function (e) { if (e.touches.length < 2) pinch = null; }, { passive: true });
+    vTrack.addEventListener("touchcancel", function () { pinch = null; }, { passive: true });
 
     // ---- Wiring
     items.forEach(function (item) {
