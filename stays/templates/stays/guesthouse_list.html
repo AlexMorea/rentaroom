@@ -25,7 +25,8 @@
     <div class="gh-card-media">
       {% with first_image=guesthouse.images.first %}
         {% if first_image %}
-          <img src="{{ first_image.image|cl_url:'card' }}" srcset="{{ first_image.image|cl_srcset:'card' }}" sizes="(max-width: 640px) 94vw, 380px" alt="{{ guesthouse.name|hide_contacts }}" loading="lazy">
+          <img class="gh-card-fill" src="{{ first_image.image|cl_url:'card' }}" srcset="{{ first_image.image|cl_srcset:'card' }}" sizes="(max-width: 640px) 94vw, 380px" alt="" aria-hidden="true" loading="lazy">
+          <img class="gh-card-img" src="{{ first_image.image|cl_url:'card' }}" srcset="{{ first_image.image|cl_srcset:'card' }}" sizes="(max-width: 640px) 94vw, 380px" alt="{{ guesthouse.name|hide_contacts }}" loading="lazy">
         {% else %}
           <div class="gh-card-media-placeholder"><i class="fa-solid fa-house" aria-hidden="true"></i></div>
         {% endif %}

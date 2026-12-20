@@ -17,6 +17,9 @@
 
         {# The first photo of the first two cards loads straight away (the #}
         {# first one ahead of everything else); the rest wait until near view. #}
+        {# The whole photo shows, on a blurred copy of itself (same address, #}
+        {# so it's downloaded once) instead of being cropped to the card. #}
+        <div class="rc-photo">
         <img
           src="{{ img.image|cl_url:'card' }}"
           srcset="{{ img.image|cl_srcset:'card' }}"
@@ -28,15 +31,28 @@
           decoding="async"
           class="rc-img"
         />
+        <img
+          src="{{ img.image|cl_url:'card' }}"
+          srcset="{{ img.image|cl_srcset:'card' }}"
+          sizes="(max-width: 640px) 94vw, 380px"
+          alt=""
+          aria-hidden="true"
+          {% if eager_photos and forloop.first and forloop.parentloop.counter <= 2 %}loading="eager"{% else %}loading="lazy"{% endif %}
+          decoding="async"
+          class="rc-fill"
+        />
+        </div>
 
         {% empty %}
 
+        <div class="rc-photo">
         <img
           src="{% static 'img/placeholder.jpg' %}"
           alt="No image available"
           loading="lazy"
-          class="rc-img"
+          class="rc-img rc-img-placeholder"
         />
+        </div>
 
         {% endfor %}
       </div>

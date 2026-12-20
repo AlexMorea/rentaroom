@@ -44,14 +44,27 @@
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
 }
 .gh-card-media {
+  position: relative;
   height: 170px;
+  overflow: hidden;
   background: var(--card-sunken);
 }
-.gh-card-media img {
+/* The whole photo (contain) on a blurred copy of itself, as on room cards. */
+.gh-card-media .gh-card-img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.gh-card-media .gh-card-fill {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
+  filter: blur(14px) brightness(0.8);
+  transform: scale(1.15);
 }
 .gh-card-media-placeholder {
   width: 100%;

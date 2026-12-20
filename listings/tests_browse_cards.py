@@ -88,7 +88,10 @@ class RoomCardTests(TestCase):
             for k in range(2):
                 RoomImage.objects.create(room=room, image=f"image/upload/v1/rooms/r{i}_{k}.jpg", order=k)
         html = self.browse(sort="oldest")
-        imgs = [re.findall(r"<img\b[^>]*>", self.card(html, f"Room {i}"), re.S) for i in range(3)]
+        imgs = [
+            [tag for tag in re.findall(r"<img\b[^>]*>", self.card(html, f"Room {i}"), re.S) if "rc-fill" not in tag]
+            for i in range(3)
+        ]
 
         self.assertIn('fetchpriority="high"', imgs[0][0])
         self.assertIn('loading="eager"', imgs[0][0])
