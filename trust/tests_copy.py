@@ -49,7 +49,10 @@ class TrustAndLegalCopyTests(TestCase):
         self.assertContains(official, 'href="https://instagram.com/rooms4youza"')
         self.assertContains(official, 'href="https://facebook.com/rooms4youza"')
         # The footer is on every page, so check it on the home page.
-        self.assertContains(self.client.get(reverse("trust:home")), tiktok)
+        # It links only accounts the Official communication page lists.
+        home = self.client.get(reverse("trust:home"))
+        self.assertContains(home, tiktok)
+        self.assertNotContains(home, "x.com/rooms4youza")
 
     def test_verification_page_describes_the_whatsapp_process(self):
         resp = self.client.get(reverse("trust:verification"))
