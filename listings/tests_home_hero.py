@@ -57,7 +57,7 @@ class HomeHeroTests(TestCase):
         for text in (
             "Safe, affordable",
             "room rentals",
-            "Find a room to rent and contact the landlord or agent directly. Free for tenants, free to list.",
+            "Find a room to rent and contact the landlord or agent directly. Free for tenants, free to advertise.",
             "Now live in Pretoria",
         ):
             self.assertIn(text, festive)
