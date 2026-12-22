@@ -42,6 +42,15 @@ class TrustAndLegalCopyTests(TestCase):
         for domain in ("roomsforyou.co.za", "rooms4you-sa.com", "rooms4you-app.co.za", "rooms4you-support.com"):
             self.assertNotContains(resp, domain)
 
+    def test_social_accounts_link_to_the_real_profiles(self):
+        tiktok = 'href="https://www.tiktok.com/@rooms4youza"'
+        official = self.client.get(reverse("trust:official_communication"))
+        self.assertContains(official, tiktok)
+        self.assertContains(official, 'href="https://instagram.com/rooms4youza"')
+        self.assertContains(official, 'href="https://facebook.com/rooms4youza"')
+        # The footer is on every page, so check it on the home page.
+        self.assertContains(self.client.get(reverse("trust:home")), tiktok)
+
     def test_verification_page_describes_the_whatsapp_process(self):
         resp = self.client.get(reverse("trust:verification"))
 
