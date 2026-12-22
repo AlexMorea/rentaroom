@@ -94,33 +94,25 @@
        show, no template change needed later.
   ========================== -->
   {% if room_count >= 20 %}
-  <div class="dashboard-grid landing-section mb-0">
-    <div
-      class="form-card premium-card home-stat"
-    >
+  <div class="dashboard-grid home-stats landing-section mb-0">
+    <div class="form-card premium-card home-stat">
       <h2 class="m-0">{{ room_count }}</h2>
       <p class="text-muted">Rooms advertised</p>
     </div>
 
-    <div
-      class="form-card premium-card home-stat"
-    >
+    <div class="form-card premium-card home-stat">
       <h2 class="m-0">{{ landlord_count }}</h2>
       <p class="text-muted">Landlords and agents</p>
     </div>
 
-    <div
-      class="form-card premium-card home-stat"
-    >
+    <div class="form-card premium-card home-stat">
       <h2 class="m-0">{{ contact_count }}</h2>
       <p class="text-muted">Tenant enquiries</p>
     </div>
 
-    <div
-      class="form-card premium-card home-stat"
-    >
-      <h2 class="m-0">{{ review_count }}</h2>
-      <p class="text-muted">Reviews</p>
+    <div class="form-card premium-card home-stat">
+      <h2 class="m-0">{{ member_count }}</h2>
+      <p class="text-muted">People signed up</p>
     </div>
   </div>
   {% endif %}
