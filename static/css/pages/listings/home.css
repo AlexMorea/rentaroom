@@ -22,6 +22,23 @@
   background: linear-gradient(135deg, var(--card-sunken), var(--card));
   border: 1px solid var(--border);
 }
+.home-stat p { margin: 4px 0 0; }
+
+/* Four stats in one row on computers and two per row on phones, so they
+   don't take up the whole screen. Two classes beat the one-column
+   .dashboard-grid rules in base.css and home.css. */
+.dashboard-grid.home-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 900px) {
+  .dashboard-grid.home-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .home-stats .home-stat { padding: 14px 8px; }
+  .home-stats .home-stat h2 { font-size: 1.6rem; line-height: 1.15; }
+  .home-stats .home-stat p { font-size: 0.85rem; line-height: 1.3; }
+}
 .home-trust-link {
   text-align: center;
   margin-top: 18px;

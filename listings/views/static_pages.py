@@ -18,7 +18,7 @@ from ..forms import ContactMessageForm
 from ..seasonal import hero_season
 from utils import ratelimit
 
-from ..models import Contact, Profile, Review, Room, RoomStat
+from ..models import Contact, Profile, Room, RoomStat
 from .auth_views import _client_ip
 
 CONTACT_RECIPIENT_EMAIL = settings.COMPANY_EMAIL
@@ -64,11 +64,17 @@ def home(request):
             else "/rooms/"
         )
 
-    stats = _cached_counts("site_stats:home:v1", lambda: {
-        "room_count": Room.objects.count(),
+    # Honest numbers only. "Rooms advertised" counts the rooms Browse shows
+    # (not held, hidden or removed ones), and people only count once they've
+    # finished sign-up (confirmed their email code). Staff are left out.
+    signed_up = Profile.objects.filter(
+        is_email_verified=True, user__is_active=True, user__is_staff=False,
+    )
+    stats = _cached_counts("site_stats:home:v2", lambda: {
+        "room_count": Room.objects.filter(is_available=True).count(),
         "contact_count": Contact.objects.count(),
-        "review_count": Review.objects.count(),
-        "landlord_count": Profile.objects.filter(role="landlord").count(),
+        "landlord_count": signed_up.filter(role="landlord").count(),
+        "member_count": signed_up.count(),
     })
 
     context = {
