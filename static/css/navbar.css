@@ -738,6 +738,16 @@ body.nav-open .support-fab-wrap,
   color: var(--text-muted);
 }
 
+/* Phones: slimmer, so the tab sits in the page margin instead of against
+   the home page buttons. It doesn't widen on tap (touch keeps :hover). */
+@media (max-width: 719px) {
+  .sp-tab { gap: 4px; padding: 9px 3px; border-radius: 0 9px 9px 0; }
+  .sp-tab:hover,
+  .sp-tab:focus-visible { padding-left: 3px; }
+  .sp-tab-icon { font-size: 0.78rem; }
+  .sp-tab-label { font-size: 0.6rem; letter-spacing: 0.05em; }
+}
+
 .sp {
   position: fixed;
   top: 0;
