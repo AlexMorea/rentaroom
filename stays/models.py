@@ -5,7 +5,11 @@ from cloudinary.models import CloudinaryField
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.utils import timezone
+
+from utils.cloudinary_files import delete_stored_image
 
 
 class GuestHouse(models.Model):
@@ -103,6 +107,14 @@ class GuestHouseImage(models.Model):
 
     def __str__(self):
         return f"Image for {self.guesthouse.name}"
+
+
+@receiver(post_delete, sender=GuestHouseImage)
+def delete_guesthouse_image(sender, instance, **kwargs):
+    """Removes the photo's file from Cloudinary when the photo is deleted,
+    on its own or with its guest house - best-effort, like RoomImage's
+    (see utils/cloudinary_files.py)."""
+    delete_stored_image(instance)
 
 
 class Booking(models.Model):
