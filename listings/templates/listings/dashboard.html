@@ -31,6 +31,29 @@ Dashboard | Rooms4You
   <a href="{{ create_room_url }}" class="btn-primary ld-hello-btn">Advertise your room</a>
 </div>
 
+{% if waitlist.total %}
+<!-- ================= TENANTS WAITING ================= -->
+<section class="form-card ld-waitlist" aria-labelledby="ld-waitlist-title">
+  <h2 id="ld-waitlist-title" class="ld-waitlist-title">
+    <span aria-hidden="true">🔔</span>
+    {{ waitlist.total }} tenant{{ waitlist.total|pluralize }} waiting for your full room{{ waitlist.rooms|length|pluralize }}
+  </h2>
+  {% if waitlist.new_this_week %}<p class="ld-waitlist-sub">{{ waitlist.new_this_week }} joined in the last 7 days.</p>{% endif %}
+  <ul class="ld-waitlist-list">
+    {% for r in waitlist.rooms %}
+    <li>
+      <a href="{{ r.url }}" class="ld-waitlist-row">
+        <span class="ld-waitlist-room">{{ r.title }}</span>
+        <span class="ld-waitlist-count">{{ r.waiting }} waiting{% if r.new_this_week %} · {{ r.new_this_week }} new{% endif %}</span>
+        <span class="ld-waitlist-go">See who →</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="ld-waitlist-tip">When a room is free again, mark it as available. Everyone waiting gets an email straight away.</p>
+</section>
+{% endif %}
+
 {% if rooms and not user.profile.is_verified_landlord %}
 <!-- ================= GET VERIFIED ================= -->
 <section class="form-card ld-verify" aria-labelledby="ld-verify-title">

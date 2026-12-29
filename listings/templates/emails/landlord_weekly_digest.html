@@ -24,6 +24,19 @@
   </tr>
 </table>
 
+{% if waitlist.total %}
+<h2>{{ waitlist.total }} tenant{{ waitlist.total|pluralize }} waiting for your full room{{ waitlist.rooms|length|pluralize }}</h2>
+<p>
+  {% if waitlist.new_this_week %}{{ waitlist.new_this_week }} joined this week. {% endif %}When a room is free again,
+  mark it as available on Rooms4You and everyone waiting gets an email straight away.
+</p>
+<div class="info-card">
+  {% for r in waitlist.rooms %}
+    <p{% if forloop.last %} style="margin:0;"{% endif %}><strong>{{ r.title }}</strong> &middot; {{ r.waiting }} waiting{% if r.new_this_week %} ({{ r.new_this_week }} new this week){% endif %}</p>
+  {% endfor %}
+</div>
+{% endif %}
+
 {% if stale_rooms %}
 <h2>Please confirm {{ stale_rooms|length|pluralize:"this advert,these adverts" }}</h2>
 <p>

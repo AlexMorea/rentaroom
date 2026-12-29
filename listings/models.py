@@ -224,6 +224,12 @@ class Room(models.Model):
         return f"{units} • Some available now"
 
     @property
+    def is_full(self):
+        """No vacancy: hidden, or every unit taken. Full rooms can stay
+        advertised so tenants can join the waitlist."""
+        return not self.is_available or self.available_units <= 0
+
+    @property
     def availability_state(self):
         """Used purely for CSS color-coding on room cards/landlord lists -
         keeps that styling logic out of templates."""

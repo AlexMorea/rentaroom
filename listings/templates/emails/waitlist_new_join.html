@@ -1,0 +1,36 @@
+{% extends "emails/base_email.html" %}
+{% block eyebrow %}Waitlist{% endblock %}
+{% block preheader %}{{ waiting }} {{ waiting|pluralize:"person is,people are" }} now waiting for “{{ room.title }}”.{% endblock %}
+
+{% block content %}
+
+<h1>{{ name }} joined your waitlist</h1>
+
+<p>Hi {{ landlord.first_name|default:"there" }},</p>
+
+<p>
+{{ name }} wants to rent "{{ room.title }}" when it opens up, and has joined the waitlist for it on Rooms4You.
+{% if others %}{{ others }} other {{ others|pluralize:"person is,people are" }} already waiting.{% endif %}
+</p>
+
+<div class="info-card">
+  <p><strong>Advert:</strong> {{ room.title }}</p>
+  <p><strong>Area:</strong> {{ room.location }}</p>
+  <p style="margin:0;"><strong>Waiting now:</strong> {{ waiting }} {{ waiting|pluralize:"person,people" }}</p>
+</div>
+
+<p>
+When the room is free again, mark it as available on Rooms4You. Everyone on the waitlist gets an email
+straight away, so you can fill it quickly.
+</p>
+
+<p style="text-align:center;">
+  <a href="https://www.rooms4you.co.za{{ waitlist_path }}" class="btn">See who's waiting</a>
+</p>
+
+<p style="font-size:13px; color:#64748b;">
+We send at most one of these emails a day. Anyone else who joins shows on your Rooms4You dashboard and in
+your weekly summary.
+</p>
+
+{% endblock %}

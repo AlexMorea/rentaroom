@@ -13,6 +13,7 @@ from django.utils import timezone
 
 from billing import pricing
 from placements.models import Placement, Waitlist
+from placements.waitlist_alerts import waiting_summary
 
 from ..models import Contact, Message, Review, Room, RoomImage, RoomStat
 
@@ -327,6 +328,8 @@ def dashboard(request):
                 landlord=request.user, created_at__gte=timezone.now() - timedelta(days=7)
             ).count(),
             "greeting": _greeting(),
+            # Tenants waiting for full rooms, shown first on the dashboard.
+            "waitlist": waiting_summary(request.user),
 
             # CRM inbox
             "messages_received": messages_received,

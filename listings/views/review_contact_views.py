@@ -17,6 +17,7 @@ from trust.models import FraudReport
 
 from ..analytics import record_once
 from ..contact_limits import LIMIT_MESSAGE, new_contact_blocked
+from ..contact_text import hide_contact_details
 from ..models import Contact, Message, Review, Room
 from ..utils import normalize_sa_phone
 
@@ -142,6 +143,19 @@ def report_room(request, pk):
     return redirect(report_url)
 
 
+def full_room_message(room) -> str:
+    """What WhatsApp and email start with when the room is full, so the
+    landlord sees straight away that the tenant knows it's taken. Rooms
+    with space start as before (WhatsApp empty, email "I'm interested")."""
+    title = hide_contact_details(room.title).strip()
+    if len(title) > 60:
+        title = title[:59].rstrip() + "…"
+    return (
+        f'Hi, I saw your room "{title}" on Rooms4You is full. '
+        "Please let me know when a spot opens, or if you have another room available."
+    )
+
+
 @login_required
 def track_contact(request, room_id, method):
     """
@@ -209,6 +223,8 @@ def track_contact(request, room_id, method):
             return redirect("room_detail", pk=room.id)
 
         whatsapp_url = f"https://wa.me/{phone_digits}"
+        if room.is_full:
+            whatsapp_url += "?text=" + quote(full_room_message(room))
 
         return render(
             request,
@@ -226,7 +242,10 @@ def track_contact(request, room_id, method):
             return redirect("room_detail", pk=room.id)
 
         subject = quote(f"Rooms4You enquiry: {room.title}")
-        body = quote(f"Hi, I'm interested in your room advert ({room.title}) in {room.location}.")
+        if room.is_full:
+            body = quote(full_room_message(room))
+        else:
+            body = quote(f"Hi, I'm interested in your room advert ({room.title}) in {room.location}.")
         mailto = f"mailto:{landlord_email}?subject={subject}&body={body}"
 
         if first_ever:
