@@ -1,7 +1,7 @@
+from collections import defaultdict
 from statistics import median
 
 from django.core.management.base import BaseCommand
-from django.db.models import Q
 from django.utils import timezone
 
 from listings.models import Message, Profile
@@ -30,20 +30,25 @@ class Command(BaseCommand):
         force = options["force"]
         since = timezone.now() - timezone.timedelta(days=RESPONSE_WINDOW_DAYS)
 
-        landlords = Profile.objects.filter(role="landlord").select_related("user")
-
+        landlords = list(Profile.objects.filter(role="landlord"))
+        landlord_ids = {profile.user_id for profile in landlords}
+        # Every recent message in one pass (it used to be one query per
+        # landlord), handed to the landlord(s) on either end of it.
+        by_landlord = defaultdict(list)
+        recent = (
+            Message.objects.filter(created_at__gte=since)
+            .order_by("created_at", "pk")
+            .values_list("room_id", "sender_id", "recipient_id", "created_at")
+        )
+        for row in recent.iterator(chunk_size=5000):
+            if row[1] in landlord_ids:
+                by_landlord[row[1]].append(row)
+            if row[2] in landlord_ids and row[2] != row[1]:
+                by_landlord[row[2]].append(row)
         to_update = []
-
         for profile in landlords:
             landlord_id = profile.user_id
-
-            messages = (
-                Message.objects.filter(created_at__gte=since)
-                .filter(Q(sender_id=landlord_id) | Q(recipient_id=landlord_id))
-                .order_by("created_at")
-                .values("room_id", "sender_id", "recipient_id", "created_at")
-            )
-
+            messages = by_landlord.get(landlord_id, ())
             # One "thread" per (room, tenant) pair - matches how
             # conversation_thread already scopes a conversation. Walking
             # messages in chronological order and only ever recording the
@@ -51,18 +56,18 @@ class Command(BaseCommand):
             # is what makes this "time to first reply", not just "time
             # between any two messages".
             threads = {}
-            for m in messages:
-                is_from_landlord = m["sender_id"] == landlord_id
-                other_id = m["recipient_id"] if is_from_landlord else m["sender_id"]
+            for room_id, sender_id, recipient_id, created_at in messages:
+                is_from_landlord = sender_id == landlord_id
+                other_id = recipient_id if is_from_landlord else sender_id
                 thread = threads.setdefault(
-                    (m["room_id"], other_id), {"tenant_first": None, "landlord_reply": None}
+                    (room_id, other_id), {"tenant_first": None, "landlord_reply": None}
                 )
 
                 if is_from_landlord:
                     if thread["tenant_first"] is not None and thread["landlord_reply"] is None:
-                        thread["landlord_reply"] = m["created_at"]
+                        thread["landlord_reply"] = created_at
                 elif thread["tenant_first"] is None:
-                    thread["tenant_first"] = m["created_at"]
+                    thread["tenant_first"] = created_at
 
             response_minutes = []
             replied = 0

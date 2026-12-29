@@ -16,6 +16,9 @@ lowest quality that still looks right, and srcset lets a small phone take
 a small file. Anything that isn't a Cloudinary resource (local files in
 development, a plain URL) is returned unchanged.
 """
+from itertools import islice
+
+import cloudinary
 from django import template
 
 register = template.Library()
@@ -60,15 +63,42 @@ def _plain_url(image) -> str:
         return ""
 
 
+# Built links, remembered per worker. A Browse page needs about 370 of
+# them (every size of every card photo) and building one takes the
+# Cloudinary library ~0.2 ms, which was over half the time a Browse page
+# took. A photo's links never change: a new upload gets a new version, and
+# the version is part of the key. Oldest entries are dropped past the cap
+# (~20,000 links, a few MB).
+_URL_CACHE: dict[tuple, str] = {}
+_URL_CACHE_MAX = 20_000
+
+
+def _remember(key: tuple, url: str) -> None:
+    if len(_URL_CACHE) >= _URL_CACHE_MAX:
+        for old in list(islice(_URL_CACHE, _URL_CACHE_MAX // 10)):
+            _URL_CACHE.pop(old, None)
+    _URL_CACHE[key] = url
+
+
 def _build(image, preset, width=None) -> str:
     if not image:
         return ""
     build_url = getattr(image, "build_url", None)
-    if callable(build_url) and getattr(image, "public_id", None):
-        try:
-            return str(build_url(**_options(preset, width)))
-        except Exception:  # noqa: BLE001 - never break a page over an image URL
-            return _plain_url(image)
+    public_id = getattr(image, "public_id", None)
+    if callable(build_url) and public_id:
+        key = (
+            cloudinary.config().cloud_name, public_id, getattr(image, "version", None),
+            getattr(image, "format", None), getattr(image, "type", None),
+            getattr(image, "resource_type", None), preset, width,
+        )
+        url = _URL_CACHE.get(key)
+        if url is None:
+            try:
+                url = str(build_url(**_options(preset, width)))
+            except Exception:  # noqa: BLE001 - never break a page over an image URL
+                return _plain_url(image)
+            _remember(key, url)
+        return url
     return _plain_url(image)
 
 
