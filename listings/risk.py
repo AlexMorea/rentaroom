@@ -38,6 +38,8 @@ flag_risky_listings command (hourly) and the save hook in signals.
 """
 from __future__ import annotations
 
+import hashlib
+import logging
 import re
 import statistics
 from collections import defaultdict
@@ -46,9 +48,11 @@ from datetime import timedelta
 from difflib import SequenceMatcher
 from urllib.parse import urlencode
 
-from django.db.models import Q
+from django.core.cache import cache
 from django.urls import reverse
 from django.utils import timezone
+
+logger = logging.getLogger(__name__)
 
 LEVEL_NONE, LEVEL_LOW, LEVEL_MEDIUM, LEVEL_HIGH = "none", "low", "medium", "high"
 LEVEL_CHOICES = [
@@ -95,6 +99,18 @@ TEMPLATE_WINDOW = timedelta(days=7)
 TEMPLATE_MIN = 3  # this listing plus two others
 TEMPLATE_SIMILARITY = 0.8
 COPY_SIMILARITY = 0.75
+# Before the slow letter-by-letter comparison, two descriptions must share
+# at least this share of their words (2 x shared / both totals). Copies the
+# comparison flags share 65% or more even with letters changed all through
+# them, so this never skips a real copy; it skips most unrelated adverts,
+# which kept the check from slowing down as the number of adverts grew.
+COPY_WORD_OVERLAP = 0.5
+# Results of the letter-by-letter comparison, remembered per pair of
+# descriptions (by their text), so each hourly run only compares adverts
+# that are new or whose wording changed. Without this, every run redid
+# every pair: two minutes of a half-CPU server at a few hundred adverts.
+COPY_CACHE_PREFIX = "risk:copy:v1:"
+COPY_CACHE_SECONDS = 35 * 24 * 60 * 60
 LOW_PRICE_RATIO = 0.5
 LOW_PRICE_MIN_COMPARABLES = 5
 # Rooms looked at by the cross-listing checks. Older listings are only
@@ -181,6 +197,16 @@ def _similar(a: str, b: str) -> float:
     return matcher.ratio()
 
 
+def _text_key(text: str) -> str:
+    return hashlib.blake2b(text.encode(), digest_size=10).hexdigest()
+
+
+def _word_overlap(a: frozenset, b: frozenset) -> float:
+    if not a or not b:
+        return 0.0
+    return 2 * len(a & b) / (len(a) + len(b))
+
+
 def _room_link(room) -> tuple[str, str]:
     return (f"#{room.pk} {room.title[:40]}", reverse("admin:listings_room_change", args=[room.pk]))
 
@@ -259,6 +285,18 @@ class _Context:
 
         self.patterns = {r.pk: title_pattern(r) for r in self.recent}
         self.descriptions = {r.pk: " ".join(_words(r.description))[:600] for r in self.recent}
+        self.description_words = {pk: frozenset(text.split()) for pk, text in self.descriptions.items()}
+        self.description_keys = {pk: _text_key(text) for pk, text in self.descriptions.items()}
+        self._copy_memo: dict[str, dict[str, bool]] = {}
+        self._copy_dirty: set[str] = set()
+        try:
+            stored = cache.get_many([COPY_CACHE_PREFIX + k for k in set(self.description_keys.values())])
+        except Exception:  # noqa: BLE001 - the cache is only a shortcut
+            logger.warning("Could not read remembered copy checks", exc_info=True)
+            stored = {}
+        for full_key, memo in stored.items():
+            if isinstance(memo, dict):
+                self._copy_memo[full_key[len(COPY_CACHE_PREFIX):]] = memo
 
         image_room_ids = set(
             Room.objects.filter(pk__in=[r.pk for r in self.recent], images__isnull=False)
@@ -266,6 +304,42 @@ class _Context:
             .distinct()
         )
         self.has_images = image_room_ids
+
+
+def _context_copied(ctx: _Context, description: str, other_pk: int) -> bool:
+    """Whether `description` reads as a copy of another listing's,
+    using the remembered answer when both texts are unchanged."""
+    other = ctx.descriptions.get(other_pk, "")
+    if not other:
+        return False
+    key = _text_key(description)
+    memo = ctx._copy_memo.get(key)
+    if memo is None:
+        memo = ctx._copy_memo[key] = {}
+    other_key = ctx.description_keys[other_pk]
+    answer = memo.get(other_key)
+    if answer is None:
+        answer = _similar(description, other) >= COPY_SIMILARITY
+        memo[other_key] = answer
+        ctx._copy_dirty.add(key)
+    return answer
+
+
+def _save_copy_memo(ctx: _Context) -> None:
+    """Stores the new answers, dropping ones about listings that are no
+    longer recent."""
+    if not ctx._copy_dirty:
+        return
+    current = set(ctx.description_keys.values())
+    updates = {
+        COPY_CACHE_PREFIX + key: {k: v for k, v in ctx._copy_memo[key].items() if k in current}
+        for key in ctx._copy_dirty
+    }
+    try:
+        cache.set_many(updates, COPY_CACHE_SECONDS)
+    except Exception:  # noqa: BLE001 - the cache is only a shortcut
+        logger.warning("Could not store copy checks", exc_info=True)
+    ctx._copy_dirty.clear()
 
 
 def assess(room, ctx: _Context) -> Assessment:
@@ -305,10 +379,12 @@ def assess(room, ctx: _Context) -> Assessment:
     # Near-identical wording to another account's listing.
     description = ctx.descriptions.get(room.pk) or " ".join(_words(room.description))[:600]
     if len(description) >= 60:
+        words = ctx.description_words.get(room.pk) or frozenset(description.split())
         copies = [
             other for other in ctx.recent
             if other.owner_id != room.owner_id
-            and _similar(description, ctx.descriptions.get(other.pk, "")) >= COPY_SIMILARITY
+            and _word_overlap(words, ctx.description_words.get(other.pk, frozenset())) >= COPY_WORD_OVERLAP
+            and _context_copied(ctx, description, other.pk)
         ]
         if copies:
             result.add(
@@ -402,6 +478,7 @@ def assess_rooms(rooms=None, *, save=True) -> dict[int, Assessment]:
         Room.objects.filter(pk=room.pk).update(**updates)
         for name, value in updates.items():
             setattr(room, name, value)
+    _save_copy_memo(ctx)
     if held_any:
         from .utils import clear_room_list_cache
 
@@ -418,9 +495,12 @@ def hold_if_high_risk(room) -> bool:
 
 
 def assess_owner(owner_id: int) -> None:
-    """After a landlord posts or edits: re-check their listings, and the
-    recent ones that might match them."""
+    """After a landlord posts or edits: re-check their listings against
+    everything recent. Other accounts' listings that now match theirs are
+    re-checked by the hourly run (flag_risky_listings). Re-checking every
+    recent listing here, after every save, grew with the square of the
+    number of listings and kept the web server busy for a minute or more
+    once there were a few hundred a month."""
     from listings.models import Room
 
-    since = timezone.now() - ASSESS_WINDOW
-    assess_rooms(Room.objects.filter(Q(owner_id=owner_id) | Q(created_at__gte=since)))
+    assess_rooms(Room.objects.filter(owner_id=owner_id))

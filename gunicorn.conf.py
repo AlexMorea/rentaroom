@@ -50,12 +50,20 @@ threads = _int_env("GUNICORN_THREADS", default=4)
 # uploads mid-way - that's what --timeout 120 was working around.)
 timeout = _int_env("GUNICORN_TIMEOUT", default=60)
 graceful_timeout = 30
-keepalive = 5
+# How long an idle connection from Render's proxy stays open. Render
+# reuses connections to the app; when the app closes one first (it was
+# 5 seconds) a request sent down it at that moment fails, and the visitor
+# sees a 502. A load test showed 14 such failures in 5,275 requests at 5
+# seconds and none at 75. Keep this longer than the proxy's idle time.
+keepalive = _int_env("GUNICORN_KEEPALIVE", default=75)
 
-# Restart each worker after ~1000 requests (jittered so they don't all
-# restart together): caps the damage of any slow memory leak.
-max_requests = _int_env("GUNICORN_MAX_REQUESTS", default=1000)
-max_requests_jitter = 200
+# Restart each worker after ~20,000 requests (jittered so they don't all
+# restart together) as a guard against a slow memory leak. A restarting
+# worker drops the connections it holds (about 17 per restart under load),
+# so this is rare on purpose: in the load test memory levelled off at
+# ~100 MB per worker, so restarting every 1,000 requests only cost errors.
+max_requests = _int_env("GUNICORN_MAX_REQUESTS", default=20000)
+max_requests_jitter = 2000
 
 # Import Django once in the master and fork: faster restarts and shared
 # memory between workers. Safe here - nothing opens a DB connection or

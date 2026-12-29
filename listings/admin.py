@@ -581,8 +581,25 @@ class ReviewAdmin(admin.ModelAdmin):
 class ScheduledJobRunAdmin(admin.ModelAdmin):
     """Read-only view of when each scheduled job last ran."""
 
-    list_display = ("name", "last_started_at", "last_finished_at", "last_ok")
-    readonly_fields = ("name", "last_started_at", "last_finished_at", "last_ok", "last_error")
+    list_display = ("name", "last_started_at", "last_finished_at", "took", "last_ok")
+    readonly_fields = ("name", "last_started_at", "last_finished_at", "took", "last_ok", "last_error")
+
+    @admin.display(description="Took")
+    def took(self, obj):
+        """How long the last run took. These jobs run inside the web
+        server, so one that starts taking minutes is the sign to move the
+        jobs to their own server (docs/scaling_runbook.md)."""
+        start, end = obj.last_started_at, obj.last_finished_at
+        if not start:
+            return "-"
+        if not end or end < start:
+            return "Running"
+        seconds = (end - start).total_seconds()
+        if seconds < 10:
+            return f"{seconds:.1f} s"
+        if seconds < 60:
+            return f"{seconds:.0f} s"
+        return f"{int(seconds // 60)} min {int(seconds % 60)} s"
 
     def has_add_permission(self, request):
         return False

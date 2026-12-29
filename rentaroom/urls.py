@@ -3,6 +3,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path
+from django.views.decorators.cache import cache_page
 
 from listings import views as listings_views
 from listings.sitemaps import RoomSitemap, StaticViewSitemap
@@ -22,7 +23,9 @@ urlpatterns = [
     path("service-worker.js", listings_views.service_worker_view, name="service_worker"),
     path("robots.txt", listings_views.robots_txt, name="robots_txt"),
     path(".well-known/assetlinks.json", listings_views.assetlinks_json, name="assetlinks_json"),
-    path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
+    # Built from every live advert (about 0.3 s at 5,000 adverts) and read
+    # mostly by search-engine bots, so it's kept for an hour.
+    path("sitemap.xml", cache_page(60 * 60)(sitemap), {"sitemaps": sitemaps}, name="sitemap"),
     path("", include("listings.urls")),
     path("accounts/", include("accounts.urls")),
     path("services/", include("services.urls")),
