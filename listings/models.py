@@ -801,8 +801,12 @@ class RoomImage(models.Model):
 
     def clean(self):
 
-        # HARD LIMIT
-        if self.room.images.exclude(pk=self.pk).count() >= 10:
+        # HARD LIMIT. Only once the room is saved: adding a room with photos
+        # in the admin checks each photo before the room exists, and asking
+        # an unsaved room for its photos crashed the Save (a 500).
+        if self.room_id is None:
+            return
+        if RoomImage.objects.filter(room_id=self.room_id).exclude(pk=self.pk).count() >= 10:
             raise ValidationError("Maximum 10 images allowed per room.")
 
     def save(self, *args, **kwargs):
