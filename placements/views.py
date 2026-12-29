@@ -9,6 +9,7 @@ from listings.views import is_landlord
 
 from .forms import MoveInConfirmationForm, PlacementUpdateForm
 from .models import Placement, Waitlist
+from .waitlist_alerts import alert_landlord_of_join
 
 
 def is_tenant(user):
@@ -123,6 +124,7 @@ def join_waitlist(request, room_id):
         created = True
 
     if created:
+        alert_landlord_of_join(entry)
         messages.success(
             request,
             f"You're number {entry.position} in line for \"{room.title}\". "

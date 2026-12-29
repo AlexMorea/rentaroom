@@ -632,7 +632,7 @@ def room_detail(request, pk):
     # Fully occupied but still listed (is_available stays True so it
     # keeps showing up while landlords build a waitlist ahead of the
     # room actually re-opening - see Room.availability_status "from").
-    room_is_full = not room.is_available or room.available_units <= 0
+    room_is_full = room.is_full
     waitlist_entry = None
     waitlist_count = 0
     if room_is_full:

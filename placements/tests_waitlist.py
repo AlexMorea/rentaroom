@@ -289,3 +289,110 @@ class TenantProfileViewTests(TestCase):
         self.client.force_login(self.engaged_tenant)
         resp = self.client.get(reverse("tenant_profile", args=[self.stranger_tenant.id]))
         self.assertEqual(resp.status_code, 302)  # user_passes_test redirects non-landlords
+
+
+class LandlordWaitlistAlertTests(TestCase):
+    """Landlords hear when tenants join the waitlist for a full room, and
+    see how many are waiting, without being flooded."""
+
+    def setUp(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        self.landlord = User.objects.create_user(
+            username="alert_landlord", password="p", email="landlord@example.com", first_name="Thabo",
+        )
+        Profile.objects.filter(user=self.landlord).update(role="landlord")
+        self.room = make_full_room(self.landlord, title="Backroom in Soshanguve")
+        self.tenants = []
+        for i, name in enumerate(["Lerato", "Sipho", "Naledi"]):
+            tenant = User.objects.create_user(username=f"alert_t{i}", password="p", email=f"t{i}@example.com",
+                                              first_name=name)
+            Profile.objects.filter(user=tenant).update(role="tenant")
+            self.tenants.append(tenant)
+
+    def join(self, tenant, room=None):
+        self.client.force_login(tenant)
+        self.client.post(reverse("placements:join_waitlist", args=[(room or self.room).id]))
+
+    def landlord_emails(self):
+        return [m for m in mail.outbox if m.to == ["landlord@example.com"]]
+
+    def test_landlord_is_emailed_when_a_tenant_joins(self):
+        from unittest.mock import patch
+
+        with patch("placements.waitlist_alerts.notify_user") as push:
+            self.join(self.tenants[0])
+
+        emails = self.landlord_emails()
+        self.assertEqual(len(emails), 1)
+        self.assertEqual(emails[0].subject, 'Lerato joined the waitlist for "Backroom in Soshanguve"')
+        html = emails[0].alternatives[0][0] if emails[0].alternatives else emails[0].body
+        self.assertIn("1 person", html)
+        self.assertIn(reverse("placements:room_waitlist", args=[self.room.id]), html)
+        push.assert_called_once()
+        self.assertIn("1 person is waiting now", push.call_args.kwargs["body"])
+
+    def test_at_most_one_alert_a_day(self):
+        from unittest.mock import patch
+
+        with patch("placements.waitlist_alerts.notify_user") as push:
+            for tenant in self.tenants:
+                self.join(tenant)
+            other_room = make_full_room(self.landlord, title="Second room")
+            self.join(self.tenants[0], other_room)
+
+        self.assertEqual(len(self.landlord_emails()), 1)
+        self.assertEqual(push.call_count, 1)
+        # Every join still counts.
+        self.assertEqual(Waitlist.objects.filter(room__owner=self.landlord, status=Waitlist.STATUS_WAITING).count(), 4)
+
+    def test_tapping_join_twice_does_not_alert_again(self):
+        from django.core.cache import cache
+
+        self.join(self.tenants[0])
+        cache.clear()  # even after the daily limit resets
+        self.join(self.tenants[0])
+
+        self.assertEqual(len(self.landlord_emails()), 1)
+
+    def test_dashboard_shows_how_many_are_waiting(self):
+        for tenant in self.tenants:
+            self.join(tenant)
+        self.client.force_login(self.landlord)
+
+        html = self.client.get(reverse("dashboard")).content.decode()
+
+        self.assertIn("3 tenants waiting for your full room", html)
+        self.assertIn("3 joined in the last 7 days.", html)
+        self.assertIn("Backroom in Soshanguve", html)
+        self.assertIn("3 waiting · 3 new", html)
+        self.assertIn(reverse("placements:room_waitlist", args=[self.room.id]), html)
+
+    def test_dashboard_has_no_banner_when_nobody_is_waiting(self):
+        self.client.force_login(self.landlord)
+
+        html = self.client.get(reverse("dashboard")).content.decode()
+
+        self.assertNotIn("ld-waitlist", html)
+
+    def test_weekly_email_says_how_many_are_waiting(self):
+        from unittest.mock import patch
+
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        for tenant in self.tenants[:2]:
+            self.join(tenant)
+        mail.outbox.clear()
+
+        with patch("listings.management.commands.send_landlord_digest.notify_user") as push:
+            call_command("send_landlord_digest", "--force", stdout=StringIO())
+
+        digest = [m for m in self.landlord_emails() if m.subject == "Your week on Rooms4You"]
+        self.assertEqual(len(digest), 1)
+        html = digest[0].alternatives[0][0] if digest[0].alternatives else digest[0].body
+        self.assertIn("2 tenants waiting for your full room", html)
+        self.assertIn("Backroom in Soshanguve", html)
+        self.assertIn("2 tenants waiting for your full rooms.", push.call_args.kwargs["body"])

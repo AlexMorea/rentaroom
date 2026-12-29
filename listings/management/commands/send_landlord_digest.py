@@ -4,6 +4,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.push import notify_user
+from placements.waitlist_alerts import waiting_summary
 from listings.models import Profile, Room
 from utils.email import send_template_email
 
@@ -109,12 +110,14 @@ class Command(BaseCommand):
             "favorites": sum(r.favorites_count for r in rooms),
         }
         stale_rooms = [r for r in rooms if r.is_stale]
+        waitlist = waiting_summary(user)
 
         context = {
             "user": user,
             "rooms": rooms,
             "totals": totals,
             "stale_rooms": stale_rooms,
+            "waitlist": waitlist,
             "tip": tip,
             "year": timezone.now().year,
         }
@@ -128,6 +131,8 @@ class Command(BaseCommand):
             )
 
         body = f"{_count(totals['contacts'], 'contact')}, {_count(totals['views'], 'view')} this week."
+        if waitlist["total"]:
+            body += f" {_count(waitlist['total'], 'tenant')} waiting for your full rooms."
         if stale_rooms:
             verb = "needs" if len(stale_rooms) == 1 else "need"
             body += f" {_count(len(stale_rooms), 'advert')} {verb} confirming."

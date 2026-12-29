@@ -38,7 +38,7 @@
 <script>
   // Try auto-open once (mobile-friendly)
   setTimeout(() => {
-    window.location.href = "{{ link }}";
+    window.location.href = "{{ link|escapejs }}";
   }, 200);
 </script>
 
