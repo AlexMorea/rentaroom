@@ -3,7 +3,6 @@ import re
 from datetime import timedelta
 from typing import ClassVar
 
-from cloudinary import uploader
 from cloudinary.models import CloudinaryField
 from django.conf import settings
 from django.contrib.auth.models import User
@@ -15,6 +14,8 @@ from django.db.models.functions import Lower
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 from django.utils import timezone
+
+from utils.cloudinary_files import delete_stored_image
 
 from .risk import LEVEL_CHOICES as RISK_LEVEL_CHOICES
 
@@ -865,33 +866,9 @@ def refresh_room_list_on_photo_change(sender, instance, **kwargs):
 
 @receiver(post_delete, sender=RoomImage)
 def delete_room_image(sender, instance, **kwargs):
-    # Safely remove the stored image. CloudinaryField may provide a FieldFile
-    # with a .delete() method or a CloudinaryResource without it. Handle both.
-    if not instance.image:
-        return
-
-    # Prefer built-in delete when available (FileField/FieldFile)
-    if hasattr(instance.image, "delete"):
-        try:
-            instance.image.delete(save=False)
-            return
-        except (AttributeError, OSError, TypeError, ValueError) as exc:
-            # fallback to uploader below
-            logger.warning("Unable to delete room image through its field: %s", exc)
-
-    # Try to obtain a public_id or name for CloudinaryResource/string
-    public_id = None
-    if hasattr(instance.image, "public_id") and instance.image.public_id:
-        public_id = instance.image.public_id
-    elif hasattr(instance.image, "name") and instance.image.name:
-        public_id = instance.image.name
-
-    if public_id:
-        try:
-            uploader.destroy(public_id, invalidate=True, resource_type="image")
-        except (AttributeError, OSError, TypeError, ValueError) as exc:
-            # best-effort; don't raise during post_delete signal
-            logger.warning("Unable to delete room image from Cloudinary: %s", exc)
+    """Removes the photo's file from Cloudinary, best-effort (see
+    utils/cloudinary_files.py)."""
+    delete_stored_image(instance)
 
 class Favorite(models.Model):
     # tenant saves (favoured) rooms
