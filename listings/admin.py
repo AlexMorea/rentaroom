@@ -10,7 +10,7 @@ from django.utils.html import format_html, format_html_join
 from accounts.moderation import suspend_account
 from trust.models import FraudReport
 
-from .models import Profile, Review, Room, RoomImage, ScheduledJobRun
+from .models import SIGNED_UP, Profile, Review, Room, RoomImage, ScheduledJobRun
 from .utils import clear_room_list_cache
 
 _OPEN_REPORT_STATUSES = (FraudReport.STATUS_NEW, FraudReport.STATUS_INVESTIGATING)
@@ -378,6 +378,36 @@ def _users_sharing_a_device():
     return shared
 
 
+class HomePageCountFilter(admin.SimpleListFilter):
+    """Who the home page's "People signed up" counts, and why everyone
+    else isn't counted. Each option shows how many accounts it covers, so
+    the home page number can be checked against it (the home page
+    refreshes its numbers every 5 minutes)."""
+
+    title = "home page numbers"
+    parameter_name = "home_count"
+
+    GROUPS = {
+        "counted": ("Counted as signed up", SIGNED_UP),
+        "staff": ("Not counted: staff", Q(user__is_staff=True)),
+        "unfinished": ("Not counted: sign-up not finished", Q(user__is_staff=False, is_email_verified=False)),
+        "closed": (
+            "Not counted: closed or suspended",
+            Q(user__is_staff=False, is_email_verified=True, user__is_active=False),
+        ),
+    }
+
+    def lookups(self, request, model_admin):
+        counts = Profile.objects.aggregate(
+            **{key: Count("pk", filter=condition) for key, (_label, condition) in self.GROUPS.items()}
+        )
+        return [(key, f"{label} ({counts[key]})") for key, (label, _condition) in self.GROUPS.items()]
+
+    def queryset(self, request, queryset):
+        group = self.GROUPS.get(self.value() or "")
+        return queryset.filter(group[1]) if group else queryset
+
+
 class SharedDeviceFilter(admin.SimpleListFilter):
     title = "browser shared with other accounts"
     parameter_name = "shared_device"
@@ -422,6 +452,7 @@ class ProfileAdmin(admin.ModelAdmin):
     )
 
     list_filter = (
+        HomePageCountFilter,
         SharedPhoneFilter,
         SharedDeviceFilter,
         "role",
