@@ -9,7 +9,7 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
-from django.db.models import Avg
+from django.db.models import Avg, Q
 from django.db.models.functions import Lower
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
@@ -387,6 +387,14 @@ class Review(models.Model):
 
     def __str__(self):
         return f"{self.rating}⭐ for {self.room.title}"
+
+
+# Who the home page counts under "People signed up" (and, with
+# role="landlord", "Landlords and agents"): finished sign-up (email code,
+# Google, or "Verify sign-up manually" in the admin), account open (not
+# closed or suspended), and not staff. The Profiles admin has a "Home page
+# numbers" filter that shows who is and isn't counted, and why.
+SIGNED_UP = Q(is_email_verified=True, user__is_active=True, user__is_staff=False)
 
 
 class Profile(models.Model):
