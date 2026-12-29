@@ -94,7 +94,11 @@ class GuestHouseImage(models.Model):
         ordering = ("order", "created_at")
 
     def clean(self):
-        if self.guesthouse.images.exclude(pk=self.pk).count() >= 15:
+        # Only once the guest house is saved: asking an unsaved one for its
+        # photos crashes (see RoomImage.clean).
+        if self.guesthouse_id is None:
+            return
+        if GuestHouseImage.objects.filter(guesthouse_id=self.guesthouse_id).exclude(pk=self.pk).count() >= 15:
             raise ValidationError("An advert can have up to 15 photos.")
 
     def __str__(self):
