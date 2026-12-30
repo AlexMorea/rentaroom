@@ -689,6 +689,22 @@ GUARDIAN4YOU_OPEN = env_bool("GUARDIAN4YOU_OPEN", "False")
 # Flip BOOSTS_ENABLED=1 on launch day.
 BOOSTS_ENABLED = env_bool("BOOSTS_ENABLED", "False")
 
+# Property management with our licensed partner. OFF until the agreement
+# is signed. While off: the management page and request form answer 404
+# to the public (staff can preview them), the "Managed" badge never
+# shows, and the site keeps saying we never collect rent or deposits.
+# Before setting MANAGEMENT_ENABLED=1 on Render, fill in the partner's
+# PPRA and Fidelity Fund certificate numbers and, once agreed, the fee.
+MANAGEMENT_ENABLED = env_bool("MANAGEMENT_ENABLED", "False")
+MANAGEMENT_PARTNER_NAME = os.environ.get("MANAGEMENT_PARTNER_NAME", "Kyalami Property Group").strip()
+MANAGEMENT_PARTNER_PPRA_NUMBER = os.environ.get("MANAGEMENT_PARTNER_PPRA_NUMBER", "").strip()
+MANAGEMENT_PARTNER_FFC_NUMBER = os.environ.get("MANAGEMENT_PARTNER_FFC_NUMBER", "").strip()
+# Monthly fee per property, in Rand (whole number). Blank = the page says
+# we confirm the price on the call, before anything is signed.
+MANAGEMENT_MONTHLY_FEE = os.environ.get("MANAGEMENT_MONTHLY_FEE", "").strip()
+# Inbox that gets an email for every new management request.
+MANAGEMENT_LEADS_EMAIL = os.environ.get("MANAGEMENT_LEADS_EMAIL", "").strip() or COMPANY_EMAIL
+
 # Online payments (Pro and Boosts) are off until this is set to 1 on
 # Render. Having PayFast credentials isn't enough: until PayFast activates
 # the merchant account, its checkout answers "This merchant account is

@@ -185,7 +185,9 @@
 
             <p>
 
-                Rooms4You doesn't collect rent or deposits.
+                {% if MANAGEMENT_ENABLED %}Rooms4You never collects rent or deposits into its own account or a personal account.
+                For rooms marked Managed, rent and deposits are paid only into {{ MANAGEMENT_PARTNER }}'s trust account,
+                and the account details are in your signed lease.{% else %}Rooms4You doesn't collect rent or deposits.{% endif %}
 
             </p>
 

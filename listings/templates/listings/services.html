@@ -12,7 +12,8 @@
   <p class="sv-lead">
     Rooms4You is a South African room and rental app. Tenants find a room and contact the landlord or agent
     directly. <strong>Tenants never pay, advertising is free</strong>, and there's no commission and no
-    move-in fee. We're a place to advertise rooms, not an agency.
+    move-in fee. {% if MANAGEMENT_ENABLED %}We're a place to advertise rooms, and for landlords who want it, we also manage their
+    property with {{ MANAGEMENT_PARTNER }}.{% else %}We're a place to advertise rooms, not an agency.{% endif %}
   </p>
 
   <div class="sv-grid">
@@ -28,7 +29,7 @@
       <ul class="sv-list">
         <li><strong>Search and filter</strong> rooms by area, price and room type</li>
         <li><strong>Verified badge</strong> on landlords and agents our team has checked</li>
-        <li><strong>Contact directly</strong> by call, WhatsApp or in-app chat. We never ask you for money</li>
+        <li><strong>Contact directly</strong> by call, WhatsApp or in-app chat. {% if MANAGEMENT_ENABLED %}Finding a room is free, and we never ask you to pay into a personal account{% else %}We never ask you for money{% endif %}</li>
         <li><strong>Real response times</strong>: see how fast a landlord actually replies</li>
         <li><strong>Save rooms and join waitlists</strong> for full rooms, and get notified when they open</li>
       </ul>
@@ -41,7 +42,7 @@
         <span class="sv-icon" aria-hidden="true">🏠</span>
         <div>
           <h2>For landlords, agents &amp; agencies</h2>
-          <p class="sv-price">Free to list · optional paid extras</p>
+          <p class="sv-price">Free to advertise · optional paid extras</p>
         </div>
       </div>
       <ul class="sv-list">
@@ -60,14 +61,38 @@
     </section>
   </div>
 
+  {% if MANAGEMENT_ENABLED %}
+  <!-- PROPERTY MANAGEMENT -->
+  <section class="form-card sv-card sv-manage" aria-labelledby="svManage">
+    <div class="sv-card-head">
+      <span class="sv-icon" aria-hidden="true">🔑</span>
+      <div>
+        <h2 id="svManage">Property management for landlords</h2>
+        <p class="sv-price">Optional · a monthly fee per property</p>
+      </div>
+    </div>
+    <ul class="sv-list">
+      <li><strong>Tenants found and checked</strong>, with a proper lease</li>
+      <li><strong>Rent collected</strong> into {{ MANAGEMENT_PARTNER }}'s trust account, with a monthly statement</li>
+      <li><strong>Regular inspections</strong> and help with late rent</li>
+      <li>Done with <strong>{{ MANAGEMENT_PARTNER }}</strong>, a registered property practitioner</li>
+    </ul>
+    <div class="sv-btn-row">
+      <a class="btn-primary sv-btn" href="{% url 'property_management' %}">How it works</a>
+    </div>
+  </section>
+  {% endif %}
+
   <!-- HOW WE MAKE MONEY -->
   <section class="form-card sv-money" aria-labelledby="svMoney">
     <h2 id="svMoney">How we make money</h2>
     <p>
-      Only from the two optional extras above, <strong>Boosts</strong> and <strong>Pro</strong>, which landlords
-      and agents can choose to buy.{% if not BOOSTS_ENABLED %} Neither is being paid for yet: Boosts go on sale on 1 February 2027,
+      {% if MANAGEMENT_ENABLED %}From <strong>property management</strong>, a monthly fee paid by landlords who choose it, and from
+      the two optional extras above, <strong>Boosts</strong> and <strong>Pro</strong>.{% else %}Only from the two optional extras above, <strong>Boosts</strong> and <strong>Pro</strong>, which landlords
+      and agents can choose to buy.{% endif %}{% if not BOOSTS_ENABLED %} Neither is being paid for yet: Boosts go on sale on 1 February 2027,
       and Founding members get Pro free until {{ founding_free_until|date:"j F Y" }}.{% endif %}
-      We never take a cut of rent, never collect deposits, and never charge tenants.
+      {% if MANAGEMENT_ENABLED %}We never charge tenants and never take a cut of a landlord's rent. For managed properties, rent and
+      deposits are paid into {{ MANAGEMENT_PARTNER }}'s trust account, never into Rooms4You's own or a personal account.{% else %}We never take a cut of rent, never collect deposits, and never charge tenants.{% endif %}
     </p>
     <a class="sv-money-link" href="{% url 'pricing_refunds' %}#money">Full pricing and how it works →</a>
   </section>

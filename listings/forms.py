@@ -13,7 +13,7 @@ from django.utils import timezone
 from accounts.models import Membership
 
 from .contact_text import contact_error
-from .models import Profile, Room, RoomImage
+from .models import ManagementRequest, Profile, Room, RoomImage
 from .signup_resume import unfinished_state
 from .utils import (
     PHONE_INVALID_MESSAGE,
@@ -1146,3 +1146,67 @@ class BecomeLandlordForm(forms.Form):
         profile.save()
 
         Membership.objects.get_or_create(user=user)
+
+
+
+class ManagementRequestForm(forms.ModelForm):
+    """"Get my property managed" on the property management page. Only
+    asks what's needed to call the landlord back; the rest is talked
+    through on the call."""
+
+    consent = forms.BooleanField(
+        required=True,
+        error_messages={"required": "Please tick this so we can call you about it."},
+    )
+    # Honeypot, same as the contact form.
+    website = forms.CharField(required=False, widget=forms.TextInput(attrs={
+        "class": "ct-hp-input", "tabindex": "-1", "autocomplete": "off",
+    }))
+
+    class Meta:
+        model = ManagementRequest
+        fields: ClassVar[list[str]] = [
+            "name", "phone", "email", "area", "properties", "rooms",
+            "rent_collection", "best_time", "message", "consent",
+        ]
+        labels: ClassVar[dict[str, str]] = {
+            "name": "Your name",
+            "phone": "Phone number",
+            "email": "Email",
+            "area": "Where is the property?",
+            "properties": "How many properties?",
+            "rooms": "How many rooms do you rent out?",
+            "rent_collection": "How do tenants pay you now?",
+            "best_time": "Best time to call you",
+            "message": "Anything else we should know?",
+        }
+        error_messages: ClassVar[dict] = {
+            "name": {"required": "Please enter your name."},
+            "phone": {"required": "Please enter a number we can call."},
+            "area": {"required": "Please tell us the township or suburb."},
+            "rooms": {"required": "Please tell us how many rooms."},
+            "rent_collection": {"required": "Please choose one."},
+        }
+        widgets: ClassVar[dict] = {
+            "name": forms.TextInput(attrs={"class": "input", "autocomplete": "name"}),
+            "phone": forms.TextInput(attrs={
+                "class": "input", "inputmode": "tel", "autocomplete": "tel", "placeholder": "e.g. 082 123 4567",
+            }),
+            "email": forms.EmailInput(attrs={"class": "input", "autocomplete": "email"}),
+            "area": forms.TextInput(attrs={"class": "input", "placeholder": "e.g. Mamelodi East"}),
+            "properties": forms.NumberInput(attrs={"class": "input", "min": 1, "max": 500, "inputmode": "numeric"}),
+            "rooms": forms.NumberInput(attrs={"class": "input", "min": 1, "max": 2000, "inputmode": "numeric"}),
+            "rent_collection": forms.Select(attrs={"class": "input"}),
+            "best_time": forms.TextInput(attrs={"class": "input", "placeholder": "e.g. Weekdays after 5pm"}),
+            "message": forms.Textarea(attrs={"class": "input", "rows": 3, "maxlength": 1000}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Choose one first, so nobody sends the first option by accident.
+        self.fields["rent_collection"].choices = [("", "Choose one"), *ManagementRequest.RENT_COLLECTION_CHOICES]
+
+    def clean(self):
+        cleaned = super().clean()
+        _clean_phone_fields(self, cleaned, ["phone"])
+        return cleaned

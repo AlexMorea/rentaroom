@@ -211,7 +211,7 @@
 
         <p>
 
-            We put tenants in touch with landlords and agents. You pay rent and deposits directly to the landlord. We don't collect or hold any.
+            We put tenants in touch with landlords and agents. {% if MANAGEMENT_ENABLED %}For most rooms you pay rent and deposits directly to the landlord. For rooms marked Managed, you pay only into {{ MANAGEMENT_PARTNER }}'s trust account, as set out in your lease. Rooms4You never takes rent or deposits into its own account.{% else %}You pay rent and deposits directly to the landlord. We don't collect or hold any.{% endif %}
 
         </p>
 

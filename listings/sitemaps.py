@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
@@ -36,7 +37,7 @@ class StaticViewSitemap(Sitemap):
     protocol = "https"
 
     def items(self):
-        return [
+        pages = [
             "home",
             "room_list",
             "about",
@@ -47,6 +48,9 @@ class StaticViewSitemap(Sitemap):
             "terms",
             "privacy",
         ]
+        if settings.MANAGEMENT_ENABLED:
+            pages.append("property_management")
+        return pages
 
     def location(self, item):
         return reverse(item)

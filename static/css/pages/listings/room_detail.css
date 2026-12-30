@@ -43,6 +43,8 @@
 .rd-trust-ok .rd-trust-icon { background: #16a34a; }
 .rd-trust-wait { background: var(--dm-bg-fffbeb, #fffbeb); border: 1px solid rgba(245, 158, 11, 0.45); }
 .rd-trust-wait .rd-trust-icon { background: #f59e0b; }
+.rd-trust-managed { background: var(--dm-bg-eff6ff, #eff6ff); border: 1px solid rgba(11, 111, 191, 0.3); }
+.rd-trust-managed .rd-trust-icon { background: #0B6FBF; }
 .rd-price-chip {
   display: inline-flex;
   align-items: baseline;

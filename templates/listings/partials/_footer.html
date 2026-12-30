@@ -15,7 +15,7 @@
           <img src="{% static 'images/logo-reversed.png' %}" alt="Rooms4You" class="ft-logo" width="150" height="58" loading="lazy">
         </a>
         <p class="ft-about">
-          Find a room to rent, or list one for free. Contact landlords and agents directly by call,
+          Find a room to rent, or advertise one for free. Contact landlords and agents directly by call,
           WhatsApp or chat.
         </p>
 
@@ -48,6 +48,7 @@
             <li><a href="{% url 'stays:guesthouse_list' %}">Guest houses and B&amp;Bs</a></li>
             <li><a href="{% url 'register' %}?role=landlord">Advertise your room</a></li>
             <li><a href="{% url 'for_agents' %}">For agents &amp; agencies</a></li>
+            {% if MANAGEMENT_ENABLED %}<li><a href="{% url 'property_management' %}">Property management</a></li>{% endif %}
             {% comment "Hidden until Bakkie4You and Guardian4You launch" %}
             <li><a href="{% url 'services:bakkie_home' %}">Bakkie4You{% if not BAKKIE4YOU_OPEN %} <span class="ft-soon"><em>on hold</em></span>{% endif %}</a></li>
             <li><a href="{% url 'services:guardian_home' %}">Guardian4You{% if not GUARDIAN4YOU_OPEN %} <span class="ft-soon"><em>on hold</em></span>{% endif %}</a></li>
@@ -95,7 +96,7 @@
       </li>
       <li>
         <span class="ft-trust-icon" aria-hidden="true"><i class="fa-regular fa-hand"></i></span>
-        <span><strong>We never take deposits.</strong> Pay your landlord directly, and only after a viewing.</span>
+        {% if MANAGEMENT_ENABLED %}<span><strong>Never pay into a personal account.</strong> Pay only after a viewing. For Managed rooms, pay only into {{ MANAGEMENT_PARTNER }}'s trust account.</span>{% else %}<span><strong>We never take deposits.</strong> Pay your landlord directly, and only after a viewing.</span>{% endif %}
       </li>
     </ul>
 

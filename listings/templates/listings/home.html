@@ -80,7 +80,7 @@
       <p class="section-subtitle">
         Rooms4You is built only for rooms: backyard rooms, commune rooms,
         student accommodation and short stays. Search for free, then deal
-        directly with the landlord or agent. No commission, no middleman.
+        directly with the landlord or agent. {% if MANAGEMENT_ENABLED %}No commission, and tenants never pay us.{% else %}No commission, no middleman.{% endif %}
       </p>
     </div>
   </div>
@@ -221,7 +221,7 @@
 
       <div class="trust-card">
         <h3>Free to search, free to advertise</h3>
-        <p>Tenants never pay. Advertising is free, with no commission or move-in fee. We earn only from optional Boosts and Pro plans for landlords. <a href="{% url 'pricing_refunds' %}">How we make money</a></p>
+        <p>Tenants never pay. Advertising is free, with no commission or move-in fee. {% if MANAGEMENT_ENABLED %}We earn from optional Boosts and Pro plans, and from property management for landlords who choose it.{% else %}We earn only from optional Boosts and Pro plans for landlords.{% endif %} <a href="{% url 'pricing_refunds' %}">How we make money</a></p>
       </div>
 
       <div class="trust-card">

@@ -72,6 +72,12 @@
         <!-- TRUST NOTE: gentle, for every visitor. Unverified isn't an
              accusation - it means we haven't checked the details yet. -->
         {% url 'trust:verification' as verification_url %}
+        {% if MANAGEMENT_ENABLED and room.is_managed %}
+        <div class="rd-trust rd-trust-managed" role="note">
+          <span class="rd-trust-icon" aria-hidden="true">&#8962;</span>
+          <p><strong>Managed by Rooms4You.</strong> Our team looks after this property with {{ MANAGEMENT_PARTNER }}, a registered property practitioner. Pay rent and deposits only into {{ MANAGEMENT_PARTNER }}'s trust account, never into a personal account. <a href="{% url 'property_management' %}">How management works</a></p>
+        </div>
+        {% endif %}
         {% if owner_verified %}
         <div class="rd-trust rd-trust-ok" role="note">
           <span class="rd-trust-icon" aria-hidden="true">&#10003;</span>

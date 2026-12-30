@@ -21,11 +21,11 @@
       <h1 class="ag-title">Advertise your rentals on Rooms4You for <span class="ag-title-accent">free</span></h1>
       <p class="ag-lead">
         Tenants search for a room, then contact you directly by call, WhatsApp or in-app message.
-        We're a place to advertise rentals, not an agency, so we never come between you and your tenants.
+        {% if MANAGEMENT_ENABLED %}Your tenants deal with you, and we never come between you and them.{% else %}We're a place to advertise rentals, not an agency, so we never come between you and your tenants.{% endif %}
       </p>
 
       <ul class="ag-hero-points" aria-label="At a glance">
-        <li><span aria-hidden="true">✓</span> Free to list</li>
+        <li><span aria-hidden="true">✓</span> Free to advertise</li>
         <li><span aria-hidden="true">✓</span> No commission</li>
         <li><span aria-hidden="true">✓</span> Your agency's name on every advert</li>
       </ul>
@@ -62,7 +62,7 @@
       <li><span class="ag-tick" aria-hidden="true">✓</span> <span><strong>Tenants never pay</strong></span></li>
     </ul>
     <p class="ag-note">
-      We make money only from optional <strong>Boosts</strong> and <strong>Pro</strong>,
+      We make money {% if MANAGEMENT_ENABLED %}from optional <strong>Boosts</strong> and <strong>Pro</strong>, and from property management for private landlords who ask for it,{% else %}only from optional <strong>Boosts</strong> and <strong>Pro</strong>,{% endif %}
       never from your rent or your tenants. <a href="{% url 'pricing_refunds' %}#money">See pricing</a>.
     </p>
   </section>
@@ -125,12 +125,12 @@
       <p>No. You can create your account and post adverts straight away. To get the Verified badge, we need your PPRA registration or Fidelity Fund Certificate number, which we check on the public register.</p>
     </details>
     <details class="ag-faq">
-      <summary>Can several agents from one agency list?</summary>
+      <summary>Can several agents from one agency advertise?</summary>
       <p>Yes. Create an agency account for the agency's own adverts, and each agent can create their own agent account and add the agency's name. Tenants then contact the agent who advertised the room.</p>
     </details>
     <details class="ag-faq">
       <summary>Is Rooms4You an agency?</summary>
-      <p>No. We're a place to advertise rentals. Tenants deal with you directly, and we don't take commission or a move-in fee.</p>
+      <p>{% if MANAGEMENT_ENABLED %}Not for your adverts. We're a place to advertise rentals: tenants deal with you directly, and we don't take commission or a move-in fee. Separately, we manage some private landlords' properties together with {{ MANAGEMENT_PARTNER }}, a registered property practitioner.{% else %}No. We're a place to advertise rentals. Tenants deal with you directly, and we don't take commission or a move-in fee.{% endif %}</p>
     </details>
     <details class="ag-faq">
       <summary>Will you give my details to anyone?</summary>
@@ -140,7 +140,7 @@
 
   <!-- CLOSING CTA -->
   <section class="ag-card ag-end">
-    <h2 class="ag-h2">Ready to list?</h2>
+    <h2 class="ag-h2">Ready to advertise?</h2>
     <div class="ag-cta-row">
       {% if not user.is_authenticated %}
         <a class="btn-primary ag-btn" href="{% url 'register' %}?role=agency">Create an agency account</a>

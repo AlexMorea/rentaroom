@@ -319,8 +319,11 @@
         <p>
 
             Scammers are posing as landlords and asking for a deposit before a viewing.
-            Rooms4You never collects deposits. View the room, check the landlord,
-            and don't let anyone rush you into paying.
+            {% if MANAGEMENT_ENABLED %}Never pay into a personal account. For rooms marked Managed, pay only into
+            {{ MANAGEMENT_PARTNER }}'s trust account, and only after you've seen the room and signed a lease.
+            For any other room, view it, check the landlord,
+            and don't let anyone rush you into paying.{% else %}Rooms4You never collects deposits. View the room, check the landlord,
+            and don't let anyone rush you into paying.{% endif %}
 
         </p>
 

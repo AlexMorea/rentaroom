@@ -209,7 +209,7 @@
 
         <ul class="list-relaxed">
 
-            <li>✔ Rooms4You never asks tenants to send rental deposits to us.</li>
+            <li>✔ {% if MANAGEMENT_ENABLED %}Rooms4You never asks tenants to pay a deposit into its own or a personal account. For managed rooms, deposits go only into {{ MANAGEMENT_PARTNER }}'s trust account.{% else %}Rooms4You never asks tenants to send rental deposits to us.{% endif %}</li>
 
             <li>✔ We never ask for your password.</li>
 
