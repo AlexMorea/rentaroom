@@ -4,7 +4,7 @@
 >
 > **Supply deadline:** Sunday 13 December 2026, with ~150 live, verified listings
 >
-> **Tenant launch:** Monday 4 January 2027, the start of the January rush
+> **Tenant launch:** Monday 1 February 2027 (moved from Monday 4 January)
 
 This turns the Landlord Acquisition Playbook into daily action:
 
@@ -25,7 +25,7 @@ No funding needed. Everything here can be done with phones, data, a printer and 
   in the first week of January, tenants find what they need on day one.
 - **Mid-December to early January the streets go quiet** because many people
   travel home. So the hard push happens **now through 13 December**.
-- From 14 December to 3 January we keep listings fresh by phone and WhatsApp
+- From 14 December to 31 January we keep listings fresh by phone and WhatsApp
   (confirm availability, add photos) and prepare tenant marketing.
 
 ---
@@ -214,8 +214,8 @@ without their "yes". Keep the WhatsApp reply of consent.
 | 4 | 23–29 Nov | A + B + C | 30 | 105 | Churches and stokvels; month-end move-outs |
 | 5 | 30 Nov–6 Dec | A + B + C | 25 | 130 | Fill price and room-type gaps; student areas |
 | 6 | 7–13 Dec | A + B + C | 20 | **150** | Quality sweep: every listing has photos, is verified, confirmed |
-| — | 14 Dec–3 Jan | — | top-ups | 150+ | Phone and WhatsApp upkeep; tenant launch prep |
-| **Launch** | **Mon 4 Jan 2027** | | | | Tenant marketing starts, zone by zone |
+| — | 14 Dec–31 Jan | — | top-ups | 150+ | Phone and WhatsApp upkeep; tenant launch prep |
+| **Launch** | **Mon 1 Feb 2027** | | | | Tenant marketing starts, zone by zone |
 
 **Zone A** = the township where the team has the strongest connections and
 the most "Room to rent" signs. Jacob picks it today. Zones B and C are
@@ -345,7 +345,7 @@ written down, onboarding under 10 minutes.
 | Suspicious "landlord" | Don't verify. Hide the listing in admin. Use the admin **suspend account** action if it's a scam. |
 | A champion's numbers are high but quality is low | Pay only on **verified** listings, and Jacob spot-checks 3 listings per pair per week. |
 | The team is losing energy | Share every win in the group: the first landlord, the 50th listing, a nice review. Jacob calls the quietest champion personally. |
-| Landlords ask "Where are the tenants?" | Honest answer: "Launch is 4 January." Send the fortnightly broadcast. Once a zone has 40+ listings, start small tenant promos there early. |
+| Landlords ask "Where are the tenants?" | Honest answer: "Launch is 1 February." Send the fortnightly broadcast. Once a zone has 40+ listings, start small tenant promos there early. |
 
 ---
 
