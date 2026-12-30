@@ -34,7 +34,7 @@ class NoFeeWordingTests(TestCase):
     def test_boosts_are_described_as_not_on_sale_yet(self):
         resp = self.client.get(reverse("services"))
 
-        self.assertContains(resp, "On sale from 30 January 2027")
+        self.assertContains(resp, "On sale from 1 February 2027")
 
 
 class GuestHouseFeeTests(TestCase):
