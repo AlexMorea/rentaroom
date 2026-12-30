@@ -150,6 +150,16 @@ class Room(models.Model):
     held_for_review = models.BooleanField(default=False, db_index=True)
     held_for_review_at = models.DateTimeField(null=True, blank=True)
 
+    # ----------------- Property management -----------------
+    # Set by staff only (admin), never on the landlord's advert form:
+    # the property is managed by our team with our licensed partner.
+    # Shows the "Managed" badge, but only once MANAGEMENT_ENABLED is on.
+    is_managed = models.BooleanField(
+        default=False,
+        help_text="Managed by our team with our licensed partner. Shows the Managed "
+                  "badge once property management is switched on.",
+    )
+
     # ----------------- Freshness -----------------
     # When the landlord last actively confirmed this listing is accurate
     # (via the dashboard "Confirm" button, the vacancy toggle, or an
@@ -978,3 +988,59 @@ class BlockedUser(models.Model):
         return cls.objects.filter(
             models.Q(blocker=a, blocked=b) | models.Q(blocker=b, blocked=a)
         ).exists()
+
+
+class ManagementRequest(models.Model):
+    """A landlord asking us to manage their property (with our licensed
+    partner). Made from the property management page; staff call them
+    back. Nothing is signed or paid on the site."""
+
+    STATUS_CHOICES: ClassVar[list[tuple[str, str]]] = [
+        ("new", "New: not called yet"),
+        ("no_answer", "Called: no answer yet"),
+        ("talking", "Talking: thinking about it"),
+        ("visit", "Visit or meeting booked"),
+        ("signed", "Signed up for management"),
+        ("not_now", "Not interested / not now"),
+    ]
+    RENT_COLLECTION_CHOICES: ClassVar[list[tuple[str, str]]] = [
+        ("cash", "Tenants pay me in cash"),
+        ("bank", "Tenants pay into my bank account"),
+        ("someone", "An agent or someone else collects it"),
+        ("empty", "The rooms are empty at the moment"),
+        ("other", "Something else"),
+    ]
+
+    name = models.CharField(max_length=120)
+    phone = models.CharField(max_length=20)
+    email = models.EmailField(blank=True, default="")
+    area = models.CharField(max_length=120, help_text="Township or suburb of the property.")
+    properties = models.PositiveSmallIntegerField(
+        default=1, validators=[MinValueValidator(1), MaxValueValidator(500)],
+    )
+    rooms = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(2000)],
+        help_text="Rooms or units to rent out, across all the properties.",
+    )
+    rent_collection = models.CharField(max_length=10, choices=RENT_COLLECTION_CHOICES)
+    message = models.TextField(blank=True, default="", max_length=1000)
+    best_time = models.CharField(max_length=60, blank=True, default="")
+    # Ticked on the form: agreeing to be called about management, and to
+    # the request being shared with our partner (POPIA).
+    consent = models.BooleanField(default=False)
+    user = models.ForeignKey(
+        User, null=True, blank=True, on_delete=models.SET_NULL, related_name="management_requests",
+    )
+
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="new", db_index=True)
+    staff_notes = models.TextField(blank=True, default="")
+    last_called_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering: ClassVar[list[str]] = ["-created_at"]
+        verbose_name = "property management request"
+
+    def __str__(self):
+        return f"{self.name} ({self.area}, {self.rooms} rooms)"

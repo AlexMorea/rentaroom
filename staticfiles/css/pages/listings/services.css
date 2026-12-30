@@ -8,6 +8,7 @@
 .sv-grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
 .sv-card { display: flex; flex-direction: column; }
 .sv-card-accent { border: 2px solid #FF8000; }
+.sv-manage { margin-bottom: 24px; }
 .sv-card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .sv-card-head h2 { margin: 0; font-size: 1.25rem; }
 .sv-price { margin: 2px 0 0; font-weight: 700; color: var(--link); font-size: 0.9rem; }

@@ -31,7 +31,9 @@
     <p class="pr-money-lead">
       <strong>Tenants never pay, and advertising is free.</strong> There's no commission and no move-in fee.
     </p>
-    <p>We earn only from two optional extras that landlords and agents can choose to buy:</p>
+    {% if MANAGEMENT_ENABLED %}<p>We earn from property management, a monthly fee paid by landlords who choose it
+    (<a href="{% url 'property_management' %}">see property management</a>), and from two optional extras that landlords and agents can choose to buy:</p>
+    {% else %}<p>We earn only from two optional extras that landlords and agents can choose to buy:</p>{% endif %}
     <ol class="pr-money-list">
       <li>
         <strong>Boosts</strong>, from R{{ boost_from|intcomma }} once-off: an advert shows near the top of matching searches, labelled "Featured".
@@ -44,8 +46,10 @@
       </li>
     </ol>
     <p>
-      That's all. We never collect rent or deposits, we don't take a cut when a tenant moves in, and guest house
-      hosts list and take bookings free.
+      {% if MANAGEMENT_ENABLED %}We don't take a cut when a tenant moves in, and guest house hosts advertise and take bookings free.
+      Rooms4You never collects rent or deposits into its own account: for managed properties they're paid into
+      {{ MANAGEMENT_PARTNER }}'s trust account.{% else %}That's all. We never collect rent or deposits, we don't take a cut when a tenant moves in, and guest house
+      hosts list and take bookings free.{% endif %}
     </p>
   </section>
 
@@ -54,7 +58,7 @@
     <ul>
       <li><strong>Tenants never pay</strong> to search, view adverts or contact a landlord on Rooms4You.</li>
       <li><strong>Landlords advertise for free</strong>, with no limit on the number of rooms.</li>
-      <li>We don't charge commission or a move-in fee, and we never collect rent or deposits.</li>
+      <li>{% if MANAGEMENT_ENABLED %}We don't charge commission or a move-in fee. Rooms4You never collects rent or deposits into its own account; for managed properties they go into {{ MANAGEMENT_PARTNER }}'s trust account.{% else %}We don't charge commission or a move-in fee, and we never collect rent or deposits.{% endif %}</li>
     </ul>
     <p>The paid services below are optional extras for verified landlords and agents who want more people to see their adverts. Only accounts that have passed our free verification can buy them, so scammers can't pay to be seen.</p>
   </section>

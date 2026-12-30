@@ -36,6 +36,9 @@ def company_details(request):
         "PLACEMENT_SUCCESS_FEE_ENABLED": settings.PLACEMENT_SUCCESS_FEE_ENABLED,
         "STAY_BOOKING_FEE_ENABLED": settings.STAY_BOOKING_FEE_ENABLED,
         "GUARDIAN4YOU_OPEN": settings.GUARDIAN4YOU_OPEN,
+        # Property management: off until the partner agreement is signed.
+        "MANAGEMENT_ENABLED": settings.MANAGEMENT_ENABLED,
+        "MANAGEMENT_PARTNER": settings.MANAGEMENT_PARTNER_NAME,
         "COMPANY": {
             "legal_name": settings.COMPANY_LEGAL_NAME,
             "trading_name": settings.COMPANY_TRADING_NAME,

@@ -184,7 +184,7 @@ Dashboard | Rooms4You
     </div>
 
     {% empty %}
-    {% include "listings/partials/_empty_state.html" with title="No listings yet" message="List a room and tenants can start contacting you." button_url=create_room_url button_text="List your first room" %} {% endfor %}
+    {% include "listings/partials/_empty_state.html" with title="No adverts yet" message="Advertise a room and tenants can start contacting you." button_url=create_room_url button_text="Advertise your first room" %} {% endfor %}
   </div>
 </div>
 
@@ -221,6 +221,23 @@ Dashboard | Rooms4You
     <a href="{% url 'membership' %}" class="btn-primary ld-upgrade-btn">
       See Pro
     </a>
+  </div>
+</div>
+{% endif %}
+
+<!-- ================= PROPERTY MANAGEMENT ================= -->
+
+{% if MANAGEMENT_ENABLED and not user.profile.is_agent_or_agency %}
+<div class="form-card membership-card ld-membership-card ld-manage-card">
+  <div class="membership-content">
+    <div>
+      <h3>Want us to manage your rooms?</h3>
+      <p>
+        Our team finds and checks tenants, collects the rent and looks after your property,
+        with {{ MANAGEMENT_PARTNER }}. You get your rent and a statement every month.
+      </p>
+    </div>
+    <a href="{% url 'property_management' %}" class="btn-primary ld-upgrade-btn">Find out more</a>
   </div>
 </div>
 {% endif %}

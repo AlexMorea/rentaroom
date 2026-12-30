@@ -178,6 +178,9 @@
   left: 10px;
   z-index: 4;
   line-height: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .rc-verify .vbadge {
   height: 26px;

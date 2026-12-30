@@ -92,7 +92,7 @@
          reads on any picture without covering the room. Room status
          (Featured / Popular / New) sits beside the price instead. -->
     {% with owner_profile=room.owner|profile %}
-      <div class="rc-verify">{% include "listings/partials/_verified_badge.html" with verified=owner_profile.is_verified_landlord %}</div>
+      <div class="rc-verify">{% include "listings/partials/_verified_badge.html" with verified=owner_profile.is_verified_landlord %}{% if MANAGEMENT_ENABLED and room.is_managed %}{% include "listings/partials/_managed_badge.html" %}{% endif %}</div>
     {% endwith %}
 
     <!-- SAVE / FAVORITE -->

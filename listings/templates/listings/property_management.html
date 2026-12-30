@@ -1,0 +1,253 @@
+{% extends "listings/base.html" %}
+{% load static %}
+{% load humanize %}
+{% load support_tags %}
+
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/pages/listings/for_agents.css' %}" />
+<link rel="stylesheet" href="{% static 'css/pages/listings/contact.css' %}" />
+<link rel="stylesheet" href="{% static 'css/pages/listings/property_management.css' %}" />
+{% endblock %}
+{% block title %}Property management for landlords | Rooms4You{% endblock %}
+{% block meta_description %}Let Rooms4You manage your rooms with {{ partner_name }}, a registered property practitioner. We find and check tenants, collect the rent, inspect the property and follow up arrears.{% endblock %}
+{% block content %}
+
+<div class="ag-wrap">
+
+  {% if is_preview or missing_before_launch %}
+  <div class="pm-preview" role="status">
+    {% if is_preview %}
+      <strong>Preview: only staff can see this page.</strong>
+      It goes live when MANAGEMENT_ENABLED is switched on in Render.
+    {% endif %}
+    {% if missing_before_launch %}
+      <p>Still to add before it goes live:</p>
+      <ul>{% for item in missing_before_launch %}<li>{{ item }}</li>{% endfor %}</ul>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- HERO -->
+  <section class="ag-hero">
+    <span class="ag-glow ag-glow-a" aria-hidden="true"></span>
+    <span class="ag-glow ag-glow-b" aria-hidden="true"></span>
+
+    <div class="ag-hero-inner">
+      <p class="ag-kicker">For landlords</p>
+      <h1 class="ag-title">We manage your rooms, <span class="ag-title-accent">you get your rent</span></h1>
+      <p class="ag-lead">
+        Our local team finds and checks your tenants, collects the rent every month and keeps an eye on
+        your property. We work with {{ partner_name }}, a registered property practitioner, so it's all
+        done properly and by law.
+      </p>
+
+      <ul class="ag-hero-points" aria-label="At a glance">
+        <li><span aria-hidden="true">✓</span> Tenants found and checked</li>
+        <li><span aria-hidden="true">✓</span> Rent collected for you</li>
+        <li><span aria-hidden="true">✓</span> A statement every month</li>
+      </ul>
+
+      <div class="ag-cta-row">
+        <a class="ag-btn ag-btn-light" href="#pm-form">Get my property managed</a>
+        <a class="ag-btn ag-btn-ghost" href="{% support_whatsapp_url %}" target="_blank" rel="noopener noreferrer">Ask us on WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT WE DO -->
+  <section class="ag-section" aria-labelledby="pmWhat">
+    <h2 id="pmWhat" class="ag-h2">What we do for you</h2>
+    <ol class="ag-steps pm-what">
+      <li class="ag-card ag-step">
+        <span class="ag-step-num" aria-hidden="true">1</span>
+        <div>
+          <h3>Find the right tenants</h3>
+          <p>We advertise your rooms on Rooms4You, show them to tenants, check each tenant before they move in and sign a proper lease with them.</p>
+        </div>
+      </li>
+      <li class="ag-card ag-step">
+        <span class="ag-step-num" aria-hidden="true">2</span>
+        <div>
+          <h3>Collect the rent</h3>
+          <p>Tenants get an invoice every month and pay into {{ partner_name }}'s trust account. You get your rent paid out to you, with a statement showing who paid.</p>
+        </div>
+      </li>
+      <li class="ag-card ag-step">
+        <span class="ag-step-num" aria-hidden="true">3</span>
+        <div>
+          <h3>Look after the property</h3>
+          <p>We inspect the rooms regularly and send you photos, so you always know what condition your property is in.</p>
+        </div>
+      </li>
+      <li class="ag-card ag-step">
+        <span class="ag-step-num" aria-hidden="true">4</span>
+        <div>
+          <h3>Deal with late rent</h3>
+          <p>We follow up when rent is late. If it ever comes to an eviction, {{ partner_name }} handles it the lawful way.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- PRICE -->
+  <section class="ag-card ag-pricing" aria-labelledby="pmPrice">
+    <h2 id="pmPrice" class="ag-h2">What it costs</h2>
+    {% if monthly_fee %}
+      <p class="pm-price"><strong>R{{ monthly_fee|intcomma }}</strong> a month for each property</p>
+      <p class="ag-note">We go through exactly what's included, and sign it in writing, before we start.</p>
+    {% else %}
+      <p class="pm-price-text">We give you the price on the call, based on your property and number of rooms. Nothing starts until you've agreed to it in writing.</p>
+    {% endif %}
+    <ul class="ag-ticks">
+      <li><span class="ag-tick" aria-hidden="true">✓</span> <span><strong>Management is optional.</strong> You can still advertise and manage your rooms yourself.</span></li>
+      <li><span class="ag-tick" aria-hidden="true">✓</span> <span><strong>Tenants never pay Rooms4You</strong> to find a room.</span></li>
+    </ul>
+  </section>
+
+  <!-- WHO -->
+  <section class="ag-card ag-see" aria-labelledby="pmWho">
+    <h2 id="pmWho" class="ag-h2">Who looks after your property</h2>
+    <p>
+      <strong>Rooms4You</strong> is a local team working in and around Pretoria, including Mamelodi and
+      Soshanguve, so we're close by when something needs attention.
+    </p>
+    <p>
+      <strong>{{ partner_name }}</strong> is a registered property practitioner. Leases, the trust
+      account and any eviction are handled under its registration.
+    </p>
+    {% if partner_ppra or partner_ffc %}
+    <div class="ag-chips pm-reg">
+      {% if partner_ppra %}<span class="ag-chip ag-chip-ok">PPRA registration: {{ partner_ppra }}</span>{% endif %}
+      {% if partner_ffc %}<span class="ag-chip ag-chip-ok">Fidelity Fund certificate: {{ partner_ffc }}</span>{% endif %}
+    </div>
+    <p class="ag-note">You can check these on the PPRA's public register.</p>
+    {% endif %}
+  </section>
+
+  <!-- HOW -->
+  <section class="ag-section" aria-labelledby="pmHow">
+    <h2 id="pmHow" class="ag-h2">How to start</h2>
+    <ol class="pm-how">
+      <li><strong>Send us your details</strong> using the form below. It takes about two minutes.</li>
+      <li><strong>We call you</strong> to hear about your property and give you the price.</li>
+      <li><strong>We visit</strong> and sign a management agreement with you.</li>
+      <li><strong>We take over</strong> the tenants and the rent, and you get a statement every month.</li>
+    </ol>
+  </section>
+
+  <!-- FORM -->
+  <section class="ag-card pm-form-card" id="pm-form" aria-labelledby="pmForm">
+    <h2 id="pmForm" class="ag-h2">Get my property managed</h2>
+    <p class="ag-note pm-form-intro">Leave your details and we'll call you. There's no cost or commitment to ask.</p>
+
+    <form method="post" action="{% url 'property_management' %}#pm-form" class="ct-form" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="form-alert form-alert-error">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      {% form_legend %}
+
+      <div class="ct-grid-2">
+        <div class="ct-field">
+          <label for="{{ form.name.id_for_label }}">{{ form.name.label }} {% mark form.name %}</label>
+          {{ form.name }} {{ form.name.errors }}
+        </div>
+        <div class="ct-field">
+          <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }} {% mark form.phone %}</label>
+          {{ form.phone }} {{ form.phone.errors }}
+        </div>
+      </div>
+
+      <div class="ct-grid-2">
+        <div class="ct-field">
+          <label for="{{ form.area.id_for_label }}">{{ form.area.label }} {% mark form.area %}</label>
+          {{ form.area }} {{ form.area.errors }}
+        </div>
+        <div class="ct-field">
+          <label for="{{ form.email.id_for_label }}">{{ form.email.label }} {% mark form.email %}</label>
+          {{ form.email }} {{ form.email.errors }}
+        </div>
+      </div>
+
+      <div class="ct-grid-2">
+        <div class="ct-field">
+          <label for="{{ form.properties.id_for_label }}">{{ form.properties.label }} {% mark form.properties %}</label>
+          {{ form.properties }} {{ form.properties.errors }}
+        </div>
+        <div class="ct-field">
+          <label for="{{ form.rooms.id_for_label }}">{{ form.rooms.label }} {% mark form.rooms %}</label>
+          {{ form.rooms }} {{ form.rooms.errors }}
+        </div>
+      </div>
+
+      <div class="ct-grid-2">
+        <div class="ct-field">
+          <label for="{{ form.rent_collection.id_for_label }}">{{ form.rent_collection.label }} {% mark form.rent_collection %}</label>
+          {{ form.rent_collection }} {{ form.rent_collection.errors }}
+        </div>
+        <div class="ct-field">
+          <label for="{{ form.best_time.id_for_label }}">{{ form.best_time.label }} {% mark form.best_time %}</label>
+          {{ form.best_time }} {{ form.best_time.errors }}
+        </div>
+      </div>
+
+      <div class="ct-field">
+        <label for="{{ form.message.id_for_label }}">{{ form.message.label }} {% mark form.message %}</label>
+        {{ form.message }} {{ form.message.errors }}
+      </div>
+
+      <div class="ct-field pm-consent">
+        <label for="{{ form.consent.id_for_label }}">
+          {{ form.consent }}
+          <span>I agree that Rooms4You and {{ partner_name }} may call or message me about managing my property, and use these details for that. <a href="{% url 'privacy' %}">Privacy policy</a></span>
+        </label>
+        {{ form.consent.errors }}
+      </div>
+
+      <div class="ct-hp-field" aria-hidden="true">
+        <label for="{{ form.website.id_for_label }}">Leave this field empty</label>
+        {{ form.website }}
+      </div>
+
+      <div class="form-actions ct-form-actions">
+        <button type="submit" class="btn-primary">Send my details</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- FAQ -->
+  <section class="ag-section" aria-labelledby="pmFaq">
+    <h2 id="pmFaq" class="ag-h2">Questions</h2>
+    <details class="ag-faq">
+      <summary>Where does the rent go?</summary>
+      <p>Tenants pay into {{ partner_name }}'s trust account, a bank account the law sets aside for tenants' money. It's paid out to you with a statement. Nobody from our team will ever ask a tenant to pay into a personal account.</p>
+    </details>
+    <details class="ag-faq">
+      <summary>What happens to the tenant's deposit?</summary>
+      <p>It's kept in an interest-earning account, as the Rental Housing Act requires, and paid back at the end of the lease after the move-out inspection, less any damage or rent owed.</p>
+    </details>
+    <details class="ag-faq">
+      <summary>Do I still need to advertise my rooms?</summary>
+      <p>No. We advertise them on Rooms4You for you and deal with the people who ask about them.</p>
+    </details>
+    <details class="ag-faq">
+      <summary>My rooms are already full. Can you still help?</summary>
+      <p>Yes. We can take over your current tenants, collect their rent and look after the property from the next month.</p>
+    </details>
+    <details class="ag-faq">
+      <summary>Can I stop later?</summary>
+      <p>Yes. The management agreement you sign sets out how either side can end it, and the notice needed.</p>
+    </details>
+  </section>
+
+  <section class="ag-card ag-end">
+    <h2 class="ag-h2">Want to talk first?</h2>
+    <div class="ag-cta-row">
+      <a class="btn-primary ag-btn" href="#pm-form">Leave my details</a>
+      <a class="btn-secondary ag-btn" href="{% support_whatsapp_url %}" target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+    </div>
+  </section>
+</div>
+
+{% endblock %}

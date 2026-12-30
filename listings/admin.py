@@ -10,7 +10,7 @@ from django.utils.html import format_html, format_html_join
 from accounts.moderation import suspend_account
 from trust.models import FraudReport
 
-from .models import SIGNED_UP, Profile, Review, Room, RoomImage, ScheduledJobRun
+from .models import SIGNED_UP, ManagementRequest, Profile, Review, Room, RoomImage, ScheduledJobRun
 from .utils import clear_room_list_cache
 
 _OPEN_REPORT_STATUSES = (FraudReport.STATUS_NEW, FraudReport.STATUS_INVESTIGATING)
@@ -132,6 +132,20 @@ def recheck_risk(modeladmin, request, queryset):
     modeladmin.message_user(request, f"Re-checked {len(results)} listing(s): {flagged} with warning signs.")
 
 
+@admin.action(description="Mark as managed by us (Managed badge, once management is on)")
+def mark_managed(modeladmin, request, queryset):
+    changed = queryset.filter(is_managed=False).update(is_managed=True)
+    clear_room_list_cache()
+    modeladmin.message_user(request, f"{changed} advert(s) marked as managed.", messages.SUCCESS)
+
+
+@admin.action(description="Mark as not managed by us")
+def unmark_managed(modeladmin, request, queryset):
+    changed = queryset.filter(is_managed=True).update(is_managed=False)
+    clear_room_list_cache()
+    modeladmin.message_user(request, f"{changed} advert(s) no longer marked as managed.", messages.SUCCESS)
+
+
 @admin.action(description="Hide from Browse (marks the listing unavailable)")
 def hide_from_browse(modeladmin, request, queryset):
     hidden = queryset.filter(is_available=True).update(is_available=False)
@@ -198,7 +212,8 @@ class RoomAdmin(admin.ModelAdmin):
         "open_reports_count",
     )
 
-    actions = (approve_held, mark_risk_reviewed, recheck_risk, hide_from_browse, relist_on_browse)
+    actions = (approve_held, mark_risk_reviewed, recheck_risk, hide_from_browse, relist_on_browse,
+               mark_managed, unmark_managed)
 
     list_filter = (
         NeedsReviewFilter,
@@ -207,6 +222,7 @@ class RoomAdmin(admin.ModelAdmin):
         RiskFlagFilter,
         "room_type",
         "is_available",
+        "is_managed",
         "city",
         "province",
     )
@@ -634,3 +650,36 @@ class ScheduledJobRunAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+
+@admin.register(ManagementRequest)
+class ManagementRequestAdmin(admin.ModelAdmin):
+    """Landlords asking us to manage their property. Whoever calls them
+    changes the status straight from the list; "last called" fills itself
+    in when the status moves on from "New"."""
+
+    list_display = ("name", "call_links", "area", "properties", "rooms", "rent_collection",
+                    "status", "created_at", "last_called_at")
+    list_display_links = ("name",)
+    list_editable = ("status",)
+    list_filter = ("status", "rent_collection", "created_at")
+    search_fields = ("name", "phone", "email", "area")
+    readonly_fields = ("user", "consent", "created_at", "updated_at", "last_called_at")
+    fieldsets = (
+        ("The landlord", {"fields": ("name", "phone", "email", "best_time", "user", "consent")}),
+        ("The property", {"fields": ("area", "properties", "rooms", "rent_collection", "message")}),
+        ("Follow-up", {"fields": ("status", "staff_notes", "last_called_at", "created_at", "updated_at")}),
+    )
+
+    @admin.display(description="Call")
+    def call_links(self, obj):
+        digits = "".join(ch for ch in obj.phone if ch.isdigit())
+        return format_html(
+            '<a href="tel:{}">{}</a> · <a href="https://wa.me/{}" target="_blank" rel="noopener">WhatsApp</a>',
+            obj.phone, obj.phone, digits,
+        )
+
+    def save_model(self, request, obj, form, change):
+        if change and "status" in form.changed_data and obj.status != "new":
+            obj.last_called_at = timezone.now()
+        super().save_model(request, obj, form, change)

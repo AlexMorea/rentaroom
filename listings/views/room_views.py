@@ -106,7 +106,7 @@ ROOM_CARD_FIELDS = (
     "id", "title", "price", "deposit_amount", "location", "latitude", "longitude",
     "score", "hits", "created_at", "owner_id", "is_available",
     "available_units", "total_units", "availability_status", "available_from",
-    "room_type", "last_confirmed_at",
+    "room_type", "last_confirmed_at", "is_managed",
 )
 
 ROOM_LIST_FILTER_PARAMS = ("q", "location", "type", "sort", "min_price", "max_price", "exact", "verified")

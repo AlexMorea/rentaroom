@@ -5,6 +5,7 @@
 from .auth_views import *
 from .helpers import *
 from .landlord_views import *
+from .management_views import *
 from .messaging_views import *
 from .profile_views import *
 from .review_contact_views import *

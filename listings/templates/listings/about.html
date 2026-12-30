@@ -35,9 +35,13 @@
 
     <h3 class="about-heading">What we do</h3>
     <p>
-      Rooms4You is a place to advertise rooms, <strong>not an agency</strong>. Private landlords, letting agents and
+      Rooms4You is a place to advertise rooms{% if not MANAGEMENT_ENABLED %}, <strong>not an agency</strong>{% endif %}. Private landlords, letting agents and
       agencies advertise rooms. Tenants search, then contact them directly by call, WhatsApp or in-app message.
-      We don't sign leases, collect rent or hold deposits, and we don't come between tenants and landlords.
+      {% if MANAGEMENT_ENABLED %}For landlords who want it, our team also manages their rooms together with
+      {{ MANAGEMENT_PARTNER }}, a registered property practitioner. For those properties, leases are signed and rent and
+      deposits are paid into {{ MANAGEMENT_PARTNER }}'s trust account, never into Rooms4You's or anyone's personal account.
+      <a class="auth-link" href="{% url 'property_management' %}">Property management</a>.
+      {% else %}We don't sign leases, collect rent or hold deposits, and we don't come between tenants and landlords.{% endif %}
     </p>
 
     <h3 class="about-heading">What we offer today</h3>
@@ -62,8 +66,10 @@
 
     <h3 class="about-heading">How we make money</h3>
     <p>
-      Tenants never pay. Advertising is free, with no commission and no move-in fee. We earn only from two
-      optional extras for landlords and agents: <strong>Boosts</strong> (paid visibility for an advert) and
+      Tenants never pay. Advertising is free, with no commission and no move-in fee. {% if MANAGEMENT_ENABLED %}We earn from
+      <strong>property management</strong> (a monthly fee from landlords who choose it) and from two optional extras for
+      landlords and agents{% else %}We earn only from two
+      optional extras for landlords and agents{% endif %}: <strong>Boosts</strong> (paid visibility for an advert) and
       <strong>Pro</strong> (a monthly membership). Boosts go on sale when the app opens to tenants on
       1 February 2027, and Founding members get Pro free until 30 April 2027.
       <a class="auth-link" href="{% url 'pricing_refunds' %}#money">See pricing</a>.
